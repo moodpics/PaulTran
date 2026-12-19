@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partager un souvenir · Paul Trân Van Thinh</title>
+<meta name="description" content="Site en hommage à Paul Trân Van Thinh : discours de la cérémonie et témoignages de ses proches.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=5">
+<script src="assets/code.js?v=5"></script>
+<noscript><style>body>*{display:none!important}body::before{content:"Ce site nécessite JavaScript.";display:block;padding:40px;text-align:center}</style></noscript>
+</head>
+<body>
+<header class="site"><div class="inner">
+  <a class="nom" href="index.html" title="Retour à l'accueil">Paul Trân Van Thinh</a>
+  <nav>
+    <a href="discours.html">Discours</a>
+    <a href="livre-dor.html">Livre d'or</a>
+    <a href="souvenirs.html" aria-current="page">Partager un souvenir</a>
+  </nav>
+  <button id="taille-texte" class="taille" type="button" aria-pressed="false">A+ Agrandir le texte</button>
+</div></header>
+<main class="large">
+  <h1>Partager un souvenir</h1>
+  <p>Vous avez une photo de lui, une lettre, un document ? Envoyez-le ici. Il apparaîtra sur cette page après avoir été vu par la famille.</p>
+  <p><a href="#envoyer">Envoyer une photo ou un document</a></p>
+
+  <div class="galerie" id="galerie-proches"></div>
+
+  <h2 id="envoyer">Envoyer une photo ou un document</h2>
+  <form class="form-envoi etroit" data-type="souvenir">
+    <label for="fichier">Votre photo ou document <span class="aide">(JPG, PNG, HEIC ou PDF, 10 Mo maximum)</span></label>
+    <input id="fichier" name="fichier" type="file" accept="image/*,application/pdf" required>
+    <img class="apercu" alt="" hidden>
+    <label for="legende">Quelques mots pour l'accompagner <span class="aide">(où, quand, qui…)</span></label>
+    <textarea id="legende" name="message" placeholder="Par exemple : Thinh à Genève, été 1985, avec…"></textarea>
+    <label for="nom">Votre nom</label>
+    <input id="nom" name="nom" required autocomplete="name">
+    <label for="email">Votre e-mail <span class="aide">(facultatif, jamais publié)</span></label>
+    <input id="email" name="email" type="email" autocomplete="email">
+    <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+    <button type="submit">Envoyer</button>
+    <p class="message-form" role="status"></p>
+  </form>
+</main>
+<div class="visionneuse" id="visionneuse" hidden>
+  <button class="fermer" aria-label="Fermer">×</button>
+  <button class="prec" aria-label="Photo précédente">‹</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="suiv" aria-label="Photo suivante">›</button>
+</div>
+<script src="assets/contenu.js?v=5"></script>
+<script src="assets/site.js?v=5"></script>
+<footer>
+  <p>En mémoire de Paul Trân Van Thinh · 1929 – 2026</p>
+  <p>Site créé par sa famille.</p>
+</footer>
+<script src="assets/lisibilite.js?v=5"></script>
+</body>
+</html>

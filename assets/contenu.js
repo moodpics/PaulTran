@@ -78,11 +78,12 @@ const GALERIE_FAMILLE = [
   {"image": "assets/galerie/cahier-60.jpg", "vignette": "assets/galerie/v-cahier-60.jpg", "legende": "La famille Trân au complet. 92 années d’écart entre Thinh et ses deux petits-enfants.", "annee": "2021"}
 ];
 
-/* Photos envoyées par les proches (après relecture) */
+/* Souvenirs envoyés par les proches (après relecture), page « Partager un souvenir ».
+   Photo : { image: "lien", legende: "…" }   Document : { document: "lien du PDF", legende: "…" } */
 const GALERIE_PROCHES = [
 ];
 
-/* Témoignages (textes longs, avec photo ou document facultatif) */
+/* Livre d'or : textes longs (avec photo ou document facultatif) */
 const TEMOIGNAGES = [
   /* Modèle :
   { nom: "Prénom Nom", lien: "ami de longue date", date: "2026-12-20",
@@ -93,7 +94,7 @@ Deuxième paragraphe.",
   */
 ];
 
-/* Livre d'or (mots courts) */
+/* Livre d'or : mots courts */
 const LIVRE_OR = [
   /* Modèle : { nom: "Prénom Nom", date: "2026-12-20", texte: "Quelques mots." }, */
 ];
