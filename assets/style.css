@@ -143,3 +143,11 @@ article.discours.feuille.ouverte h3{font-size:2rem}
 .fermer-feuille{position:sticky;top:0;float:right;margin:-36px -36px 0 0;padding:8px 16px;font-size:1rem;background:var(--encre);color:#fff;border:0;border-radius:6px;z-index:2}
 @media (max-width:600px){article.discours.feuille.ouverte{padding:48px 22px 40px;inset:0;width:100vw;height:100vh}.fermer-feuille{margin:-30px -8px 0 0}}
 .hero{padding-bottom:64px}
+/* Deux vignettes de discours toujours côte à côte, y compris sur téléphone */
+.feuilles{grid-template-columns:1fr 1fr}
+@media (max-width:600px){
+  .feuilles{gap:14px}
+  article.discours.feuille:not(.ouverte){height:300px;padding:16px 14px;font-size:.55rem;line-height:1.5}
+  article.discours.feuille:not(.ouverte) h3{font-size:1.05rem}
+  article.discours.feuille:not(.ouverte)::after{height:110px;padding-bottom:12px;font-size:.85rem}
+}
