@@ -75,8 +75,7 @@ const GALERIE_FAMILLE = [
   {"image": "assets/galerie/cahier-57.jpg", "vignette": "assets/galerie/v-cahier-57.jpg", "legende": "30 novembre 1999 – Démonstration monstre à Seattle des altermondialistes", "annee": "1999"},
   {"image": "assets/galerie/cahier-58.jpg", "vignette": "assets/galerie/v-cahier-58.jpg", "legende": "« Le Moulin de Valaurie » dans la Drôme Provençale", "annee": "1985-2001"},
   {"image": "assets/galerie/cahier-59.jpg", "vignette": "assets/galerie/v-cahier-59.jpg", "legende": "Avenue Lepoutre à Bruxelles", "annee": "2004"},
-  {"image": "assets/galerie/cahier-60.jpg", "vignette": "assets/galerie/v-cahier-60.jpg", "legende": "La famille Trân au complet. 92 années d’écart entre Thinh et ses deux petits-enfants.", "annee": "2021"},
-  {"image": "assets/galerie/cahier-61.jpg", "vignette": "assets/galerie/v-cahier-61.jpg", "legende": "Thinh avec son petit-fils Louis", "annee": "2022"}
+  {"image": "assets/galerie/cahier-60.jpg", "vignette": "assets/galerie/v-cahier-60.jpg", "legende": "La famille Trân au complet. 92 années d’écart entre Thinh et ses deux petits-enfants.", "annee": "2021"}
 ];
 
 /* Photos envoyées par les proches (après relecture) */
