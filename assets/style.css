@@ -224,3 +224,4 @@ form.etroit{max-width:720px}
   .hero-fond .lieu{font-size:2.4cqw}
   .hero-fond .citation{padding:0 16px}
 }
+.lecteur{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--doux);margin:.4em 0 .6em}
