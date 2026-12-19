@@ -3,7 +3,11 @@
   const EMPREINTE="33b601fd2b0ca21298a53ffd6ace53b954d809c066dc491a360fe782f861423f"; // SHA-256 du code, en majuscules
   const CLE="hommageAcces";
   const h=document.documentElement;
-  let ok=false; try{localStorage.removeItem(CLE); ok=sessionStorage.getItem(CLE)===EMPREINTE;}catch(e){}
+  // Le code n'est pas redemandé seulement quand on passe d'une page du site à une autre.
+  // Toute arrivée depuis l'extérieur (lien, favori, adresse tapée, onglet rouvert) le redemande.
+  const base=location.origin+location.pathname.replace(/[^/]*$/,"");
+  const depuisLeSite=document.referrer && document.referrer.indexOf(base)===0;
+  let ok=false; try{localStorage.removeItem(CLE); ok=depuisLeSite && sessionStorage.getItem(CLE)===EMPREINTE;}catch(e){}
   if(ok) return;
   h.classList.add("verrouille");
   const st=document.createElement("style"); st.id="style-porte";
