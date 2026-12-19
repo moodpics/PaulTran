@@ -3,7 +3,7 @@
   const EMPREINTE="33b601fd2b0ca21298a53ffd6ace53b954d809c066dc491a360fe782f861423f"; // SHA-256 du code, en majuscules
   const CLE="hommageAcces";
   const h=document.documentElement;
-  let ok=false; try{ok=localStorage.getItem(CLE)===EMPREINTE;}catch(e){}
+  let ok=false; try{localStorage.removeItem(CLE); ok=sessionStorage.getItem(CLE)===EMPREINTE;}catch(e){}
   if(ok) return;
   h.classList.add("verrouille");
   const st=document.createElement("style"); st.id="style-porte";
@@ -26,7 +26,7 @@
     p.querySelector("form").addEventListener("submit",async e=>{
       e.preventDefault();
       if(await empreinte(champ.value.trim().toUpperCase())===EMPREINTE){
-        try{localStorage.setItem(CLE,EMPREINTE);}catch(e){}
+        try{sessionStorage.setItem(CLE,EMPREINTE);}catch(e){}
         h.classList.remove("verrouille"); p.remove(); st.remove();
       } else { err.textContent="Ce code n'est pas le bon. Merci de réessayer."; champ.select(); }
     });

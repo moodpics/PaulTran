@@ -30,5 +30,5 @@ Activation : remplir `CONFIG` en haut de `assets/contenu.js`.
 Attention : sur un compte GitHub gratuit, le dépôt doit être public pour utiliser Pages. La balise `noindex` limite le référencement par les moteurs de recherche, mais le site reste accessible à quiconque a le lien.
 
 ## Code d'accès
-Chaque page demande un code (empreinte SHA-256 dans `assets/code.js`, saisie insensible à la casse, mémorisée sur l'appareil). C'est une barrière de discrétion, pas une protection : le dépôt est public, donc les textes et les photos restent lisibles directement sur GitHub ou par leur adresse.
+Chaque page demande un code (empreinte SHA-256 dans `assets/code.js`, saisie insensible à la casse, redemandée à chaque visite (mémorisée seulement le temps de l'onglet)). C'est une barrière de discrétion, pas une protection : le dépôt est public, donc les textes et les photos restent lisibles directement sur GitHub ou par leur adresse.
 Pour changer de code : remplacer `EMPREINTE` par le SHA-256 du nouveau code en majuscules.
