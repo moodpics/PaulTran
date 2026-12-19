@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Témoignages · Paul Trân Van Thinh</title>
+<meta name="description" content="Site en hommage à Paul Trân Van Thinh : discours de la cérémonie et témoignages de ses proches.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site"><div class="inner">
+  <a class="nom" href="index.html">Paul Trân Van Thinh</a>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="galerie.html">Galerie</a>
+    <a href="discours.html">Discours</a>
+    <a href="temoignages.html" aria-current="page">Témoignages</a>
+  </nav>
+  <button id="taille-texte" class="taille" type="button" aria-pressed="false">A+ Agrandir le texte</button>
+</div></header>
+<main>
+  <h1>Témoignages et livre d'or</h1>
+  <p>Un souvenir, une anecdote, une photo, ou simplement quelques mots pour lui et pour sa famille. Chaque message est lu par la famille avant d'être publié.</p>
+  <p class="ancres"><a href="#temoignages">Les témoignages</a> · <a href="#livre-or">Le livre d'or</a> · <a href="#deposer">Laisser un message</a></p>
+
+  <h2 id="temoignages">Les témoignages</h2>
+  <section id="liste-temoignages"></section>
+
+  <h2 id="livre-or">Le livre d'or</h2>
+  <section id="liste-livre-or" class="livre-or"></section>
+
+  <h2 id="deposer">Laisser un message</h2>
+  <form id="form-message">
+    <fieldset class="choix">
+      <legend>Que souhaitez-vous laisser ?</legend>
+      <label><input type="radio" name="type" value="livre-or" checked> Un mot dans le livre d'or <span class="aide">(quelques lignes)</span></label>
+      <label><input type="radio" name="type" value="temoignage"> Un témoignage <span class="aide">(un souvenir plus long, avec photo ou document si vous le souhaitez)</span></label>
+    </fieldset>
+    <label for="nom">Votre nom</label>
+    <input id="nom" name="nom" required autocomplete="name">
+    <label for="lien">Votre lien avec Paul <span class="aide">(facultatif : ami, collègue, voisin…)</span></label>
+    <input id="lien" name="lien">
+    <label for="email">Votre e-mail <span class="aide">(facultatif, jamais publié)</span></label>
+    <input id="email" name="email" type="email" autocomplete="email">
+    <label for="message">Votre message</label>
+    <textarea id="message" name="message" required></textarea>
+    <div id="zone-fichier">
+      <label for="fichier">Une photo ou un document <span class="aide">(facultatif : JPG, PNG, HEIC ou PDF, 10 Mo maximum)</span></label>
+      <input id="fichier" name="fichier" type="file" accept="image/*,application/pdf">
+      <img id="apercu-fichier" class="apercu" alt="" hidden>
+    </div>
+    <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+    <button type="submit">Envoyer</button>
+    <p class="message-form" id="retour-form" role="status"></p>
+  </form>
+</main>
+<script src="assets/contenu.js"></script>
+<script src="assets/site.js"></script>
+<footer>
+  <p>En mémoire de Paul Trân Van Thinh · 1929 – 2026</p>
+  <p>Site créé par sa famille.</p>
+</footer>
+<script src="assets/lisibilite.js"></script>
+</body>
+</html>

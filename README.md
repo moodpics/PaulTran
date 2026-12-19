@@ -1,0 +1,30 @@
+# Site hommage à Paul Trân Van Thinh
+
+Site statique (HTML, CSS, un peu de JavaScript), sans outil de construction. Il s'héberge gratuitement sur GitHub Pages.
+
+## Contenu
+- `index.html` : accueil (photo, dates, sa vie, les obsèques)
+- `galerie.html` : photos de la famille + photos envoyées par les proches, avec visionneuse plein écran
+- `discours.html` : les discours de la cérémonie
+- `temoignages.html` : témoignages (avec photo ou PDF joint), livre d'or, formulaire
+- `assets/contenu.js` : **le seul fichier à modifier au quotidien** (photos, témoignages, livre d'or, réglages)
+- `assets/site.js`, `assets/style.css` : logique et style
+
+Tout ce qui est surligné en jaune ou marqué [Exemple] est à remplacer avant publication.
+
+## Messages et fichiers des visiteurs
+1. Le visiteur choisit « livre d'or » (mot court) ou « témoignage » (texte long + photo/PDF facultatif, 10 Mo max).
+2. Le fichier part sur Cloudinary (offre gratuite, préréglage d'envoi « unsigned », dossier `hommage-a-moderer`).
+3. Le texte, avec le lien du fichier, part sur Formspree (offre gratuite) qui l'envoie par e-mail à la famille.
+4. La famille relit et ajoute le message dans `assets/contenu.js`. Rien n'est publié automatiquement.
+
+Pourquoi deux services : l'envoi de fichiers n'est pas inclus dans l'offre gratuite de Formspree (réservé aux offres payantes).
+
+Activation : remplir `CONFIG` en haut de `assets/contenu.js`.
+
+## Publier sur GitHub Pages
+1. Créer un dépôt (par ex. `hommage-paul`) et y déposer ces fichiers.
+2. Settings > Pages > Source : branche `main`, dossier `/ (root)`.
+3. Le site est en ligne à `https://<compte>.github.io/hommage-paul/`.
+
+Attention : sur un compte GitHub gratuit, le dépôt doit être public pour utiliser Pages. La balise `noindex` limite le référencement par les moteurs de recherche, mais le site reste accessible à quiconque a le lien.
