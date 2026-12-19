@@ -183,3 +183,20 @@ form.etroit{max-width:720px}
 .postit-grand .postit-texte{font-family:var(--serif);font-size:1.35rem;line-height:1.55}
 .postit-grand .postit-pied{font-size:1rem}
 .postit-grand .fermer-feuille{position:absolute;top:12px;right:12px;margin:0;float:none}
+
+/* Accueil : deux portraits de part et d'autre du nom */
+.hero-trio{display:grid;grid-template-columns:1fr minmax(220px,auto) 1fr;grid-template-areas:"g c d" "q q q";align-items:center;gap:0 24px;max-width:1150px;margin:12px auto 0;padding:0 24px 40px}
+.hero-trio .cote{margin:0;text-align:center}
+.hero-trio .cote-gauche{grid-area:g}.hero-trio .cote-droite{grid-area:d}.hero-trio .centre{grid-area:c;text-align:center}
+.hero-trio .citation{grid-area:q}
+.hero-trio .cote img{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;mix-blend-mode:multiply;
+  -webkit-mask-image:radial-gradient(ellipse 70% 68% at 50% 42%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 70% 68% at 50% 42%,#000 62%,transparent 100%)}
+.hero-trio figcaption{margin-top:-6px;display:flex;flex-direction:column;font-family:var(--serif)}
+.hero-trio .date{font-size:1.7rem;letter-spacing:.04em}
+.hero-trio .lieu{font-size:1.2rem;color:var(--doux)}
+.hero-trio h1{font-size:2.8rem;line-height:1.15;margin:0}
+@media (max-width:700px){
+  .hero-trio{grid-template-columns:1fr 1fr;grid-template-areas:"c c" "g d" "q q";gap:8px 12px}
+  .hero-trio h1{font-size:2.1rem;margin:10px 0 6px}
+  .hero-trio .date{font-size:1.25rem}.hero-trio .lieu{font-size:1rem}
+}
