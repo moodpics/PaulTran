@@ -121,3 +121,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .visionneuse button{font-size:3.4rem;opacity:1}
 .visionneuse figcaption{font-size:1.3rem}
 @media (max-width:600px){body{font-size:20px} nav a{margin-left:0;margin-right:14px} .taille{width:100%;margin-top:6px}}
+/* Discours : listes, citation, lecture */
+.liste-discours{padding-left:1.2em}
+.liste-discours li{margin:.2em 0}
+blockquote{margin:1.4em 0;padding:4px 0 4px 22px;border-left:2px solid var(--accent);font-family:var(--serif);font-style:italic;font-size:1.3rem}
+.lecture{margin-top:2em;padding:22px 26px;background:var(--fond);border:1px solid var(--filet);border-radius:6px;font-family:var(--serif);font-size:1.25rem}
+.lecture-titre{font-family:var(--sans);font-size:1rem;color:var(--doux);margin-top:0}
+.separateur{text-align:center;color:var(--doux)}
