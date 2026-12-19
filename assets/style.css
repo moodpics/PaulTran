@@ -202,25 +202,25 @@ form.etroit{max-width:720px}
 }
 .ceremonie{text-align:center;font-size:.95rem;color:var(--doux);letter-spacing:.02em;margin:0 0 8px}
 
-/* Accueil : dessin double en fond, nom au centre */
+/* Accueil : dessin double en fond, nom et dates au centre (même mise en page sur mobile) */
 .hero-fond{max-width:1300px;margin:8px auto 0;padding:0 24px 40px}
-.hero-fond .scene{position:relative}
+.hero-fond .scene{position:relative;container-type:inline-size}
 .hero-fond .fond{aspect-ratio:2400/1025;background:var(--fond) url(portrait-double.jpg?v=10) center/contain no-repeat;background-blend-mode:multiply;
   -webkit-mask-image:radial-gradient(ellipse 58% 62% at 50% 46%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 58% 62% at 50% 46%,#000 78%,transparent 100%)}
-.hero-fond h1{position:absolute;top:50%;left:32%;width:36%;transform:translateY(-58%);margin:0;text-align:center;font-weight:500;line-height:1.15;font-size:clamp(1.6rem,3.6vw,3.3rem);white-space:nowrap}
+.hero-fond .centre{position:absolute;top:50%;left:31%;width:38%;transform:translateY(-55%);text-align:center}
+.hero-fond h1{margin:0;font-weight:500;line-height:1.15;font-size:4.1cqw;white-space:nowrap}
 .hero-fond h1 span{display:block}
 .hero-fond h1 .prenom{font-size:1.2em;letter-spacing:.06em}
 .hero-fond h1::after{display:none}
-.hero-fond .dates{display:grid;grid-template-columns:36% 1fr 36%;margin-top:-8px}
-.hero-fond .dates p{margin:0;display:flex;flex-direction:column;text-align:center;font-family:var(--serif)}
-.hero-fond .dates .cote-droite{grid-column:3}
-.hero-fond .date{font-size:1.7rem;letter-spacing:.04em}
-.hero-fond .lieu{font-size:1.2rem;color:var(--doux)}
+.hero-fond .dates{margin:1.6cqw 0 0;display:flex;flex-direction:column;font-family:var(--serif);white-space:nowrap}
+.hero-fond .date{font-size:2.1cqw;letter-spacing:.04em}
+.hero-fond .lieu{font-size:1.55cqw;color:var(--doux)}
+.hero-fond .citation{margin-top:8px}
 @media (max-width:700px){
-  .hero-fond{padding:0 12px 32px}
-  .hero-fond .scene{display:flex;flex-direction:column}
-  .hero-fond h1{position:static;order:-1;width:auto;transform:none;margin:14px 0 4px;font-size:2.1rem;white-space:normal}
-  .hero-fond .dates{grid-template-columns:1fr 1fr;margin-top:0}
-  .hero-fond .dates .cote-droite{grid-column:2}
-  .hero-fond .date{font-size:1.25rem}.hero-fond .lieu{font-size:1rem}
+  .hero-fond{padding:0 0 32px}
+  .hero-fond .centre{left:29%;width:42%}
+  .hero-fond h1{font-size:5cqw}
+  .hero-fond .date{font-size:2.9cqw}
+  .hero-fond .lieu{font-size:2.4cqw}
+  .hero-fond .citation{padding:0 16px}
 }
