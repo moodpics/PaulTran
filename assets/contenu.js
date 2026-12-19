@@ -61,7 +61,7 @@ const GALERIE_FAMILLE = [
   {"image": "assets/galerie/cahier-43.jpg", "vignette": "assets/galerie/v-cahier-43.jpg", "legende": "Mariage au “Moulin de Valaurie – le Colombier » dans la Drôme Provençale", "annee": "2000"},
   {"image": "assets/galerie/cahier-44.jpg", "vignette": "assets/galerie/v-cahier-44.jpg", "legende": "15 décembre 1993 – Conclusion du Cycle de l’Uruguay dans le Centre International de Conférences à Genève", "annee": "1993", "credit": "© Organisation mondiale du commerce"},
   {"image": "assets/galerie/cahier-45.jpg", "vignette": "assets/galerie/v-cahier-45.jpg", "legende": "20 novembre 2009 – Avec le Premier Ministre Wen Jiabao", "annee": "2009"},
-  {"image": "assets/galerie/cahier-46.jpg", "vignette": "assets/galerie/v-cahier-46.jpg", "legende": "Avec Phan Van Dông Premier Ministre du Viêt Nam de 1954 à 1976 Palais Doumer à Hanoï", "annee": ""},
+  {"image": "assets/galerie/cahier-46.jpg", "vignette": "assets/galerie/v-cahier-46.jpg", "legende": "Avec Phan Van Dông Premier Ministre du Viêtnam de 1954 à 1976 Palais Doumer à Hanoï", "annee": ""},
   {"image": "assets/galerie/cahier-47.jpg", "vignette": "assets/galerie/v-cahier-47.jpg", "legende": "Inauguration d'une vidéothèque à Saïgon", "annee": "1991"},
   {"image": "assets/galerie/cahier-48.jpg", "vignette": "assets/galerie/v-cahier-48.jpg", "legende": "A Hanoï avec le Général GIAP, vainqueur des Français à Diên Biên Phu en 1954", "annee": ""},
   {"image": "assets/galerie/cahier-49.jpg", "vignette": "assets/galerie/v-cahier-49.jpg", "legende": "Nông Duc Manh, Secrétaire Général du Parti Communiste Viêtnamien", "annee": "2000"},
