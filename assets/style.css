@@ -128,3 +128,18 @@ blockquote{margin:1.4em 0;padding:4px 0 4px 22px;border-left:2px solid var(--acc
 .lecture{margin-top:2em;padding:22px 26px;background:var(--fond);border:1px solid var(--filet);border-radius:6px;font-family:var(--serif);font-size:1.25rem}
 .lecture-titre{font-family:var(--sans);font-size:1rem;color:var(--doux);margin-top:0}
 .separateur{text-align:center;color:var(--doux)}
+/* Discours en « feuilles » */
+.aide-feuilles{color:var(--doux)}
+.feuilles{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px;margin-top:28px}
+article.discours.feuille{position:relative;margin:0;height:520px;overflow:hidden;cursor:zoom-in;border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.06),0 12px 28px rgba(0,0,0,.08);transition:transform .2s,box-shadow .2s;font-size:.8rem;line-height:1.6}
+article.discours.feuille h3{font-size:1.6rem}
+article.discours.feuille::after{content:"Lire le discours";position:absolute;left:0;right:0;bottom:0;height:170px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:22px;font-weight:600;font-size:1.05rem;color:var(--encre);background:linear-gradient(rgba(255,255,255,0),#fff 65%)}
+article.discours.feuille:hover,article.discours.feuille:focus-visible{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 4px 8px rgba(0,0,0,.08),0 20px 40px rgba(0,0,0,.12)}
+article.discours.feuille.ouverte{position:fixed;z-index:20;inset:3vh 0 auto;margin:0 auto;width:min(820px,94vw);height:94vh;overflow-y:auto;cursor:auto;transform:none;font-size:1rem;line-height:1.75;padding:56px 56px 64px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+article.discours.feuille.ouverte::after{display:none}
+article.discours.feuille.ouverte h3{font-size:2rem}
+.voile{position:fixed;inset:0;z-index:19;background:rgba(25,22,18,.7)}
+.voile[hidden]{display:none}
+.fermer-feuille{position:sticky;top:0;float:right;margin:-36px -36px 0 0;padding:8px 16px;font-size:1rem;background:var(--encre);color:#fff;border:0;border-radius:6px;z-index:2}
+@media (max-width:600px){article.discours.feuille.ouverte{padding:48px 22px 40px;inset:0;width:100vw;height:100vh}.fermer-feuille{margin:-30px -8px 0 0}}
+.hero{padding-bottom:64px}

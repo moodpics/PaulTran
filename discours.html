@@ -25,14 +25,11 @@
   <h1>Les discours</h1>
   <p>Les mots prononcés lors de la cérémonie du 18 décembre 2026, à l'Église protestante unie de Pentemont-Luxembourg, à Paris.</p>
 
-  <ul class="sommaire">
-    <li><a href="#discours-sebastien">Hommage à mon père, par Sébastien Trân, son fils</a></li>
-    <li><a href="#discours-aurelie">Discours papa, par Aurélie, sa fille</a></li>
-  </ul>
-
+  <p class="aide-feuilles">Cliquez sur un discours pour le lire en entier.</p>
+  <div class="feuilles">
   <!-- Pour ajouter un discours : copier un bloc <article>, changer l'id, le titre, l'auteur et le texte, puis ajouter la ligne dans le sommaire. -->
 
-  <article class="discours" id="discours-sebastien">
+  <article class="discours feuille" tabindex="0" role="button" aria-expanded="false" id="discours-sebastien">
     <h3>Hommage à mon père</h3>
     <p class="auteur">Sébastien Trân, son fils</p>
     <p>Papa,</p>
@@ -81,7 +78,7 @@
 
   </article>
 
-  <article class="discours" id="discours-aurelie">
+  <article class="discours feuille" tabindex="0" role="button" aria-expanded="false" id="discours-aurelie">
     <h3>Discours papa</h3>
     <p class="auteur">Aurélie, sa fille</p>
     <ul class="liste-discours">
@@ -144,7 +141,10 @@
       <p>— Et quand tu seras consolé (on se console toujours) tu seras content de m’avoir connu.</p>
     </div>
   </article>
+  </div>
 </main>
+<div class="voile" id="voile" hidden></div>
+<script src="assets/discours.js"></script>
 <footer>
   <p>En mémoire de Paul Trân Van Thinh · 1929 – 2026</p>
   <p>Site créé par sa famille.</p>
