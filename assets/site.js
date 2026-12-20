@@ -309,8 +309,10 @@ function construireFrise(id) {
   const jalons = CHAPITRES.flatMap((c, ci) => (c.archives || []).map((a, ai) => ({ a, ci, ai, an: annee(a.date) })))
     .filter(x => x.a.jalon && x.an);
   const nomJalon = x => `${echapper(tr(x.a.jalon, x.a.jalon_en))} · ${x.an}`;
-  const etiquettes = jalons.map(x => `<a class="frise-jalon" href="#archive-${x.ci}-${x.ai}" style="left:${pos(x.an + .5)}">${nomJalon(x)}</a>`).join("");
-  const listeJalons = jalons.length ? `<p class="frise-jalons-liste">${jalons.map(x => `<a class="frise-jalon-ligne" href="#archive-${x.ci}-${x.ai}">★ ${nomJalon(x)}</a>`).join("")}</p>` : "";
+  // Un repère qui a un lien (ex. wtocreation.org) ouvre directement ce site dans un nouvel onglet
+  const lienJalon = x => x.a.lien ? `href="${echapper(x.a.lien)}" target="_blank" rel="noopener" data-externe="1"` : `href="#archive-${x.ci}-${x.ai}"`;
+  const etiquettes = jalons.map(x => `<a class="frise-jalon" ${lienJalon(x)} style="left:${pos(x.an + .5)}">${nomJalon(x)}</a>`).join("");
+  const listeJalons = jalons.length ? `<p class="frise-jalons-liste">${jalons.map(x => `<a class="frise-jalon-ligne" ${lienJalon(x)}>★ ${nomJalon(x)}</a>`).join("")}</p>` : "";
   zone.innerHTML = `<div class="frise-piste">${etiquettes}<div class="frise-reperes">${reperes}</div><div class="frise-barre">${segments}</div><div class="frise-annees">${annees}</div></div>${listeJalons}<p class="frise-aide"></p>`;
   const conteneur = document.getElementById("galerie-chapitres");
   if (conteneur) conteneur.classList.add("selon-frise");
@@ -340,7 +342,7 @@ function construireFrise(id) {
     e.preventDefault(); zone.scrollIntoView({ behavior: "smooth", block: "center" });
   }));
   zone.addEventListener("click", e => {
-    const lien = e.target.closest("a"); if (!lien) return;
+    const lien = e.target.closest("a"); if (!lien || lien.dataset.externe) return;
     e.preventDefault();
     if (lien.classList.contains("frise-segment")) {
       const ci = segs.indexOf(lien);
