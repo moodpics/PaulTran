@@ -883,3 +883,11 @@ body.ciel-europe article.discours.feuille:not(.ouverte):hover,body.ciel-europe a
 body.ciel-europe article.discours.feuille:not(.ouverte) .virgule{display:none}
 @media (min-width:701px){body.ciel-europe article.discours.feuille:not(.ouverte) .auteur{font-size:1.8rem}}
 body.ciel-europe article.discours.feuille .auteur,body.ciel-europe article.discours.feuille .auteur .lien-parente{font-style:normal!important}
+/* Ciel des Discours plus dense et plus sombre (Seb, 20/12 23h30) */
+body.ciel-europe{background-color:#1c2752;background-image:url(petit-prince/ciel-etoiles-1.png?v=2),url(petit-prince/ciel-etoiles-2.png?v=2),
+  radial-gradient(ellipse 60% 45% at 15% 10%,rgba(90,110,170,.45),transparent 70%),
+  radial-gradient(ellipse 45% 35% at 88% 18%,rgba(140,100,150,.30),transparent 70%),
+  radial-gradient(ellipse 55% 45% at 12% 80%,rgba(90,80,150,.35),transparent 70%),
+  radial-gradient(ellipse 70% 50% at 50% 45%,rgba(60,80,140,.45),transparent 75%),
+  linear-gradient(180deg,#26346a 0%,#1f2b5c 55%,#18224a 100%);
+  background-size:512px 512px,1093px 1093px,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%;background-repeat:repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat}
