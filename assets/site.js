@@ -147,10 +147,16 @@ async function afficherPostits() {
   if (barreTri && !barreTri.dataset.branche) {
     barreTri.dataset.branche = "1";
     try { const t = localStorage.getItem("hommageTri"); if (t && TRIS[t]) TRI_ACTUEL = t; } catch (e) {}
+    const menu = barreTri.querySelector(".tri-menu"), ouvreMenu = barreTri.querySelector(".tri-ouvrir");
+    const basculer = ouvrir => { if (!menu || !ouvreMenu) return; menu.hidden = !ouvrir; ouvreMenu.setAttribute("aria-expanded", String(ouvrir)); };
+    if (ouvreMenu) ouvreMenu.addEventListener("click", e => { e.stopPropagation(); basculer(menu.hidden); });
+    document.addEventListener("click", e => { if (menu && !menu.hidden && !barreTri.contains(e.target)) basculer(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") basculer(false); });
     barreTri.addEventListener("click", e => {
       const b = e.target.closest("button[data-tri]"); if (!b) return;
       TRI_ACTUEL = b.dataset.tri;
       try { localStorage.setItem("hommageTri", TRI_ACTUEL); } catch (e) {}
+      basculer(false);
       rendrePostits();
     });
   }
@@ -182,7 +188,7 @@ function rendrePostits() {
   const cle = TRIS[TRI_ACTUEL] ? TRI_ACTUEL : "arrivee";
   MESSAGES_AFFICHES = [...TOUS_MESSAGES].sort((a, b) => TRIS[cle](a, b) || TRIS.arrivee(a, b));
   const nb = document.getElementById("nb-postits");
-  if (nb) nb.textContent = MESSAGES_AFFICHES.length > 1 ? `· ${MESSAGES_AFFICHES.length} messages` : "";
+  if (nb) nb.textContent = MESSAGES_AFFICHES.length > 1 ? `${MESSAGES_AFFICHES.length} messages` : "";
   const barre = document.querySelector(".tri-postits");
   if (barre) {
     barre.hidden = MESSAGES_AFFICHES.length < 2;

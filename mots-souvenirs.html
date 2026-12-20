@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=107">
+<link rel="stylesheet" href="assets/style.css?v=109">
 <script src="assets/code.js?v=11"></script>
 <script src="assets/langue.js?v=1"></script>
 <noscript><style>body>*{display:none!important}body::before{content:"Ce site nécessite JavaScript.";display:block;padding:40px;text-align:center}</style></noscript>
@@ -19,7 +19,12 @@
 </div></header>
 <main class="large">
   <h1 class="visuellement-cache">Livre d'or</h1>
-  <p class="appel-livre"><a class="bouton-livre" href="#partager" id="ouvrir-envoi" aria-expanded="false" aria-controls="partager"><span class="plume" aria-hidden="true">✎</span> <span data-en="Click here to leave a message or photos">Cliquez ici pour laisser un message ou des photos</span></a></p>
+  <div class="appel-livre">
+    <a class="invitation-livre" href="#partager" id="ouvrir-envoi" aria-expanded="false" aria-controls="partager">
+      <span class="invitation-phrase" data-en="Here you can leave a message, a tribute, photos.">Ici, vous pouvez laisser un message, un témoignage, des photos.</span>
+      <span class="invitation-action"><span class="plume" aria-hidden="true">✎</span> <span data-en="Write">Écrire</span></span>
+    </a>
+  </div>
   <section class="zone-envoi" id="partager" hidden>
     <button class="fermer-envoi" type="button" data-en="✕ Close">✕ Fermer</button>
   <form class="form-envoi etroit" data-type="mot-souvenir">
@@ -52,13 +57,16 @@
 
   <section aria-label="Messages">
     <div class="tri-postits" hidden>
-      <span class="tri-titre" data-en="Sort:">Classer :</span>
-      <button type="button" data-tri="arrivee" data-en="order received">ordre d'arrivée</button>
-      <button type="button" data-tri="recents" data-en="most recent">plus récents</button>
-      <button type="button" data-tri="nom" data-en="list of names">liste des noms</button>
-      <button type="button" data-tri="rencontre" data-en="year met">année de rencontre</button>
-      <button type="button" data-tri="lieu" data-en="place met">lieu de rencontre</button>
       <span class="nb-postits" id="nb-postits"></span>
+      <button type="button" class="tri-ouvrir" aria-expanded="false" aria-controls="tri-menu" aria-label="Classer les messages" data-en-aria="Sort the messages" title="Classer"><span class="trois-barres" aria-hidden="true"><i></i><i></i><i></i></span></button>
+      <div class="tri-menu" id="tri-menu" hidden>
+        <p class="tri-titre" data-en="Sort by">Classer par</p>
+        <button type="button" data-tri="arrivee" data-en="order received">ordre d'arrivée</button>
+        <button type="button" data-tri="recents" data-en="most recent">plus récents</button>
+        <button type="button" data-tri="nom" data-en="list of names">liste des noms</button>
+        <button type="button" data-tri="rencontre" data-en="year met">année de rencontre</button>
+        <button type="button" data-tri="lieu" data-en="place met">lieu de rencontre</button>
+      </div>
     </div>
     <div class="postits" id="postits"></div>
   </section>
@@ -73,7 +81,7 @@
 <div class="voile" id="voile-postit" hidden></div>
 <div class="postit-grand" id="postit-grand" role="dialog" aria-modal="true" hidden></div>
 <script src="assets/contenu.js?v=33"></script>
-<script src="assets/site.js?v=36"></script>
+<script src="assets/site.js?v=38"></script>
 <footer>
   <nav class="pied-nav"><a href="index.html" data-en="Home">Accueil</a> <span aria-hidden="true">·</span> <a href="histoire.html" data-en="Story of a life">Histoire d'une vie</a> <span aria-hidden="true">·</span> <a href="discours.html" data-en="Funeral speeches">Discours d'obsèques</a> <span aria-hidden="true">·</span> <a href="contact.html">Contact</a></nav>
   <p data-en="In memory of Paul Trân Van Thinh · 1929 – 2026">En mémoire de Paul Trân Van Thinh · 1929 – 2026</p>
