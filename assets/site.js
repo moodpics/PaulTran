@@ -239,7 +239,7 @@ function remplirChapitres(id) {
         <figcaption>${echapper(p.legende)}${p.annee ? ` <span>${echapper(p.annee)}</span>` : ""}</figcaption>
       </figure>`).join("");
     const archives = (c.archives || []).map((a, ai) => `
-      <figure class="archive" data-chapitre="${ci}" data-archive="${ai}">
+      <figure class="archive" id="archive-${ci}-${ai}" data-chapitre="${ci}" data-archive="${ai}">
         ${a.texte ? `<div class="archive-place" data-texte="${echapper(a.texte)}"></div>`
                   : `<div class="archive-feuille" tabindex="0" role="button" aria-label="Lire : ${echapper(a.titre)}"><img src="assets/archives/v-${echapper(a.id)}.jpg?v=${VERSION_ARCHIVES}" alt="" loading="lazy"></div>`}
         <figcaption><strong>${echapper(a.titre)}</strong>${[a.source, a.date].filter(Boolean).length ? `<span>${echapper([a.source, a.date].filter(Boolean).join(" · "))}</span>` : ""}</figcaption>
@@ -272,7 +272,40 @@ function remplirChapitres(id) {
   return true;
 }
 
+/* ---------- Frise chronologique de l'accueil ---------- */
+function annee(t) { const m = String(t || "").match(/\b(1[89]\d\d|20\d\d)\b/); return m ? +m[1] : null; }
+function construireFrise(id) {
+  const zone = document.getElementById(id);
+  if (!zone || typeof CHAPITRES === "undefined") return;
+  const bornes = CHAPITRES.map(c => (c.annees.match(/\d{4}/g) || []).map(Number));
+  const debut = bornes[0][0], fin = bornes[bornes.length - 1][1], duree = fin - debut;
+  const pos = a => ((a - debut) / duree * 100).toFixed(2) + "%";
+  const segments = CHAPITRES.map((c, ci) => {
+    const [a, b] = bornes[ci];
+    return `<a class="frise-segment" href="#chapitre-${ci + 1}" style="left:${pos(a)};width:${((b - a) / duree * 100).toFixed(2)}%">
+      <span class="frise-chiffre">${CHIFFRES[ci]}</span>
+      <span class="frise-texte"><strong>${echapper(c.titre)}</strong><span>${echapper(c.annees)}</span></span></a>`;
+  }).join("");
+  const reperes = CHAPITRES.flatMap((c, ci) => (c.archives || []).map((a, ai) => ({ a, ci, ai, an: annee(a.date) })))
+    .filter(x => x.an).map(x => `<a class="frise-repere" href="#archive-${x.ci}-${x.ai}" style="left:${pos(x.an + .5)}" title="${echapper(x.an + " · " + x.a.titre.replace(/^« |»$/g, ""))}" aria-label="${echapper(x.an + " : " + x.a.titre)}"></a>`).join("");
+  const annees = [...new Set(bornes.flat())].map(a => `<span class="frise-annee" style="left:${pos(a)}">${a}</span>`).join("");
+  zone.innerHTML = `<div class="frise-piste"><div class="frise-reperes">${reperes}</div><div class="frise-barre">${segments}</div><div class="frise-annees">${annees}</div></div><p class="frise-aide">Chaque point est un article ou une lettre : cliquez pour y aller.</p>`;
+  zone.addEventListener("click", e => {
+    const lien = e.target.closest("a"); if (!lien) return;
+    const cible = document.querySelector(lien.getAttribute("href")); if (!cible) return;
+    e.preventDefault();
+    const bloc = lien.classList.contains("frise-repere") ? "center" : "start";
+    // Les photos se chargent pendant le défilement et décalent la page : on recale la position ensuite.
+    cible.scrollIntoView({ behavior: "smooth", block: bloc });
+    [700, 1400, 2200].forEach(t => setTimeout(() => cible.scrollIntoView({ behavior: "smooth", block: bloc }), t));
+    if (lien.classList.contains("frise-repere")) {
+      cible.classList.remove("eclaire"); void cible.offsetWidth; cible.classList.add("eclaire");
+    }
+  });
+}
+
 if (!remplirChapitres("galerie-chapitres")) remplirGalerie("galerie-famille", GALERIE_FAMILLE);
+construireFrise("frise");
 remplirGalerie("galerie-proches", GALERIE_PROCHES);
 brancherVisionneuse();
 afficherPostits();
