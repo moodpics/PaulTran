@@ -502,3 +502,8 @@ html.en .histoire-permanente article.discours.feuille.archive-texte::after{conte
   .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte) h3{font-size:1.1rem}
   .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte) .par-auteur{font-size:.88rem}
 }
+/* Frise (écrans larges) : les titres longs tiennent dans leur période */
+@media (min-width:701px){
+  .frise-barre{height:108px}
+  .frise-texte strong{font-size:clamp(1rem,1.4vw,1.2rem);hyphens:manual}
+}
