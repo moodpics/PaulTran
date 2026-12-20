@@ -849,3 +849,7 @@ body.ciel-europe article.discours.feuille:not(.ouverte):hover::after{background:
   body.ciel-europe article.discours.feuille:not(.ouverte) .auteur{font-size:1rem}
   body.ciel-europe article.discours.feuille:not(.ouverte)::after{padding:0 0 2px;font-size:.9rem}
 }
+/* Seb : sans « Lire » ; le titre se souligne au survol */
+body.ciel-europe article.discours.feuille:not(.ouverte)::after,html.en body.ciel-europe article.discours.feuille:not(.ouverte)::after{content:none;display:none}
+body.ciel-europe article.discours.feuille:not(.ouverte) .auteur{margin-bottom:0}
+body.ciel-europe article.discours.feuille:not(.ouverte):hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
