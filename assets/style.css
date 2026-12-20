@@ -714,3 +714,16 @@ body.ciel-europe article.discours.feuille:not(.ouverte):hover::after{background:
 }
 body.ciel-europe .feuilles{align-items:stretch}
 body.ciel-europe article.discours.feuille:not(.ouverte)::after{margin-top:auto}
+/* Espace étoilé autour des discours (Seb, 20/12 18h) */
+body.ciel-europe{background-color:#1f3d8a;background-image:url(petit-prince/ciel-etoiles-1.png?v=2),url(petit-prince/ciel-etoiles-2.png?v=2),linear-gradient(118deg,transparent 30%,rgba(190,205,255,.07) 42%,rgba(230,225,255,.10) 48%,rgba(190,205,255,.06) 55%,transparent 68%),radial-gradient(ellipse at 50% 0%,#2a4ea6 0%,#1f3d8a 55%,#1a3478 100%);background-size:512px 512px,1093px 1093px,100% 100%,100% 100%;background-repeat:repeat,repeat,no-repeat,no-repeat}
+body.ciel-europe .pp-decor .pp-e1,body.ciel-europe .pp-decor .pp-e2,body.ciel-europe .pp-decor .pp-e3,body.ciel-europe .pp-decor .pp-e4,body.ciel-europe .pp-decor .pp-e5,body.ciel-europe .pp-decor .pp-e6{display:block!important;opacity:.75}
+body.ciel-europe .pp-e1{top:6%;left:78%;bottom:auto}
+body.ciel-europe .pp-e2{top:30%;left:4%}
+body.ciel-europe .pp-e3{top:52%;left:2%}
+body.ciel-europe .pp-e4{top:80%;left:5%}
+body.ciel-europe .pp-e5{top:62%;left:96%}
+body.ciel-europe .pp-e6{top:40%;left:97%}
+@media (max-width:700px){
+  body.ciel-europe .pp-decor .pp-e2,body.ciel-europe .pp-decor .pp-e3,body.ciel-europe .pp-decor .pp-e4,body.ciel-europe .pp-decor .pp-e5,body.ciel-europe .pp-decor .pp-e6{display:none!important}
+  body.ciel-europe .pp-e1{top:4px;left:40%;width:16px}
+}
