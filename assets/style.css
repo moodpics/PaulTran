@@ -536,8 +536,8 @@ html.en .histoire-permanente article.discours.feuille.archive-texte::after{conte
 .petit-prince-page{margin:48px auto 24px;text-align:center}.petit-prince-page .couverture-petit-prince{margin:0 auto}
 /* Page Discours : éléments du Petit Prince semés dans les marges (décor seulement) */
 main.avec-decor{position:relative}
-main.avec-decor>*:not(.pp-decor){position:relative;z-index:1}
-.pp-decor{position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);overflow:hidden;pointer-events:none;z-index:0}
+main.avec-decor>*:not(.pp-decor){position:relative}
+.pp-decor{position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);overflow:hidden;pointer-events:none;z-index:-1}
 .pp-decor img{position:absolute;height:auto;opacity:.9}
 .pp-soleil{top:3%;left:7%;width:72px}
 .pp-planete{top:2%;left:83%;width:40px;transform:rotate(-8deg)}
@@ -580,3 +580,19 @@ main.avec-decor>*:not(.pp-decor){position:relative;z-index:1}
 @media (max-width:700px){.pp-planete-rose{display:none}}
 .pp-planete-rose{left:auto;right:1%;width:clamp(300px,calc(50vw - 250px),440px)}
 @media (max-width:1100px) and (min-width:701px){.pp-planete-rose{right:0;width:300px}}
+/* Page Discours : ciel bleu Europe (clin d'œil au drapeau), étoiles jaunes */
+body.ciel-europe{background:#1f3d8a;background-image:radial-gradient(ellipse at 50% 0%,#2a4ea6 0%,#1f3d8a 55%,#1a3478 100%);background-attachment:scroll}
+body.ciel-europe header.site{background:#fff}
+body.ciel-europe .ceremonie{color:#e8ecf7}
+body.ciel-europe footer{color:#d6ddf0;border-top-color:rgba(255,255,255,.18)}
+body.ciel-europe footer a{color:#fff}
+body.ciel-europe .pp-decor img{opacity:1}
+/* iPhone : le prince et sa rose sur la planète restent toujours visibles, en bas à droite de l'écran */
+@media (max-width:700px){
+  body.ciel-europe .pp-prince{display:none}
+  body.ciel-europe .pp-rose{right:auto;left:56%}
+}
+.pp-fixe{display:none}
+@media (max-width:700px){body.ciel-europe .pp-fixe{display:block;position:fixed;right:6px;bottom:8px;width:120px;height:auto;z-index:5;pointer-events:none}}
+body.ciel-europe:has(.feuille.ouverte) .pp-fixe{display:none}
+@media (max-width:700px){body.ciel-europe .pp-rose{display:none}}
