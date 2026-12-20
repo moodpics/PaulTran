@@ -727,3 +727,7 @@ body.ciel-europe .pp-e6{top:40%;left:97%}
   body.ciel-europe .pp-decor .pp-e2,body.ciel-europe .pp-decor .pp-e3,body.ciel-europe .pp-decor .pp-e4,body.ciel-europe .pp-decor .pp-e5,body.ciel-europe .pp-decor .pp-e6{display:none!important}
   body.ciel-europe .pp-e1{top:4px;left:40%;width:16px}
 }
+/* Boa qui digère un éléphant, au-dessus des discours (Seb, 20/12 18h) */
+.pp-boa{margin:10px auto 26px;padding:0;text-align:center}
+.pp-boa img{width:min(440px,70%);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.25))}
+@media (max-width:700px){.pp-boa{margin:4px auto 16px}.pp-boa img{width:72%}}
