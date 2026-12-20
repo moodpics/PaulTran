@@ -759,3 +759,24 @@ body.ciel-europe .pp-tableau img{-webkit-mask-image:none;mask-image:none}
 .bouton-livre:hover,.bouton-livre:focus-visible{background:#2a4ea6;transform:translateY(-2px);box-shadow:0 10px 24px rgba(31,61,138,.45);outline:none}
 .bouton-livre .plume{font-size:1.8rem;color:#f5c400;line-height:1}
 @media (max-width:600px){.bouton-livre{font-size:1.15rem;padding:18px 22px;text-align:left}}
+/* Livre d'or : page en couleurs pastel, façon aquarelle (Seb, 20/12) */
+body.aquarelle{background-color:#fbf8f2;background-image:
+  radial-gradient(ellipse 55% 40% at 8% 12%,rgba(98,112,150,.28),transparent 70%),
+  radial-gradient(ellipse 45% 35% at 92% 8%,rgba(246,196,206,.5),transparent 70%),
+  radial-gradient(ellipse 50% 45% at 85% 55%,rgba(250,226,160,.45),transparent 70%),
+  radial-gradient(ellipse 50% 40% at 10% 70%,rgba(190,226,200,.5),transparent 70%),
+  radial-gradient(ellipse 45% 35% at 55% 95%,rgba(214,196,236,.5),transparent 70%),
+  url("grain.png");background-attachment:fixed,fixed,fixed,fixed,fixed,scroll}
+body.aquarelle header.site{background:rgba(255,253,249,.9)}
+body.aquarelle footer{border-top-color:rgba(0,0,0,.08)}
+body.aquarelle .bouton-livre{background:#56648a;background-image:radial-gradient(ellipse at 20% 25%,rgba(255,255,255,.18),transparent 55%),radial-gradient(ellipse at 85% 85%,rgba(40,52,88,.35),transparent 60%);color:#fff;border:2px solid #e3c46a;box-shadow:0 6px 18px rgba(86,100,138,.35)}
+body.aquarelle .bouton-livre:hover,body.aquarelle .bouton-livre:focus-visible{background-color:#4a5779;box-shadow:0 10px 24px rgba(86,100,138,.45)}
+body.aquarelle .bouton-livre .plume{color:#e3c46a}
+body.aquarelle .postit:nth-child(5n+1){background:#fdf1c9}
+body.aquarelle .postit:nth-child(5n+2){background:#fbe0e4}
+body.aquarelle .postit:nth-child(5n+3){background:#dde2ee}
+body.aquarelle .postit:nth-child(5n+4){background:#dff1e3}
+body.aquarelle .postit:nth-child(5n){background:#ebe2f6}
+body.aquarelle .postit-pied{border-top-color:rgba(0,0,0,.15)}
+body.aquarelle form{background:rgba(255,255,255,.85);border-color:#d8cfe6}
+body.aquarelle form button[type=submit]{background:#56648a;color:#fff}
