@@ -806,3 +806,9 @@ body.ciel-europe .pp-milieu img{filter:drop-shadow(0 0 7px rgba(255,232,150,.55)
 .page-histoire{padding-top:28px}
 @media (max-width:600px){header.site nav a{font-size:.7rem}}
 @media (max-width:370px){header.site nav a{font-size:.62rem}}
+/* Onglet Accueil ajouté (Seb, 20/12) : sur iPhone, onglets sur deux lignes, plus lisibles */
+@media (max-width:600px){
+  header.site nav{flex-wrap:wrap;justify-content:center;column-gap:18px;row-gap:0}
+  header.site nav a{font-size:.86rem;padding:5px 2px 7px}
+}
+@media (max-width:370px){header.site nav{column-gap:12px}header.site nav a{font-size:.8rem}}
