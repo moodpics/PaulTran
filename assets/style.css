@@ -205,7 +205,7 @@ form.etroit{max-width:720px}
 /* Accueil : dessin double en fond, nom et dates au centre (même mise en page sur mobile) */
 .hero-fond{max-width:1300px;margin:8px auto 0;padding:0 24px 40px}
 .hero-fond .scene{position:relative;container-type:inline-size}
-.hero-fond .fond{aspect-ratio:2400/1025;background:var(--fond) url(portrait-double.jpg?v=12) center/contain no-repeat;background-blend-mode:multiply;
+.hero-fond .fond{aspect-ratio:2400/1025;background:var(--fond) url(portrait-double.jpg?v=13) center/contain no-repeat;background-blend-mode:multiply;
   -webkit-mask-image:radial-gradient(ellipse 58% 62% at 50% 46%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 58% 62% at 50% 46%,#000 78%,transparent 100%)}
 .hero-fond .centre{position:absolute;top:50%;left:31%;width:38%;transform:translateY(-55%);text-align:center}
 .hero-fond h1{margin:0;font-weight:500;line-height:1.15;font-size:4.1cqw;white-space:nowrap}
@@ -434,8 +434,6 @@ html.en article.discours.feuille.archive-texte::after{content:"Read the text"}
 .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte) h3{font-size:1.15rem}
 @media (max-width:600px){
   .hero-fond .citation{margin-top:14px;font-size:1.15rem;line-height:1.4}
-  .hero-fond h1{font-size:4.2cqw}
-  .hero-fond .date{font-size:2.5cqw}.hero-fond .lieu{font-size:1.9cqw}
   .hero-fond + main.large{padding-top:12px}
   html.en .hero-fond .citation{font-size:1rem}
   html.en .citation-trad{font-size:1.05rem}
@@ -443,3 +441,20 @@ html.en article.discours.feuille.archive-texte::after{content:"Read the text"}
   .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte){height:210px;padding:16px 16px;font-size:.55rem}
 }
 .histoire-permanente article.discours.feuille h3,.histoire-permanente .par-auteur{text-align:center}
+
+/* Dessin rapproché (déc. 2026) : titre dans l’espace étroit entre les deux portraits ; sur mobile, sous le dessin */
+.hero-fond .centre{left:39.5%;width:21%;top:47%}
+.hero-fond h1{font-size:2.55cqw}
+.hero-fond .dates{white-space:normal}
+.hero-fond .date{font-size:1.45cqw}
+.hero-fond .lieu{font-size:1.1cqw;line-height:1.35;margin-top:.3em}
+@media (max-width:700px){
+  .hero-fond .centre{position:static;transform:none;width:auto;margin:6px 16px 0}
+  .hero-fond h1{font-size:1.7rem;white-space:normal}
+  .hero-fond h1 span{display:inline}
+  .hero-fond h1 .prenom{font-size:1em;letter-spacing:0}
+  .hero-fond .dates{margin-top:4px}
+  .hero-fond .date{font-size:1.1rem}
+  .hero-fond .lieu{font-size:.95rem}
+  .hero-fond .citation{margin-top:14px}
+}
