@@ -199,6 +199,7 @@ function brancherFormulaires() {
           form.reset(); if (apercu) apercu.hidden = true;
           retour.textContent = "Merci. Votre message est en ligne.";
           await afficherPostits();
+          setTimeout(() => { const z = document.getElementById("partager"), o = document.getElementById("ouvrir-envoi"); if (z && o) { z.hidden = true; o.parentElement.hidden = false; retour.textContent = ""; document.getElementById("postits").scrollIntoView({ behavior: "smooth" }); } }, 2500);
           return;
         }
         const rep = await fetch(CONFIG.adresseFormulaire, { method: "POST", body: donnees, headers: { "Accept": "application/json" } });
@@ -217,3 +218,12 @@ remplirGalerie("galerie-proches", GALERIE_PROCHES);
 brancherVisionneuse();
 afficherPostits();
 brancherFormulaires();
+(function () {
+  const bouton = document.getElementById("ouvrir-envoi"), zone = document.getElementById("partager");
+  if (!bouton || !zone) return;
+  const ouvrir = () => { zone.hidden = false; bouton.setAttribute("aria-expanded", "true"); bouton.parentElement.hidden = true; const c = zone.querySelector("input"); if (c) c.focus({ preventScroll: true }); zone.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const fermer = () => { zone.hidden = true; bouton.setAttribute("aria-expanded", "false"); bouton.parentElement.hidden = false; };
+  bouton.addEventListener("click", e => { e.preventDefault(); ouvrir(); });
+  zone.querySelector(".fermer-envoi").addEventListener("click", fermer);
+  if (location.hash === "#partager") ouvrir();
+})();

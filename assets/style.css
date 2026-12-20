@@ -227,3 +227,7 @@ form.etroit{max-width:720px}
 .lecteur{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--doux);margin:.4em 0 .6em}
 .visuellement-cache{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:440px){nav a{margin-left:0;margin-right:14px;white-space:nowrap;font-size:.92rem}}
+.zone-envoi{position:relative;padding-top:40px;margin:0 0 32px}
+.zone-envoi[hidden]{display:none}
+.zone-envoi .fermer-envoi{position:absolute;top:10px;right:10px;background:none;border:0;color:var(--doux);font-size:1rem;cursor:pointer;padding:8px}
+p[hidden]{display:none}

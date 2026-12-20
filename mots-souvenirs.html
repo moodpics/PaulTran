@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=18">
+<link rel="stylesheet" href="assets/style.css?v=20">
 <script src="assets/code.js?v=9"></script>
 <noscript><style>body>*{display:none!important}body::before{content:"Ce site nécessite JavaScript.";display:block;padding:40px;text-align:center}</style></noscript>
 </head>
@@ -23,18 +23,9 @@
 </div></header>
 <main class="large">
   <h1 class="visuellement-cache">Mots et souvenirs</h1>
-  <p><a class="bouton-lien" href="#partager">Laisser un mot ou partager un souvenir</a></p>
-
-  <section aria-label="Photos et documents partagés">
-    <div class="galerie" id="galerie-proches"></div>
-  </section>
-
-  <section aria-label="Messages">
-    <div class="postits" id="postits"></div>
-  </section>
-
-  <h2 id="partager">Laisser un mot ou partager un souvenir</h2>
-  <p>Vous pouvez écrire directement, envoyer une photo ou un document, ou les deux.</p>
+  <p><a class="bouton-lien" href="#partager" id="ouvrir-envoi" aria-expanded="false" aria-controls="partager">Laisser un mot ou partager un souvenir</a></p>
+  <section class="zone-envoi" id="partager" hidden>
+    <button class="fermer-envoi" type="button">✕ Fermer</button>
   <form class="form-envoi etroit" data-type="mot-souvenir">
     <div class="deux-colonnes">
       <div><label for="prenom">Votre prénom</label><input id="prenom" name="prenom" required autocomplete="given-name"></div>
@@ -57,6 +48,16 @@
     <button type="submit">Envoyer</button>
     <p class="message-form" role="status"></p>
   </form>
+  </section>
+
+  <section aria-label="Photos et documents partagés">
+    <div class="galerie" id="galerie-proches"></div>
+  </section>
+
+  <section aria-label="Messages">
+    <div class="postits" id="postits"></div>
+  </section>
+
 </main>
 <div class="visionneuse" id="visionneuse" hidden>
   <button class="fermer" aria-label="Fermer">×</button>
@@ -67,7 +68,7 @@
 <div class="voile" id="voile-postit" hidden></div>
 <div class="postit-grand" id="postit-grand" role="dialog" aria-modal="true" hidden></div>
 <script src="assets/contenu.js?v=18"></script>
-<script src="assets/site.js?v=18"></script>
+<script src="assets/site.js?v=19"></script>
 <footer>
   <p>En mémoire de Paul Trân Van Thinh · 1929 – 2026</p>
   <p>Site créé par sa famille.</p>
