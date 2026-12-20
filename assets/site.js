@@ -217,11 +217,13 @@ function brancherFormulaires() {
 }
 
 /* ---------- Accueil en chapitres (photos + archives) ---------- */
+/* À augmenter quand on remplace un scan, pour que les navigateurs rechargent les images. */
+const VERSION_ARCHIVES = 2;
 const CHIFFRES = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 function pagesArchive(a) {
   const legende = [a.titre.replace(/^« |»$/g, "").trim(), a.source, a.date].filter(Boolean).join(" · ");
   return Array.from({ length: a.pages }, (_, i) => ({
-    image: `assets/archives/${a.id}-${i + 1}.jpg`, lecture: true,
+    image: `assets/archives/${a.id}-${i + 1}.jpg?v=${VERSION_ARCHIVES}`, lecture: true,
     legende: a.pages > 1 ? `${legende} · page ${i + 1} sur ${a.pages}` : legende
   }));
 }
@@ -239,7 +241,7 @@ function remplirChapitres(id) {
     const archives = (c.archives || []).map((a, ai) => `
       <figure class="archive" data-chapitre="${ci}" data-archive="${ai}">
         ${a.texte ? `<div class="archive-place" data-texte="${echapper(a.texte)}"></div>`
-                  : `<div class="archive-feuille" tabindex="0" role="button" aria-label="Lire : ${echapper(a.titre)}"><img src="assets/archives/v-${echapper(a.id)}.jpg" alt="" loading="lazy"></div>`}
+                  : `<div class="archive-feuille" tabindex="0" role="button" aria-label="Lire : ${echapper(a.titre)}"><img src="assets/archives/v-${echapper(a.id)}.jpg?v=${VERSION_ARCHIVES}" alt="" loading="lazy"></div>`}
         <figcaption><strong>${echapper(a.titre)}</strong>${[a.source, a.date].filter(Boolean).length ? `<span>${echapper([a.source, a.date].filter(Boolean).join(" · "))}</span>` : ""}</figcaption>
       </figure>`).join("");
     return `<section class="chapitre" id="chapitre-${ci + 1}">
