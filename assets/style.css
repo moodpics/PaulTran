@@ -882,4 +882,4 @@ body.ciel-europe article.discours.feuille:not(.ouverte):hover::before{opacity:1}
 body.ciel-europe article.discours.feuille:not(.ouverte):hover,body.ciel-europe article.discours.feuille:not(.ouverte):focus-visible{background:none}
 body.ciel-europe article.discours.feuille:not(.ouverte) .virgule{display:none}
 @media (min-width:701px){body.ciel-europe article.discours.feuille:not(.ouverte) .auteur{font-size:1.8rem}}
-body.ciel-europe article.discours.feuille .auteur,body.ciel-europe article.discours.feuille .auteur .lien-parente{font-style:normal}
+body.ciel-europe article.discours.feuille .auteur,body.ciel-europe article.discours.feuille .auteur .lien-parente{font-style:normal!important}
