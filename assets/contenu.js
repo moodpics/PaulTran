@@ -106,7 +106,7 @@ const CHAPITRES = [
       { id: "lacroix1977", pages: 1, titre: "« Tran Van Thinh : des accords cousus main »", titre_en: "« Tran Van Thinh : des accords cousus main » (Tailor-made agreements)", source: "La Croix", date: "16 décembre 1977" },
       { id: "lemonde1980", pages: 1, titre: "« M. Tran Van Thinh, champion de l'AMF »", titre_en: "« M. Tran Van Thinh, champion de l'AMF » (Champion of the Multifibre Arrangement)", source: "Le Monde", date: "2 septembre 1980" }
     ] },
-  { titre: "Genève, le GATT", titre_en: "Geneva, the GATT", annees: "1979 – 1994",
+  { titre: "Genève, GATT et OMC", titre_en: "Geneva, GATT and WTO", annees: "1979 – 1994",
     photos: [22, 23, 30, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 50, 44, 41, 42, 51, 52, 53, 54, 55],
     archives: [
       { id: "denman", pages: 1, titre: "Avec Roy Denman, et son mot sur la photo parue dans le New York Times", titre_en: "With Roy Denman, and his note on the photo published in the New York Times", source: "", date: "29 novembre 1982" },
