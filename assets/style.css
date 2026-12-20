@@ -532,3 +532,4 @@ html.en .histoire-permanente article.discours.feuille.archive-texte::after{conte
 .liste-noms .ln-nom{font-family:var(--serif);font-size:1.35rem}
 .liste-noms .ln-lien{font-size:.9rem;color:var(--doux);text-align:right}
 @media (max-width:600px){.liste-noms button{flex-direction:column;gap:2px;padding:12px 6px}.liste-noms .ln-nom{font-size:1.25rem}.liste-noms .ln-lien{text-align:left}}
+.couverture-petit-prince{display:block;width:min(240px,60%);height:auto;margin:10px auto 26px;box-shadow:0 2px 6px rgba(0,0,0,.12),0 14px 30px -10px rgba(0,0,0,.25)}
