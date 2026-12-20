@@ -558,3 +558,7 @@ main.avec-decor>*:not(.pp-decor){position:relative;z-index:1}
   .pp-e1{top:auto;bottom:70px;left:12%;width:22px}
   .pp-prince{bottom:6px;right:8%;width:66px}
 }
+/* Prince sur sa planète */
+.pp-prince{bottom:0;left:auto;right:3%;width:200px;opacity:.95}
+@media (max-width:1100px){.pp-prince{width:150px;right:1%}}
+@media (max-width:700px){main.avec-decor{padding-bottom:210px}.pp-prince{width:130px;right:4%;bottom:0}.pp-e1{bottom:120px}}
