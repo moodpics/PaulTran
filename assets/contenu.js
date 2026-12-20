@@ -80,7 +80,7 @@ const GALERIE_FAMILLE = [
   {"image": "assets/galerie/cahier-59.jpg", "vignette": "assets/galerie/v-cahier-59.jpg", "legende": "Avenue Lepoutre à Bruxelles", "legende_en": "Avenue Lepoutre, Brussels", "annee": "2004"},
   {"image": "assets/galerie/cahier-60.jpg", "vignette": "assets/galerie/v-cahier-60.jpg", "legende": "La famille Trân au complet. 92 années d’écart entre Thinh et ses deux petits-enfants.", "legende_en": "The whole Trân family. 92 years between Thinh and his two grandchildren.", "annee": "2021"},
   {"image": "assets/galerie/portrait-journal.jpg", "vignette": "assets/galerie/v-portrait-journal.jpg", "legende": "Portrait de Paul Trân Van Thinh", "legende_en": "Portrait of Paul Trân Van Thinh", "annee": ""},
-  {"image": "assets/galerie/paul-brigitte-paris.jpg", "vignette": "assets/galerie/v-paul-brigitte-paris.jpg", "legende": "Paul et Brigitte à Paris", "legende_en": "Paul and Brigitte in Paris", "annee": "2023"}
+  {"image": "assets/galerie/paul-brigitte-paris.jpg", "vignette": "assets/galerie/v-paul-brigitte-paris.jpg", "legende": "Brigitte et Thinh à Paris", "legende_en": "Brigitte and Thinh in Paris", "annee": "2024"}
 ];
 
 /* Chapitres de l'accueil : la galerie est découpée en périodes de vie.
