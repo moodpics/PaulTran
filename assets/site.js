@@ -317,8 +317,12 @@ function construireFrise(id) {
   }
   function aller(cible, bloc) {
     // Les photos se chargent pendant le défilement et décalent la page : on recale la position ensuite.
+    // Si la personne fait défiler elle-même entre-temps, on ne la ramène pas de force.
     cible.scrollIntoView({ behavior: "smooth", block: bloc });
-    [700, 1400].forEach(t => setTimeout(() => cible.scrollIntoView({ behavior: "smooth", block: bloc }), t));
+    const minuteries = [700, 1400].map(t => setTimeout(() => cible.scrollIntoView({ behavior: "smooth", block: bloc }), t));
+    const stop = () => { minuteries.forEach(clearTimeout); ["wheel", "touchstart", "keydown"].forEach(ev => window.removeEventListener(ev, stop)); };
+    ["wheel", "touchstart", "keydown"].forEach(ev => window.addEventListener(ev, stop, { passive: true }));
+    setTimeout(stop, 1500);
   }
   document.querySelectorAll(".retour-frise a").forEach(a => a.addEventListener("click", e => {
     e.preventDefault(); zone.scrollIntoView({ behavior: "smooth", block: "center" });

@@ -61,7 +61,7 @@ const GALERIE_FAMILLE = [
   {"image": "assets/galerie/cahier-40.jpg", "vignette": "assets/galerie/v-cahier-40.jpg", "legende": "Une des centaines interminables réunions durant l’Uruguay Round", "legende_en": "One of the hundreds of endless meetings of the Uruguay Round", "annee": "", "credit": "© Organisation mondiale du commerce"},
   {"image": "assets/galerie/cahier-41.jpg", "vignette": "assets/galerie/v-cahier-41.jpg", "legende": "Avec Peter Sutherland, dernier Directeur Général de l’OMC", "legende_en": "With Peter Sutherland, the last Director-General of the GATT", "annee": "1994"},
   {"image": "assets/galerie/cahier-42.jpg", "vignette": "assets/galerie/v-cahier-42.jpg", "legende": "11 février 1994 – Inauguration de la Salle Paul Trân dans les bureaux du Conseil de l’Union Européenne", "legende_en": "11 February 1994 – Opening of the Paul Trân Room in the offices of the Council of the European Union", "annee": "1994"},
-  {"image": "assets/galerie/cahier-43.jpg", "vignette": "assets/galerie/v-cahier-43.jpg", "legende": "Mariage au “Moulin de Valaurie – le Colombier » dans la Drôme Provençale", "legende_en": "Wedding at the “Moulin de Valaurie – le Colombier”, Drôme Provençale", "annee": "2000"},
+  {"image": "assets/galerie/cahier-43.jpg", "vignette": "assets/galerie/v-cahier-43.jpg", "legende": "Mariage de Paul et Brigitte au « Moulin de Valaurie – le Colombier » dans la Drôme Provençale", "legende_en": "Wedding of Paul and Brigitte at the “Moulin de Valaurie – le Colombier”, Drôme Provençale", "annee": "2000"},
   {"image": "assets/galerie/cahier-44.jpg", "vignette": "assets/galerie/v-cahier-44.jpg", "legende": "15 décembre 1993 – Conclusion du Cycle de l’Uruguay dans le Centre International de Conférences à Genève", "legende_en": "15 December 1993 – Conclusion of the Uruguay Round at the Geneva International Conference Centre", "annee": "1993", "credit": "© Organisation mondiale du commerce"},
   {"image": "assets/galerie/cahier-45.jpg", "vignette": "assets/galerie/v-cahier-45.jpg", "legende": "20 novembre 2009 – Avec le Premier Ministre Wen Jiabao", "legende_en": "20 November 2009 – With Premier Wen Jiabao", "annee": "2009"},
   {"image": "assets/galerie/cahier-46.jpg", "vignette": "assets/galerie/v-cahier-46.jpg", "legende": "Avec Phan Van Dông Premier Ministre du Viêtnam de 1954 à 1976 Palais Doumer à Hanoï", "legende_en": "With Phạm Văn Đồng, Prime Minister of Vietnam from 1954 to 1976, Doumer Palace, Hanoi", "annee": ""},
@@ -96,8 +96,7 @@ const CHAPITRES = [
     photos: [9, 10, 11, 12, 13, 14, 15],
     archives: [
       { id: "leenhardt", pages: 1, titre: "Lettre du pasteur Leenhardt, directeur du Collège Cévenol", titre_en: "Letter from Pastor Leenhardt, head of the Collège Cévenol", source: "", date: "1965" },
-      { id: "sciencespo", pages: 3, titre: "Certificats de l'Institut d'études politiques de Paris", titre_en: "Certificates from the Paris Institute of Political Studies", source: "Sciences Po", date: "1954 – 1955" },
-      { id: "chirac", pages: 1, titre: "« Cher Ami » : lettre de Jacques Chirac, son condisciple à Sciences Po", titre_en: "“Cher Ami” (Dear Friend): letter from Jacques Chirac, his fellow student at Sciences Po", source: "Le Président de la République", source_en: "The President of the Republic", date: "19 juin 2003" }
+      { id: "sciencespo", pages: 3, titre: "Certificats de l'Institut d'études politiques de Paris", titre_en: "Certificates from the Paris Institute of Political Studies", source: "Sciences Po", date: "1954 – 1955" }
     ] },
   { titre: "Bruxelles", titre_en: "Brussels", annees: "1958 – 1979",
     photos: [16, 17, 18, 19, 20, 21],
@@ -128,11 +127,12 @@ const CHAPITRES = [
     ] },
   { titre: "L'après, sa famille et ses rêves d'Humaniste", titre_en: "Afterwards: his family and his humanist dreams",
     lieux: "Genève, Bruxelles, Paris", lieux_en: "Geneva, Brussels, Paris", annees: "1994 – 2026",
-    photos: [61, 47, 46, 48, 57, 49, 43, 56, 58, 59, 45, 60],
+    photos: [43, 61, 47, 46, 48, 57, 49, 56, 58, 59, 45, 60],
     archives: [
       { id: "presse-vietnam", pages: 1, titre: "« Một bầu tâm sự nóng hổi »", titre_en: "« Một bầu tâm sự nóng hổi » (A heartfelt conversation)", source: "Thời báo Kinh tế Việt Nam", date: "septembre 1994" },
       { id: "ambassadorsjourney", pages: 1, titre: "« Ambassador's journey »", source: "Vietnam Investment Review", date: "novembre 1995" },
       { id: "tendances1999", pages: 2, titre: "« Van-Thinh Trân, la voix surprenante du sage »", titre_en: "« Van-Thinh Trân, la voix surprenante du sage » (The surprising voice of a wise man)", source: "Tendances", date: "16 décembre 1999" },
+      { id: "chirac", pages: 1, titre: "« Cher Ami » : lettre de Jacques Chirac, son condisciple à Sciences Po", titre_en: "“Cher Ami” (Dear Friend): letter from Jacques Chirac, his fellow student at Sciences Po", source: "Le Président de la République", source_en: "The President of the Republic", date: "19 juin 2003" },
       { texte: "texte-histoire", titre: "« L'histoire d'une vie », son texte", titre_en: "“The story of a life”, his own text", source: "Hanoï", source_en: "Hanoi", date: "septembre 2013" },
       { id: "rocard", pages: 1, titre: "Invitation à l'Élysée pour la Grand-Croix de Michel Rocard", titre_en: "Invitation to the Élysée for Michel Rocard's Grand Cross", source: "", date: "9 octobre 2015" },
       { id: "livre", pages: 2, titre: "« Paul Trân, le prodigieux destin d'un maquisard de Cochinchine », par Louis Frère", titre_en: "« Paul Trân, le prodigieux destin d'un maquisard de Cochinchine » (The prodigious destiny of a Cochinchina resistance fighter), by Louis Frère", source: "Frères Édition", date: "2022" }
