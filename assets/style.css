@@ -427,16 +427,20 @@ html.en article.discours.feuille.archive-texte::after{content:"Read the text"}
 
 /* Accueil : citation collée aux portraits, « L’histoire d’une vie » remontée et en largeur */
 .hero-fond{padding-bottom:8px}
-.hero-fond .citation{margin-top:-44px;position:relative;max-width:860px;line-height:1.35}
+.hero-fond .citation{margin-top:-14px;position:relative;max-width:860px;line-height:1.35}
 .hero-fond + main.large{padding-top:18px}
 .histoire-permanente{max-width:680px;margin:0 auto 30px}
 .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte){aspect-ratio:auto;height:230px;padding:20px 26px;font-size:.62rem}
 .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte) h3{font-size:1.15rem}
 @media (max-width:600px){
-  .hero-fond .citation{margin-top:-14px;font-size:1.15rem;line-height:1.4}
+  .hero-fond .citation{margin-top:14px;font-size:1.15rem;line-height:1.4}
+  .hero-fond .centre{top:19%}
+  .hero-fond .scene{margin-top:30px}
+  .hero-fond .date{font-size:2.6cqw}.hero-fond .lieu{font-size:2.1cqw}
   .hero-fond + main.large{padding-top:12px}
   html.en .hero-fond .citation{font-size:1rem}
   html.en .citation-trad{font-size:1.05rem}
   .histoire-permanente{max-width:none;margin:0 16px 24px}
   .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte){height:210px;padding:16px 16px;font-size:.55rem}
 }
+.histoire-permanente article.discours.feuille h3,.histoire-permanente .par-auteur{text-align:center}
