@@ -284,3 +284,10 @@ header.site{position:sticky;top:0;z-index:9;box-shadow:0 1px 8px rgba(0,0,0,.05)
   header.site nav{display:flex;width:100%;justify-content:space-between;white-space:nowrap}
   header.site nav a{margin:0;padding:6px 2px 8px;font-size:.82rem}
 }
+
+/* Contact */
+main.contact{text-align:center;padding-top:48px;padding-bottom:64px}
+main.contact .bouton-lien{font-size:1.15rem;padding:16px 30px}
+.adresse-mail{color:var(--doux);user-select:all;-webkit-user-select:all}
+@media (max-width:600px){header.site nav a{font-size:.74rem}}
+@media (max-width:340px){header.site nav a{font-size:.68rem}}
