@@ -275,3 +275,12 @@ article.discours.feuille.archive-texte::after{content:"Lire le texte";height:45%
   .visionneuse.mode-lecture .prec,.visionneuse.mode-lecture .suiv{top:auto;bottom:14px;transform:none;font-size:2.4rem;padding:6px 16px}
   .visionneuse.mode-lecture figure{padding-bottom:90px}
 }
+
+/* En-tête toujours visible au défilement */
+header.site{position:sticky;top:0;z-index:9;box-shadow:0 1px 8px rgba(0,0,0,.05)}
+@media (max-width:600px){
+  header.site .inner{padding:8px 14px 0;gap:0}
+  header.site .nom{font-size:1.2rem}
+  header.site nav{display:flex;width:100%;justify-content:space-between;white-space:nowrap}
+  header.site nav a{margin:0;padding:6px 2px 8px;font-size:.82rem}
+}
