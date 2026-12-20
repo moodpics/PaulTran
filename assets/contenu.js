@@ -106,7 +106,7 @@ const CHAPITRES = [
       { id: "lacroix1977", pages: 1, titre: "« Tran Van Thinh : des accords cousus main »", titre_en: "« Tran Van Thinh : des accords cousus main » (Tailor-made agreements)", source: "La Croix", date: "16 décembre 1977" },
       { id: "lemonde1980", pages: 1, titre: "« M. Tran Van Thinh, champion de l'AMF »", titre_en: "« M. Tran Van Thinh, champion de l'AMF » (Champion of the Multifibre Arrangement)", source: "Le Monde", date: "2 septembre 1980" }
     ] },
-  { titre: "Genève, GATT et OMC", titre_en: "Geneva, GATT and WTO", annees: "1979 – 1994",
+  { titre: "Genève et GATT", titre_en: "Geneva and GATT", annees: "1979 – 1994",
     photos: [22, 23, 30, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 50, 44, 41, 42, 51, 52, 53, 54, 55],
     archives: [
       { id: "denman", pages: 1, titre: "Avec Roy Denman, et son mot sur la photo parue dans le New York Times", titre_en: "With Roy Denman, and his note on the photo published in the New York Times", source: "", date: "29 novembre 1982" },
@@ -123,7 +123,7 @@ const CHAPITRES = [
       { id: "barnier", pages: 1, titre: "Lettre de Michel Barnier, ministre de l'Environnement", titre_en: "Letter from Michel Barnier, French Minister of the Environment", source: "", date: "21 janvier 1994" },
       { id: "nihonkeizai", pages: 2, titre: "« Retirement of Veteran GATT Ambassador »", source: "Nihon Keizai Shimbun", date: "7 mars 1994" },
       { id: "monsieureurope", pages: 2, titre: "« Monsieur Europe quitte Genève »", titre_en: "« Monsieur Europe quitte Genève » (Mr Europe leaves Geneva)", source: "Courrier du personnel", source_en: "Staff newsletter", date: "1994" },
-      { lien: "https://wtocreation.org", jalon: "Création de l'OMC", jalon_en: "Creation of the WTO", titre: "La création de l'OMC : le récit de ceux qui l'ont négociée", titre_en: "The creation of the WTO, told by those who negotiated it", source: "wtocreation.org", date: "15 avril 1994" },
+      { lien: "https://wtocreation.org", jalon: "L'aventure OMC", jalon_en: "The WTO adventure", titre: "La création de l'OMC : le récit de ceux qui l'ont négociée", titre_en: "The creation of the WTO, told by those who negotiated it", source: "wtocreation.org", date: "15 avril 1994" },
       { id: "delors", pages: 1, titre: "Titre de Directeur général honoraire, signé Jacques Delors", titre_en: "Title of Honorary Director-General, signed by Jacques Delors", source: "Commission européenne", source_en: "European Commission", date: "8 juin 1994" },
       { id: "sutherland", pages: 1, titre: "« A true architect of the Uruguay Round » : dédicace de Peter Sutherland", titre_en: "“A true architect of the Uruguay Round”: dedication from Peter Sutherland", source: "", date: "3 novembre 1994" }
     ] },

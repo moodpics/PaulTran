@@ -946,3 +946,11 @@ body.ciel-europe article.discours.feuille.ouverte{background:rgba(255,255,255,.8
 .tri-menu button[aria-pressed="true"]::before{content:"✓ "}
 .tri-postits .tri-ouvrir{border:1px solid #cfcfcf;background:#fff;padding:9px 10px;border-radius:8px}
 .tri-postits .tri-menu button[aria-pressed="true"]{text-decoration:none}
+/* Frise : dates plus grandes et plus lisibles ; « L'aventure OMC » relié à Genève (Seb, 21/12) */
+.frise-annees{height:36px}
+.frise-annee{font-size:1.3rem;color:var(--encre);top:8px}
+.frise-texte span{font-size:1rem;color:#444}
+.frise-segment.choisi .frise-texte span{color:#eee}
+.frise-jalon{font-size:.95rem;padding:4px 14px;border-radius:14px;cursor:pointer}
+.frise-segment.survol-jalon{background:#cfcfcf}
+@media (max-width:700px){.frise-texte span{font-size:1.05rem}.frise-jalon-ligne{font-size:1.05rem}}
