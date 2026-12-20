@@ -81,6 +81,62 @@ const GALERIE_FAMILLE = [
   {"image": "assets/galerie/cahier-60.jpg", "vignette": "assets/galerie/v-cahier-60.jpg", "legende": "La famille Trân au complet. 92 années d’écart entre Thinh et ses deux petits-enfants.", "annee": "2021"}
 ];
 
+/* Chapitres de l'accueil : la galerie est découpée en périodes de vie.
+   photos : numéros des photos de GALERIE_FAMILLE (1 = cahier-01), dans l'ordre d'affichage.
+   archives : articles et lettres. id = début des fichiers dans assets/archives/ (id-1.jpg, id-2.jpg…),
+   pages = nombre de pages. { texte: "texte-histoire" } = texte affiché comme une feuille. */
+const CHAPITRES = [
+  { titre: "Cochinchine", annees: "1929 – 1946",
+    photos: [1, 2, 3, 4, 5, 6, 7, 8],
+    archives: [
+      { id: "guerilla", pages: 1, titre: "« Ex-Vietnamese Guerilla Is Now a Top Eurocrat »", source: "Far Eastern Economic Review", date: "11 novembre 1993" }
+    ] },
+  { titre: "La France", annees: "1946 – 1958",
+    photos: [9, 10, 11, 12, 13, 14, 15],
+    archives: [
+      { id: "leenhardt", pages: 1, titre: "Lettre du pasteur Leenhardt, directeur du Collège Cévenol", source: "", date: "1965" },
+      { id: "sciencespo", pages: 3, titre: "Certificats de l'Institut d'études politiques de Paris", source: "Sciences Po", date: "1954 – 1955" },
+      { id: "chirac", pages: 1, titre: "« Cher Ami » : lettre de Jacques Chirac, son condisciple à Sciences Po", source: "Le Président de la République", date: "19 juin 2003" }
+    ] },
+  { titre: "Bruxelles", annees: "1958 – 1979",
+    photos: [16, 17, 18, 19, 20, 21, 22, 23, 24],
+    archives: [
+      { id: "businessstandard", pages: 3, titre: "« Chance for textiles in GSP »", source: "Business Standard, Hong Kong", date: "3 avril 1976" },
+      { id: "lacroix1977", pages: 1, titre: "« Tran Van Thinh : des accords cousus main »", source: "La Croix", date: "16 décembre 1977" },
+      { id: "lemonde1980", pages: 1, titre: "« M. Tran Van Thinh, champion de l'AMF »", source: "Le Monde", date: "2 septembre 1980" }
+    ] },
+  { titre: "Genève, le GATT", annees: "1979 – 1994",
+    photos: [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 50, 44, 41, 42, 51, 52, 53, 54, 55],
+    archives: [
+      { id: "denman", pages: 1, titre: "Avec Roy Denman, et son mot sur la photo parue dans le New York Times", source: "", date: "29 novembre 1982" },
+      { id: "express1986", pages: 2, titre: "« Tran Van Thinh l'Européen »", source: "L'Express", date: "10 octobre 1986" },
+      { id: "reforme", pages: 2, titre: "« Vers l'Europe de la seconde génération, celle de tous les citoyens »", source: "Réforme", date: "vers 1988" },
+      { id: "lacroix-vifargent", pages: 1, titre: "« Paul Tran Van Thinh, vif-argent de l'Europe »", source: "La Croix", date: "vers 1988" },
+      { id: "antirambo", pages: 1, titre: "« Paul Trân, l'anti-Rambo du commerce mondial »", source: "Interview", date: "" },
+      { id: "delagarza", pages: 1, titre: "Lettre de Kika de la Garza, président de la commission de l'agriculture du Congrès américain", source: "", date: "12 février 1990" },
+      { id: "voyeur", pages: 2, titre: "« Voyeur, protestant, asiatique… et ambassadeur de la CEE au GATT »", source: "", date: "2 décembre 1990" },
+      { id: "plaidoyer", pages: 2, titre: "« Plaidoyer pour un accord au GATT »", source: "Presse d'Eure-et-Loir", date: "31 janvier 1992" },
+      { id: "legiondhonneur", pages: 4, titre: "Son discours pour la Légion d'honneur et le Mérite agricole", source: "", date: "3 juillet 1992" },
+      { id: "tribunegeneve", pages: 1, titre: "« Rendons l'Europe aux citoyens », tribune de Paul", source: "Tribune de Genève", date: "2 octobre 1992" },
+      { id: "expansion1993", pages: 2, titre: "« Une journée ordinaire de M. Tran »", source: "L'Expansion", date: "décembre 1993" },
+      { id: "barnier", pages: 1, titre: "Lettre de Michel Barnier, ministre de l'Environnement", source: "", date: "21 janvier 1994" },
+      { id: "nihonkeizai", pages: 2, titre: "« Retirement of Veteran GATT Ambassador »", source: "Nihon Keizai Shimbun", date: "7 mars 1994" },
+      { id: "monsieureurope", pages: 2, titre: "« Monsieur Europe quitte Genève »", source: "Courrier du personnel", date: "1994" },
+      { id: "delors", pages: 1, titre: "Titre de Directeur général honoraire, signé Jacques Delors", source: "Commission européenne", date: "8 juin 1994" },
+      { id: "sutherland", pages: 1, titre: "« A true architect of the Uruguay Round » : dédicace de Peter Sutherland", source: "", date: "3 novembre 1994" }
+    ] },
+  { titre: "Le Viêtnam et la paix", annees: "1994 – 2026",
+    photos: [47, 46, 48, 57, 49, 43, 56, 58, 59, 45, 60],
+    archives: [
+      { id: "presse-vietnam", pages: 1, titre: "« Một bầu tâm sự nóng hổi »", source: "Thời báo Kinh tế Việt Nam", date: "septembre 1994" },
+      { id: "ambassadorsjourney", pages: 1, titre: "« Ambassador's journey »", source: "Vietnam Investment Review", date: "novembre 1995" },
+      { id: "tendances1999", pages: 2, titre: "« Van-Thinh Trân, la voix surprenante du sage »", source: "Tendances", date: "16 décembre 1999" },
+      { texte: "texte-histoire", titre: "« L'histoire d'une vie », son texte", source: "Hanoï", date: "septembre 2013" },
+      { id: "rocard", pages: 1, titre: "Invitation à l'Élysée pour la Grand-Croix de Michel Rocard", source: "", date: "9 octobre 2015" },
+      { id: "livre", pages: 2, titre: "« Paul Trân, le prodigieux destin d'un maquisard de Cochinchine », par Louis Frère", source: "Frères Édition", date: "2022" }
+    ] }
+];
+
 /* Photos et documents envoyés par les proches (après relecture), page « Mots et souvenirs ».
    Photo : { image: "lien", legende: "…" }   Document : { document: "lien du PDF", legende: "…" } */
 const GALERIE_PROCHES = [

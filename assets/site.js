@@ -36,6 +36,9 @@ function ouvrirVisionneuse(photos, i) {
 }
 function afficherVisionneuse() {
   const v = document.getElementById("visionneuse"), p = photosVisionneuse[indexVisionneuse];
+  v.classList.toggle("mode-lecture", !!p.lecture);
+  v.classList.toggle("une-seule", photosVisionneuse.length < 2);
+  v.querySelector("figure").scrollTop = 0;
   v.querySelector("img").src = p.image;
   v.querySelector("img").alt = p.legende || "";
   v.querySelector("figcaption").textContent = [p.legende, p.annee, p.credit].filter(Boolean).join(" · ");
@@ -213,7 +216,61 @@ function brancherFormulaires() {
   });
 }
 
-remplirGalerie("galerie-famille", GALERIE_FAMILLE);
+/* ---------- Accueil en chapitres (photos + archives) ---------- */
+const CHIFFRES = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+function pagesArchive(a) {
+  const legende = [a.titre.replace(/^« |»$/g, "").trim(), a.source, a.date].filter(Boolean).join(" · ");
+  return Array.from({ length: a.pages }, (_, i) => ({
+    image: `assets/archives/${a.id}-${i + 1}.jpg`, lecture: true,
+    legende: a.pages > 1 ? `${legende} · page ${i + 1} sur ${a.pages}` : legende
+  }));
+}
+function remplirChapitres(id) {
+  const zone = document.getElementById(id);
+  if (!zone || typeof CHAPITRES === "undefined") return false;
+  const toutes = CHAPITRES.flatMap(c => c.photos.map(n => GALERIE_FAMILLE[n - 1]).filter(Boolean));
+  let rang = 0;
+  zone.innerHTML = CHAPITRES.map((c, ci) => {
+    const photos = c.photos.map(n => GALERIE_FAMILLE[n - 1]).filter(Boolean).map(p => `
+      <figure class="vignette" tabindex="0" data-rang="${rang++}">
+        <img src="${echapper(p.vignette || p.image)}" alt="${echapper(p.legende)}" loading="lazy">
+        <figcaption>${echapper(p.legende)}${p.annee ? ` <span>${echapper(p.annee)}</span>` : ""}</figcaption>
+      </figure>`).join("");
+    const archives = (c.archives || []).map((a, ai) => `
+      <figure class="archive" data-chapitre="${ci}" data-archive="${ai}">
+        ${a.texte ? `<div class="archive-place" data-texte="${echapper(a.texte)}"></div>`
+                  : `<div class="archive-feuille" tabindex="0" role="button" aria-label="Lire : ${echapper(a.titre)}"><img src="assets/archives/v-${echapper(a.id)}.jpg" alt="" loading="lazy"></div>`}
+        <figcaption><strong>${echapper(a.titre)}</strong>${[a.source, a.date].filter(Boolean).length ? `<span>${echapper([a.source, a.date].filter(Boolean).join(" · "))}</span>` : ""}</figcaption>
+      </figure>`).join("");
+    return `<section class="chapitre" id="chapitre-${ci + 1}">
+      <h2 class="chapitre-titre"><span class="chiffre">${CHIFFRES[ci]}</span><span class="nom-chapitre">${echapper(c.titre)}</span><span class="annees">${echapper(c.annees)}</span></h2>
+      <div class="galerie">${photos}</div>
+      ${archives ? `<div class="archives">${archives}</div>` : ""}
+    </section>`;
+  }).join("");
+  zone.classList.remove("galerie");
+  zone.querySelectorAll(".vignette").forEach(v => {
+    const ouvrir = () => ouvrirVisionneuse(toutes, +v.dataset.rang);
+    v.addEventListener("click", ouvrir);
+    v.addEventListener("keydown", e => { if (e.key === "Enter") ouvrir(); });
+  });
+  zone.querySelectorAll(".archive").forEach(f => {
+    const a = CHAPITRES[+f.dataset.chapitre].archives[+f.dataset.archive];
+    const place = f.querySelector(".archive-place");
+    if (place) {
+      const modele = document.getElementById(a.texte);
+      if (modele) place.replaceWith(modele.content.cloneNode(true));
+      return;
+    }
+    const feuille = f.querySelector(".archive-feuille");
+    const ouvrir = () => ouvrirVisionneuse(pagesArchive(a), 0);
+    feuille.addEventListener("click", ouvrir);
+    feuille.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrir(); } });
+  });
+  return true;
+}
+
+if (!remplirChapitres("galerie-chapitres")) remplirGalerie("galerie-famille", GALERIE_FAMILLE);
 remplirGalerie("galerie-proches", GALERIE_PROCHES);
 brancherVisionneuse();
 afficherPostits();
