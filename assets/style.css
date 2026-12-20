@@ -614,3 +614,39 @@ body.ciel-europe .pp-renard{display:none!important}
   body.ciel-europe .pp-planete-rose{right:auto;left:50%;margin-left:-160px;width:320px;bottom:0}
 }
 @media (max-width:700px){body.ciel-europe main.avec-decor{padding-bottom:250px}body.ciel-europe .pp-planete-rose{width:230px;margin-left:-115px}}
+/* La planète du prince calée entre les deux discours (ordinateur et tablette) */
+.pp-centre{display:none}
+@media (min-width:701px){
+  body.ciel-europe main.avec-decor{max-width:1120px;padding-bottom:40px}
+  body.ciel-europe .feuilles{grid-template-columns:minmax(0,1fr) clamp(190px,24vw,300px) minmax(0,1fr);gap:18px;align-items:end}
+  body.ciel-europe .pp-centre{display:block;width:100%;height:auto;align-self:end;margin-bottom:-6px;pointer-events:none}
+  body.ciel-europe .pp-planete-rose{display:none}
+}
+/* Cercle de 12 étoiles autour de la planète (clin d'œil au drapeau européen) */
+.pp-centre-bloc{display:none}
+.cercle-ue{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:-1}
+.cercle-ue img{position:absolute;left:0;top:0;width:var(--t,26px);height:auto;transform:translate(-50%,-50%) rotate(calc(var(--k)*30deg)) translateY(calc(-1*var(--r,180px))) rotate(calc(var(--k)*-30deg))}
+.cercle-mobile{display:none}
+@media (min-width:701px){
+  body.ciel-europe .pp-centre-bloc{display:block;position:relative;align-self:end}
+  body.ciel-europe .pp-centre-bloc .pp-centre{display:block;width:100%}
+  body.ciel-europe .pp-centre-bloc .cercle-ue{top:52%;--r:clamp(150px,19vw,230px);--t:clamp(20px,2.2vw,30px)}
+  body.ciel-europe .pp-decor .pp-e1,body.ciel-europe .pp-decor .pp-e2,body.ciel-europe .pp-decor .pp-e3,body.ciel-europe .pp-decor .pp-e4,body.ciel-europe .pp-decor .pp-e5,body.ciel-europe .pp-decor .pp-e6{display:none}
+}
+@media (max-width:700px){
+  body.ciel-europe .cercle-mobile{display:block;top:auto;bottom:118px;--r:118px;--t:18px}
+  body.ciel-europe .pp-e1{display:none}
+  body.ciel-europe main.avec-decor{padding-bottom:290px}
+  body.ciel-europe .pp-planete-rose{bottom:20px}
+}
+@media (min-width:701px){
+  body.ciel-europe .pp-centre-bloc{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end}
+  body.ciel-europe .pp-centre-bloc .cercle-ue{top:50%;--r:clamp(150px,17vw,235px)}
+}
+/* Cercle UE entier autour de la planète, dans la colonne du milieu */
+@media (min-width:701px){
+  body.ciel-europe .feuilles{grid-template-columns:minmax(0,1fr) clamp(250px,27vw,340px) minmax(0,1fr)}
+  body.ciel-europe .pp-centre-bloc{container-type:inline-size}
+  body.ciel-europe .pp-centre-bloc .pp-centre{width:74cqw;margin:0 auto 13cqw;position:relative;z-index:1}
+  body.ciel-europe .pp-centre-bloc .cercle-ue{top:auto;bottom:51cqw;z-index:0;--r:46cqw;--t:8cqw}
+}
