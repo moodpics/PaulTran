@@ -230,11 +230,9 @@ function pagesArchive(a) {
 function remplirChapitres(id) {
   const zone = document.getElementById(id);
   if (!zone || typeof CHAPITRES === "undefined") return false;
-  const toutes = CHAPITRES.flatMap(c => c.photos.map(n => GALERIE_FAMILLE[n - 1]).filter(Boolean));
-  let rang = 0;
   zone.innerHTML = CHAPITRES.map((c, ci) => {
-    const photos = c.photos.map(n => GALERIE_FAMILLE[n - 1]).filter(Boolean).map(p => `
-      <figure class="vignette" tabindex="0" data-rang="${rang++}">
+    const photos = c.photos.map(n => GALERIE_FAMILLE[n - 1]).filter(Boolean).map((p, pi) => `
+      <figure class="vignette" tabindex="0" data-chapitre="${ci}" data-rang="${pi}">
         <img src="${echapper(p.vignette || p.image)}" alt="${echapper(p.legende)}" loading="lazy">
         <figcaption>${echapper(p.legende)}${p.annee ? ` <span>${echapper(p.annee)}</span>` : ""}</figcaption>
       </figure>`).join("");
@@ -248,11 +246,14 @@ function remplirChapitres(id) {
       <h2 class="chapitre-titre"><span class="chiffre">${CHIFFRES[ci]}</span><span class="nom-chapitre">${echapper(c.titre)}</span><span class="annees">${echapper(c.annees)}</span></h2>
       <div class="galerie">${photos}</div>
       ${archives ? `<div class="archives">${archives}</div>` : ""}
+      <p class="retour-frise"><a href="#frise">↑ Choisir une autre période</a></p>
     </section>`;
   }).join("");
   zone.classList.remove("galerie");
   zone.querySelectorAll(".vignette").forEach(v => {
-    const ouvrir = () => ouvrirVisionneuse(toutes, +v.dataset.rang);
+    const c = CHAPITRES[+v.dataset.chapitre];
+    const photosChapitre = c.photos.map(n => GALERIE_FAMILLE[n - 1]).filter(Boolean);
+    const ouvrir = () => ouvrirVisionneuse(photosChapitre, +v.dataset.rang);
     v.addEventListener("click", ouvrir);
     v.addEventListener("keydown", e => { if (e.key === "Enter") ouvrir(); });
   });
@@ -290,17 +291,42 @@ function construireFrise(id) {
     .filter(x => x.an).map(x => `<a class="frise-repere" href="#archive-${x.ci}-${x.ai}" style="left:${pos(x.an + .5)}" title="${echapper(x.an + " · " + x.a.titre.replace(/^« |»$/g, ""))}" aria-label="${echapper(x.an + " : " + x.a.titre)}"></a>`).join("");
   const annees = [...new Set(bornes.flat())].map(a => `<span class="frise-annee" style="left:${pos(a)}">${a}</span>`).join("");
   zone.innerHTML = `<div class="frise-piste"><div class="frise-reperes">${reperes}</div><div class="frise-barre">${segments}</div><div class="frise-annees">${annees}</div></div><p class="frise-aide">Chaque point est un article ou une lettre : cliquez pour y aller.</p>`;
-  zone.addEventListener("click", e => {
-    const lien = e.target.closest("a"); if (!lien) return;
-    const cible = document.querySelector(lien.getAttribute("href")); if (!cible) return;
-    e.preventDefault();
-    const bloc = lien.classList.contains("frise-repere") ? "center" : "start";
+  const conteneur = document.getElementById("galerie-chapitres");
+  if (conteneur) conteneur.classList.add("selon-frise");
+  const segs = [...zone.querySelectorAll(".frise-segment")];
+  segs.forEach(sg => sg.setAttribute("aria-pressed", "false"));
+  const aide = zone.querySelector(".frise-aide");
+  aide.textContent = "Choisissez une période pour voir ses photos et ses documents.";
+  function choisir(ci) {
+    // ci = numéro du chapitre (0…4), ou -1 pour tout refermer
+    document.querySelectorAll(".chapitre").forEach((c, i) => {
+      c.classList.toggle("choisi", i === ci);
+      if (i === ci) { c.classList.remove("apparait"); void c.offsetWidth; c.classList.add("apparait"); }
+    });
+    segs.forEach((sg, i) => { sg.classList.toggle("choisi", i === ci); sg.setAttribute("aria-pressed", String(i === ci)); });
+    zone.classList.toggle("une-periode", ci >= 0);
+  }
+  function aller(cible, bloc) {
     // Les photos se chargent pendant le défilement et décalent la page : on recale la position ensuite.
     cible.scrollIntoView({ behavior: "smooth", block: bloc });
-    [700, 1400, 2200].forEach(t => setTimeout(() => cible.scrollIntoView({ behavior: "smooth", block: bloc }), t));
-    if (lien.classList.contains("frise-repere")) {
-      cible.classList.remove("eclaire"); void cible.offsetWidth; cible.classList.add("eclaire");
+    [700, 1400].forEach(t => setTimeout(() => cible.scrollIntoView({ behavior: "smooth", block: bloc }), t));
+  }
+  document.querySelectorAll(".retour-frise a").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault(); zone.scrollIntoView({ behavior: "smooth", block: "center" });
+  }));
+  zone.addEventListener("click", e => {
+    const lien = e.target.closest("a"); if (!lien) return;
+    e.preventDefault();
+    if (lien.classList.contains("frise-segment")) {
+      const ci = segs.indexOf(lien);
+      const dejà = lien.classList.contains("choisi");
+      choisir(dejà ? -1 : ci);
+      if (!dejà) setTimeout(() => aller(document.getElementById("chapitre-" + (ci + 1)), "start"), 60);
+      return;
     }
+    const cible = document.querySelector(lien.getAttribute("href")); if (!cible) return;
+    choisir(+cible.dataset.chapitre);
+    setTimeout(() => { aller(cible, "center"); cible.classList.remove("eclaire"); void cible.offsetWidth; cible.classList.add("eclaire"); }, 60);
   });
 }
 

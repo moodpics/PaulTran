@@ -341,3 +341,25 @@ main.contact .bouton-lien{font-size:1.15rem;padding:16px 30px}
 .frise-repere:hover::before,.frise-repere:focus-visible::before{width:13px;height:13px;opacity:1;background:var(--encre)}
 .frise-aide{text-align:center;color:var(--doux);font-size:.95rem;margin:4px 0 0}
 @media (max-width:700px){.frise-aide{display:none}}
+
+/* Accueil : seule la période choisie sur la frise s'affiche */
+.selon-frise .chapitre{display:none}
+.selon-frise .chapitre.choisi{display:block}
+.chapitre.apparait .chapitre-titre{animation:apparition .7s ease both}
+.chapitre.apparait .vignette,.chapitre.apparait .archive{animation:apparition .8s ease both}
+.chapitre.apparait .galerie>*:nth-child(1){animation-delay:.08s}.chapitre.apparait .galerie>*:nth-child(2){animation-delay:.16s}
+.chapitre.apparait .galerie>*:nth-child(3){animation-delay:.24s}.chapitre.apparait .galerie>*:nth-child(4){animation-delay:.32s}
+.chapitre.apparait .galerie>*:nth-child(5){animation-delay:.4s}.chapitre.apparait .galerie>*:nth-child(6){animation-delay:.48s}
+.chapitre.apparait .galerie>*:nth-child(n+7){animation-delay:.56s}
+.chapitre.apparait .archives>*{animation-delay:.6s}
+@keyframes apparition{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.chapitre.apparait *{animation:none!important}}
+.frise-segment.choisi{background:var(--encre)!important;color:#fff}
+.frise-segment.choisi .frise-chiffre,.frise-segment.choisi .frise-texte span{color:#ddd}
+.frise.une-periode .frise-segment:not(.choisi){opacity:.75}
+.frise-segment{cursor:pointer}
+@media (max-width:700px){.frise-aide{display:block;font-size:.9rem}}
+.retour-frise{text-align:center;margin:44px 0 0}
+.retour-frise a{display:inline-block;padding:12px 24px;border:1px solid var(--encre);border-radius:6px;color:var(--encre);text-decoration:none;font-size:1rem}
+.retour-frise a:hover{background:var(--encre);color:#fff}
+#frise{scroll-margin-top:100px}
