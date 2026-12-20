@@ -596,3 +596,12 @@ body.ciel-europe .pp-decor img{opacity:1}
 @media (max-width:700px){body.ciel-europe .pp-fixe{display:block;position:fixed;right:6px;bottom:8px;width:120px;height:auto;z-index:5;pointer-events:none}}
 body.ciel-europe:has(.feuille.ouverte) .pp-fixe{display:none}
 @media (max-width:700px){body.ciel-europe .pp-rose{display:none}}
+/* iPhone (v2) : planète + prince + rose dans la page (plus fixée), renard seul à gauche, plus de prince de dos */
+@media (max-width:700px){
+  body.ciel-europe .pp-fixe{display:none}
+  body.ciel-europe main.avec-decor{padding-bottom:230px}
+  body.ciel-europe .pp-planete-rose{display:block;top:auto;left:auto;right:2%;bottom:4px;width:190px}
+  body.ciel-europe .pp-prince-renard{display:none}
+  body.ciel-europe .pp-renard{display:block;top:auto;left:3%;bottom:10px;width:135px}
+  body.ciel-europe .pp-e1{bottom:180px;left:10%}
+}
