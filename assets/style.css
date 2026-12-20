@@ -534,3 +534,27 @@ html.en .histoire-permanente article.discours.feuille.archive-texte::after{conte
 @media (max-width:600px){.liste-noms button{flex-direction:column;gap:2px;padding:12px 6px}.liste-noms .ln-nom{font-size:1.25rem}.liste-noms .ln-lien{text-align:left}}
 .couverture-petit-prince{display:block;width:min(240px,60%);height:auto;margin:10px auto 26px;box-shadow:0 2px 6px rgba(0,0,0,.12),0 14px 30px -10px rgba(0,0,0,.25)}
 .petit-prince-page{margin:48px auto 24px;text-align:center}.petit-prince-page .couverture-petit-prince{margin:0 auto}
+/* Page Discours : éléments du Petit Prince semés dans les marges (décor seulement) */
+main.avec-decor{position:relative}
+main.avec-decor>*:not(.pp-decor){position:relative;z-index:1}
+.pp-decor{position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);overflow:hidden;pointer-events:none;z-index:0}
+.pp-decor img{position:absolute;height:auto;opacity:.9}
+.pp-soleil{top:3%;left:7%;width:72px}
+.pp-planete{top:2%;left:83%;width:40px;transform:rotate(-8deg)}
+.pp-e1{top:12%;left:90%;width:30px}
+.pp-e2{top:28%;left:13%;width:26px;transform:rotate(12deg)}
+.pp-lune{top:42%;left:88%;width:34px}
+.pp-e3{top:57%;left:5%;width:30px}
+.pp-e4{top:76%;left:16%;width:24px;transform:rotate(-15deg)}
+.pp-e5{top:70%;left:93%;width:26px}
+.pp-e6{top:22%;left:95%;width:20px}
+.pp-prince{bottom:2%;left:84%;width:110px}
+@media (max-width:1100px){.pp-soleil{left:2%;width:54px}.pp-prince{left:auto;right:2%;width:90px}}
+@media (max-width:700px){
+  main.avec-decor{padding-bottom:150px}
+  .pp-e2,.pp-e3,.pp-e4,.pp-e6,.pp-lune,.pp-e5{display:none}
+  .pp-soleil{top:4px;left:3%;width:36px}
+  .pp-planete{top:6px;left:auto;right:6%;width:26px}
+  .pp-e1{top:auto;bottom:70px;left:12%;width:22px}
+  .pp-prince{bottom:6px;right:8%;width:66px}
+}
