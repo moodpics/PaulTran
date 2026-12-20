@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=48">
+<link rel="stylesheet" href="assets/style.css?v=50">
 <script src="assets/code.js?v=10"></script>
 <script src="assets/langue.js?v=1"></script>
 <noscript><style>body>*{display:none!important}body::before{content:"Ce site nécessite JavaScript.";display:block;padding:40px;text-align:center}</style></noscript>
@@ -56,6 +56,17 @@
   </section>
 
   <section aria-label="Messages">
+    <div class="tri-postits" hidden>
+      <label for="tri-postits" data-en="Sort by">Classer par</label>
+      <select id="tri-postits">
+        <option value="arrivee" data-en="Order received (first first)">Ordre d'arrivée (les premiers en premier)</option>
+        <option value="recents" data-en="Most recent first">Les plus récents d'abord</option>
+        <option value="nom" data-en="Surname (A → Z)">Nom de famille (A → Z)</option>
+        <option value="rencontre" data-en="Year you met Thinh">Année de rencontre avec Thinh</option>
+        <option value="lieu" data-en="Place you met Thinh (A → Z)">Lieu de rencontre (A → Z)</option>
+      </select>
+      <span class="nb-postits" id="nb-postits"></span>
+    </div>
     <div class="postits" id="postits"></div>
   </section>
 
@@ -69,7 +80,7 @@
 <div class="voile" id="voile-postit" hidden></div>
 <div class="postit-grand" id="postit-grand" role="dialog" aria-modal="true" hidden></div>
 <script src="assets/contenu.js?v=32"></script>
-<script src="assets/site.js?v=34"></script>
+<script src="assets/site.js?v=35"></script>
 <footer>
   <p data-en="In memory of Paul Trân Van Thinh · 1929 – 2026">En mémoire de Paul Trân Van Thinh · 1929 – 2026</p>
   <p data-en="A website created by his family.">Site créé par sa famille.</p>

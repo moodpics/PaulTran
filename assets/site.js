@@ -141,9 +141,37 @@ async function afficherPostits() {
     catch (e) { echec = true; await new Promise(r => setTimeout(r, 800 * (essai + 1))); }
   }
   if (echec && !MESSAGES.length) { zone.innerHTML = `<p><em>${tr("Les messages n'ont pas pu être chargés. Rechargez la page dans un instant.", "The messages could not be loaded. Please reload the page in a moment.")}</em></p>`; return; }
-  MESSAGES_AFFICHES = [...enLigne, ...MESSAGES].sort((a, b) => (b.cree || b.date || "").localeCompare(a.cree || a.date || ""));
+  TOUS_MESSAGES = [...enLigne, ...MESSAGES];
+  if (!TOUS_MESSAGES.length) { zone.innerHTML = `<p><em>${tr("Les premiers mots arriveront bientôt.", "The first messages will arrive soon.")}</em></p>`; return; }
+  const tri = document.getElementById("tri-postits");
+  if (tri && !tri.dataset.branche) {
+    tri.dataset.branche = "1";
+    try { const t = localStorage.getItem("hommageTri"); if (t && tri.querySelector(`option[value="${t}"]`)) tri.value = t; } catch (e) {}
+    tri.addEventListener("change", () => { try { localStorage.setItem("hommageTri", tri.value); } catch (e) {} rendrePostits(); });
+  }
+  rendrePostits();
+}
+/* Ordre d'affichage des post-its (menu « Classer ») */
+let TOUS_MESSAGES = [];
+const quandEnvoye = m => m.cree || m.date || "";
+const anneeRencontre = m => { const a = (m.rencontre_date || "").match(/\d{4}/); return a ? +a[0] : null; };
+const comparerTexte = (x, y) => (x || "").localeCompare(y || "", "fr", { sensitivity: "base" });
+const TRIS = {
+  arrivee: (a, b) => quandEnvoye(a).localeCompare(quandEnvoye(b)),
+  recents: (a, b) => quandEnvoye(b).localeCompare(quandEnvoye(a)),
+  nom: (a, b) => comparerTexte(a.nom, b.nom) || comparerTexte(a.prenom, b.prenom),
+  rencontre: (a, b) => { const x = anneeRencontre(a), y = anneeRencontre(b); return x === null ? (y === null ? 0 : 1) : y === null ? -1 : x - y; },
+  lieu: (a, b) => (!a.rencontre_lieu) - (!b.rencontre_lieu) || comparerTexte(a.rencontre_lieu, b.rencontre_lieu)
+};
+function rendrePostits() {
+  const zone = document.getElementById("postits");
+  const tri = document.getElementById("tri-postits");
+  const cle = tri && TRIS[tri.value] ? tri.value : "arrivee";
+  MESSAGES_AFFICHES = [...TOUS_MESSAGES].sort((a, b) => TRIS[cle](a, b) || TRIS.arrivee(a, b));
+  const nb = document.getElementById("nb-postits");
+  if (nb) nb.textContent = MESSAGES_AFFICHES.length > 1 ? tr(`${MESSAGES_AFFICHES.length} messages`, `${MESSAGES_AFFICHES.length} messages`) : "";
+  const barre = document.querySelector(".tri-postits"); if (barre) barre.hidden = MESSAGES_AFFICHES.length < 2;
   const MESSAGES_LISTE = MESSAGES_AFFICHES;
-  if (!MESSAGES_LISTE.length) { zone.innerHTML = `<p><em>${tr("Les premiers mots arriveront bientôt.", "The first messages will arrive soon.")}</em></p>`; return; }
   zone.innerHTML = MESSAGES_LISTE.map((m, i) => `<article class="postit" tabindex="0" role="button" aria-label="${tr("Lire le message de ", "Read the message from ")}${signature(m)}" data-i="${i}">${contenuPostit(m)}</article>`).join("");
   const grand = document.getElementById("postit-grand"), voile = document.getElementById("voile-postit");
   let dernier = null;
