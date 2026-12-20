@@ -731,3 +731,12 @@ body.ciel-europe .pp-e6{top:40%;left:97%}
 .pp-boa{margin:10px auto 26px;padding:0;text-align:center}
 .pp-boa img{width:min(440px,70%);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.25))}
 @media (max-width:700px){.pp-boa{margin:4px auto 16px}.pp-boa img{width:72%}}
+/* Boa plus petit, cartes discours sur fond blanc (Seb, 20/12 18h10) */
+.pp-boa img{width:min(260px,46%)}
+@media (max-width:700px){.pp-boa img{width:50%}}
+body.ciel-europe article.discours.feuille:not(.ouverte){background:#fff;border:none;color:var(--encre);box-shadow:0 8px 28px rgba(0,0,0,.25);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.ciel-europe article.discours.feuille:not(.ouverte) h3{color:var(--encre)}
+body.ciel-europe article.discours.feuille:not(.ouverte) .auteur{color:#555}
+body.ciel-europe article.discours.feuille:not(.ouverte)::after{border-color:var(--encre);color:var(--encre)}
+body.ciel-europe article.discours.feuille:not(.ouverte):hover,body.ciel-europe article.discours.feuille:not(.ouverte):focus-visible{background:#fff;box-shadow:0 10px 34px rgba(0,0,0,.35)}
+body.ciel-europe article.discours.feuille:not(.ouverte):hover::after{background:var(--encre);color:#fff}
