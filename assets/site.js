@@ -247,7 +247,8 @@ function remplirChapitres(id) {
       </figure>`).join("");
     const archives = (c.archives || []).map((a, ai) => `
       <figure class="archive" id="archive-${ci}-${ai}" data-chapitre="${ci}" data-archive="${ai}">
-        ${a.texte ? `<div class="archive-place" data-texte="${echapper(a.texte)}"></div>`
+        ${a.lien ? `<a class="archive-lien" href="${echapper(a.lien)}" target="_blank" rel="noopener"><span class="archive-lien-sigle">${tr("OMC", "WTO")}</span><span class="archive-lien-site">${echapper(a.source)}</span><span class="archive-lien-aller">${tr("Ouvrir le site ↗", "Open the website ↗")}</span></a>`
+        : a.texte ? `<div class="archive-place" data-texte="${echapper(a.texte)}"></div>`
                   : `<div class="archive-feuille" tabindex="0" role="button" aria-label="${tr("Lire : ", "Read: ")}${echapper(a.titre)}"><img src="assets/archives/v-${echapper(a.id)}.jpg?v=${VERSION_ARCHIVES}" alt="" loading="lazy"></div>`}
         <figcaption><strong>${echapper(a.titre)}</strong>${[a.source, a.date].filter(Boolean).length ? `<span>${echapper([a.source, a.date].filter(Boolean).join(" · "))}</span>` : ""}</figcaption>
       </figure>`).join("");
@@ -275,6 +276,7 @@ function remplirChapitres(id) {
       return;
     }
     const feuille = f.querySelector(".archive-feuille");
+    if (!feuille) return;
     const ouvrir = () => ouvrirVisionneuse(pagesArchive(a), 0);
     feuille.addEventListener("click", ouvrir);
     feuille.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrir(); } });

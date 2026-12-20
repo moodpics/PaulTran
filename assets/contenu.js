@@ -123,6 +123,7 @@ const CHAPITRES = [
       { id: "barnier", pages: 1, titre: "Lettre de Michel Barnier, ministre de l'Environnement", titre_en: "Letter from Michel Barnier, French Minister of the Environment", source: "", date: "21 janvier 1994" },
       { id: "nihonkeizai", pages: 2, titre: "« Retirement of Veteran GATT Ambassador »", source: "Nihon Keizai Shimbun", date: "7 mars 1994" },
       { id: "monsieureurope", pages: 2, titre: "« Monsieur Europe quitte Genève »", titre_en: "« Monsieur Europe quitte Genève » (Mr Europe leaves Geneva)", source: "Courrier du personnel", source_en: "Staff newsletter", date: "1994" },
+      { lien: "https://wtocreation.org", titre: "La création de l'OMC : le récit de ceux qui l'ont négociée", titre_en: "The creation of the WTO, told by those who negotiated it", source: "wtocreation.org", date: "15 avril 1994" },
       { id: "delors", pages: 1, titre: "Titre de Directeur général honoraire, signé Jacques Delors", titre_en: "Title of Honorary Director-General, signed by Jacques Delors", source: "Commission européenne", source_en: "European Commission", date: "8 juin 1994" },
       { id: "sutherland", pages: 1, titre: "« A true architect of the Uruguay Round » : dédicace de Peter Sutherland", titre_en: "“A true architect of the Uruguay Round”: dedication from Peter Sutherland", source: "", date: "3 novembre 1994" }
     ] },
