@@ -147,10 +147,16 @@ async function afficherPostits() {
   if (barreTri && !barreTri.dataset.branche) {
     barreTri.dataset.branche = "1";
     try { const t = localStorage.getItem("hommageTri"); if (t && TRIS[t]) TRI_ACTUEL = t; } catch (e) {}
+    const menu = barreTri.querySelector(".tri-menu"), ouvreMenu = barreTri.querySelector(".tri-ouvrir");
+    const basculer = ouvrir => { if (!menu || !ouvreMenu) return; menu.hidden = !ouvrir; ouvreMenu.setAttribute("aria-expanded", String(ouvrir)); };
+    if (ouvreMenu) ouvreMenu.addEventListener("click", e => { e.stopPropagation(); basculer(menu.hidden); });
+    document.addEventListener("click", e => { if (menu && !menu.hidden && !barreTri.contains(e.target)) basculer(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") basculer(false); });
     barreTri.addEventListener("click", e => {
       const b = e.target.closest("button[data-tri]"); if (!b) return;
       TRI_ACTUEL = b.dataset.tri;
       try { localStorage.setItem("hommageTri", TRI_ACTUEL); } catch (e) {}
+      basculer(false);
       rendrePostits();
     });
   }
@@ -182,7 +188,7 @@ function rendrePostits() {
   const cle = TRIS[TRI_ACTUEL] ? TRI_ACTUEL : "arrivee";
   MESSAGES_AFFICHES = [...TOUS_MESSAGES].sort((a, b) => TRIS[cle](a, b) || TRIS.arrivee(a, b));
   const nb = document.getElementById("nb-postits");
-  if (nb) nb.textContent = MESSAGES_AFFICHES.length > 1 ? `· ${MESSAGES_AFFICHES.length} messages` : "";
+  if (nb) nb.textContent = MESSAGES_AFFICHES.length > 1 ? `${MESSAGES_AFFICHES.length} messages` : "";
   const barre = document.querySelector(".tri-postits");
   if (barre) {
     barre.hidden = MESSAGES_AFFICHES.length < 2;
@@ -383,9 +389,9 @@ function construireFrise(id) {
   // Grands repères nommés (ex. création de l'OMC) : étiquette sur la frise, et liste sous la frise sur téléphone
   const jalons = CHAPITRES.flatMap((c, ci) => (c.archives || []).map((a, ai) => ({ a, ci, ai, an: annee(a.date) })))
     .filter(x => x.a.jalon && x.an);
-  const nomJalon = x => `${echapper(tr(x.a.jalon, x.a.jalon_en))} · ${x.an}`;
+  const nomJalon = x => echapper(tr(x.a.jalon, x.a.jalon_en));
   // Un repère qui a un lien (ex. wtocreation.org) ouvre directement ce site dans un nouvel onglet
-  const lienJalon = x => x.a.lien ? `href="${echapper(x.a.lien)}" target="_blank" rel="noopener" data-externe="1"` : `href="#archive-${x.ci}-${x.ai}"`;
+  const lienJalon = x => `href="#chapitre-${x.ci + 1}" data-jalon-chapitre="${x.ci}"`;
   const etiquettes = jalons.map(x => `<a class="frise-jalon" ${lienJalon(x)} style="left:${pos(x.an + .5)}">${nomJalon(x)}</a>`).join("");
   const listeJalons = jalons.length ? `<p class="frise-jalons-liste">${jalons.map(x => `<a class="frise-jalon-ligne" ${lienJalon(x)}>★ ${nomJalon(x)}</a>`).join("")}</p>` : "";
   zone.innerHTML = `<div class="frise-piste">${etiquettes}<div class="frise-reperes">${reperes}</div><div class="frise-barre">${segments}</div><div class="frise-annees">${annees}</div></div>${listeJalons}<p class="frise-aide"></p>`;
@@ -416,6 +422,11 @@ function construireFrise(id) {
   document.querySelectorAll(".retour-frise a").forEach(a => a.addEventListener("click", e => {
     e.preventDefault(); zone.scrollIntoView({ behavior: "smooth", block: "center" });
   }));
+  zone.querySelectorAll("[data-jalon-chapitre]").forEach(j => {
+    const sg = segs[+j.dataset.jalonChapitre]; if (!sg) return;
+    j.addEventListener("mouseenter", () => sg.classList.add("survol-jalon"));
+    j.addEventListener("mouseleave", () => sg.classList.remove("survol-jalon"));
+  });
   zone.addEventListener("click", e => {
     const lien = e.target.closest("a"); if (!lien || lien.dataset.externe) return;
     e.preventDefault();
@@ -424,6 +435,12 @@ function construireFrise(id) {
       const dejà = lien.classList.contains("choisi");
       choisir(dejà ? -1 : ci);
       if (!dejà) setTimeout(() => aller(document.getElementById("chapitre-" + (ci + 1)), "start"), 60);
+      return;
+    }
+    if (lien.dataset.jalonChapitre !== undefined) {
+      // « L'aventure OMC » : ouvre le chapitre Genève
+      const ci = +lien.dataset.jalonChapitre;
+      choisir(ci); setTimeout(() => aller(document.getElementById("chapitre-" + (ci + 1)), "start"), 60);
       return;
     }
     const cible = document.querySelector(lien.getAttribute("href")); if (!cible) return;

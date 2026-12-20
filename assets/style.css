@@ -899,3 +899,79 @@ footer p{margin:.3em 0}
 nav.pied-nav{font-size:.95rem;margin-bottom:10px}
 nav.pied-nav a{font-size:.95rem}
 @media (max-width:700px){footer{font-size:.78rem}nav.pied-nav,nav.pied-nav a{font-size:.85rem}}
+
+/* Histoire d'une vie (Seb, 21/12) : aperçu pleine largeur, premier paragraphe lisible, « Lire la suite » */
+.histoire-permanente{max-width:1100px;margin:6px auto 34px;text-align:left}
+.histoire-permanente article.discours.feuille.archive-texte:not(.ouverte){height:auto;aspect-ratio:auto;padding:34px 56px 28px;font-size:1rem;line-height:1.75;overflow:visible}
+.histoire-permanente article.discours.feuille.archive-texte:not(.ouverte)>*:not(h3):not(.par-auteur):not(.premier){display:none}
+.histoire-permanente article.discours.feuille.archive-texte:not(.ouverte) h3{font-size:1.9rem;margin:0 0 4px}
+.histoire-permanente article.discours.feuille.archive-texte:not(.ouverte) .par-auteur{font-size:1.15rem;margin:0 0 18px}
+.histoire-permanente article.discours.feuille.archive-texte:not(.ouverte)::after{content:"Lire la suite\00a0›";position:static;display:block;height:auto;padding:6px 0 0;background:none;text-align:center;font-family:var(--serif);font-size:1.15rem;letter-spacing:.02em;text-transform:none;color:var(--encre);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+html.en .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte)::after{content:"Read on\00a0›"}
+@media (max-width:700px){
+  .histoire-permanente{margin:4px 12px 26px}
+  .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte){height:auto;padding:24px 20px 22px;font-size:1rem}
+  .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte) h3{font-size:1.55rem}
+  .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte) .par-auteur{font-size:1.05rem}
+}
+
+/* Discours ouverts : fond légèrement transparent, on devine le Petit Prince derrière (Seb, 21/12) */
+body.ciel-europe .voile{background:rgba(10,16,40,.28)}
+body.ciel-europe article.discours.feuille.ouverte{background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+
+/* Livre d'or : invitation sobre à la place du gros bouton (Seb, 21/12) */
+.appel-livre{text-align:center;margin:26px auto 40px;max-width:760px}
+.appel-livre[hidden]{display:none}
+.invitation-livre{display:inline-flex;flex-direction:column;align-items:center;gap:16px;text-decoration:none;color:var(--encre)}
+.invitation-phrase{font-family:var(--serif);font-size:1.7rem;line-height:1.3}
+.invitation-action{display:inline-flex;align-items:center;gap:10px;font-family:var(--serif);font-size:1.3rem;padding:9px 30px;border:1px solid var(--encre);border-radius:999px;transition:background .15s,color .15s}
+.invitation-action .plume{font-size:1.2rem}
+.invitation-livre:hover .invitation-action,.invitation-livre:focus-visible .invitation-action{background:var(--encre);color:#fff}
+.invitation-livre:focus-visible{outline:none}
+@media (max-width:700px){.invitation-phrase{font-size:1.35rem}.invitation-action{font-size:1.15rem}}
+
+/* Classement : petit bouton à trois barres, menu déroulant */
+.tri-postits{position:relative;display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:24px 0 -6px;font-size:.9rem}
+.tri-postits .nb-postits{color:var(--doux)}
+.tri-ouvrir{background:none;border:1px solid var(--filet);border-radius:8px;padding:9px 10px;margin:0;cursor:pointer;line-height:0;width:auto}
+.tri-ouvrir:hover,.tri-ouvrir[aria-expanded="true"]{border-color:var(--encre)}
+.trois-barres{display:inline-flex;flex-direction:column;gap:4px}
+.trois-barres i{display:block;width:20px;height:2px;background:var(--encre);border-radius:2px}
+.tri-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:8;background:#fff;border:1px solid var(--filet);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:8px 0;min-width:230px;text-align:left}
+.tri-menu[hidden]{display:none}
+.tri-menu .tri-titre{margin:4px 18px 6px;font-size:.8rem;color:var(--doux);text-transform:uppercase;letter-spacing:.08em}
+.tri-menu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:0;margin:0;padding:10px 18px;font:inherit;font-size:1rem;color:var(--encre);cursor:pointer}
+.tri-menu button:hover{background:#f2f2f0;text-decoration:none}
+.tri-menu button[aria-pressed="true"]{font-weight:600}
+.tri-menu button[aria-pressed="true"]::before{content:"✓ "}
+.tri-postits .tri-ouvrir{border:1px solid #cfcfcf;background:#fff;padding:9px 10px;border-radius:8px}
+.tri-postits .tri-menu button[aria-pressed="true"]{text-decoration:none}
+/* Frise : dates plus grandes et plus lisibles ; « L'aventure OMC » relié à Genève (Seb, 21/12) */
+.frise-annees{height:36px}
+.frise-annee{font-size:1.3rem;color:var(--encre);top:8px}
+.frise-texte span{font-size:1rem;color:#444}
+.frise-segment.choisi .frise-texte span{color:#eee}
+.frise-jalon{font-size:.95rem;padding:4px 14px;border-radius:14px;cursor:pointer}
+.frise-segment.survol-jalon{background:#cfcfcf}
+@media (max-width:700px){.frise-texte span{font-size:1.05rem}.frise-jalon-ligne{font-size:1.05rem}}
+@media (min-width:701px){.frise-annees{height:46px}.frise-annee{font-size:1.75rem;top:6px}}
+/* Fond papier du dessin des deux portraits (Seb, 21/12) : même teinte chaude sur toutes les pages sauf le Livre d'or */
+body.papier{--fond:#f2f1ed;background-color:#f2f1ed}
+@media (max-width:700px){body.papier .hero-fond .fond{background-color:#fff}}
+
+/* Discours : texture papier à aspérités sur le ciel bleu nuit */
+body.ciel-europe::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:url(papier-texture.png?v=1) repeat;background-size:512px 512px;
+  mix-blend-mode:soft-light;opacity:.55}
+
+/* Discours : grain plus discret, lune déplacée en bas (Seb) */
+body.ciel-europe::before{opacity:.28}
+body.ciel-europe .pp-decor .pp-soleil{top:auto;bottom:4%;left:6%;width:56px;opacity:.85}
+@media (max-width:700px){body.ciel-europe .pp-decor .pp-soleil{bottom:19%;left:6%;width:30px}}
+
+/* Discours : noms des enfants au même niveau (Seb) */
+body.ciel-europe article.discours.feuille:not(.ouverte){display:flex;flex-direction:column;justify-content:flex-start;align-items:center}
+body.ciel-europe article.discours.feuille:not(.ouverte)>p.auteur{display:flex!important;flex-direction:column;align-items:center;margin-bottom:0}
+html.en body.ciel-europe article.discours.feuille:not(.ouverte)>p.vo.auteur{display:none!important}
+html:not(.en) body.ciel-europe article.discours.feuille:not(.ouverte)>p.trad.auteur{display:none!important}
+

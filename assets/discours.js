@@ -17,7 +17,8 @@
     const f=ouvert; ouvert=null;
     f.classList.remove("ouverte"); f.setAttribute("aria-expanded","false");
     f.querySelector(".fermer-feuille")?.remove();
-    voile.hidden=true; document.body.style.overflow=""; f.focus();
+    voile.hidden=true; document.body.style.overflow=""; f.scrollTop=0;
+    f.focus({preventScroll:true}); const r=f.getBoundingClientRect(); if(r.top<0||r.top>innerHeight*.6) f.scrollIntoView({block:"start",behavior:"smooth"});
   }
   document.querySelectorAll(".feuille").forEach(f=>{
     f.addEventListener("click",()=>ouvrir(f));
