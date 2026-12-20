@@ -91,4 +91,6 @@ Deuxième paragraphe.",
     image: "" }   // facultatif : photo jointe au message
 */
 const MESSAGES = [
+  { prenom: "Valaurie", nom: "", rencontre_date: "", rencontre_lieu: "",
+    date: "2026-12-20", texte: "Love in the air\n❤️", image: "" },
 ];
