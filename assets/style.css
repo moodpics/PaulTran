@@ -605,3 +605,6 @@ body.ciel-europe:has(.feuille.ouverte) .pp-fixe{display:none}
   body.ciel-europe .pp-renard{display:block;top:auto;left:3%;bottom:10px;width:135px}
   body.ciel-europe .pp-e1{bottom:180px;left:10%}
 }
+/* Le renard est désormais sur la planète, face à la rose */
+body.ciel-europe .pp-renard{display:none!important}
+@media (max-width:700px){body.ciel-europe .pp-planete-rose{right:auto;left:50%;margin-left:-100px;width:200px}}
