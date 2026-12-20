@@ -301,7 +301,13 @@ function construireFrise(id) {
   const reperes = CHAPITRES.flatMap((c, ci) => (c.archives || []).map((a, ai) => ({ a, ci, ai, an: annee(a.date) })))
     .filter(x => x.an).map(x => `<a class="frise-repere" href="#archive-${x.ci}-${x.ai}" style="left:${pos(x.an + .5)}" title="${echapper(x.an + " · " + x.a.titre.replace(/^« |»$/g, ""))}" aria-label="${echapper(x.an + " : " + x.a.titre)}"></a>`).join("");
   const annees = [...new Set(bornes.flat())].map(a => `<span class="frise-annee" style="left:${pos(a)}">${a}</span>`).join("");
-  zone.innerHTML = `<div class="frise-piste"><div class="frise-reperes">${reperes}</div><div class="frise-barre">${segments}</div><div class="frise-annees">${annees}</div></div><p class="frise-aide"></p>`;
+  // Grands repères nommés (ex. création de l'OMC) : étiquette sur la frise, et liste sous la frise sur téléphone
+  const jalons = CHAPITRES.flatMap((c, ci) => (c.archives || []).map((a, ai) => ({ a, ci, ai, an: annee(a.date) })))
+    .filter(x => x.a.jalon && x.an);
+  const nomJalon = x => `${echapper(tr(x.a.jalon, x.a.jalon_en))} · ${x.an}`;
+  const etiquettes = jalons.map(x => `<a class="frise-jalon" href="#archive-${x.ci}-${x.ai}" style="left:${pos(x.an + .5)}">${nomJalon(x)}</a>`).join("");
+  const listeJalons = jalons.length ? `<p class="frise-jalons-liste">${jalons.map(x => `<a class="frise-jalon-ligne" href="#archive-${x.ci}-${x.ai}">★ ${nomJalon(x)}</a>`).join("")}</p>` : "";
+  zone.innerHTML = `<div class="frise-piste">${etiquettes}<div class="frise-reperes">${reperes}</div><div class="frise-barre">${segments}</div><div class="frise-annees">${annees}</div></div>${listeJalons}<p class="frise-aide"></p>`;
   const conteneur = document.getElementById("galerie-chapitres");
   if (conteneur) conteneur.classList.add("selon-frise");
   const segs = [...zone.querySelectorAll(".frise-segment")];
