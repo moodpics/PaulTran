@@ -812,3 +812,24 @@ body.ciel-europe .pp-milieu img{filter:drop-shadow(0 0 7px rgba(255,232,150,.55)
   header.site nav a{font-size:.86rem;padding:5px 2px 7px}
 }
 @media (max-width:370px){header.site nav{column-gap:12px}header.site nav a{font-size:.8rem}}
+
+/* Plus de bandeau d'onglets (Seb, 20/12 22h15) : « ← Accueil » discret en haut, liens vers les pages en bas */
+header.site.leger{position:static;background:transparent;border:0;box-shadow:none}
+header.site.leger .inner{padding:14px 20px 0;justify-content:space-between;min-height:34px;position:relative}
+.retour-accueil{font-size:1.05rem;color:var(--encre);text-decoration:none;padding:6px 2px;border-bottom:1px solid transparent}
+.retour-accueil:hover,.retour-accueil:focus-visible{border-bottom-color:currentColor}
+header.site.leger .choix-langue{margin-left:auto}
+body.ciel-europe .retour-accueil{color:#fff;text-shadow:0 1px 3px rgba(40,50,80,.5)}
+.pied-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin:0 auto 18px;font-size:1.05rem}
+.pied-nav a{color:var(--encre);text-decoration:none;border-bottom:1px solid rgba(0,0,0,.25)}
+.pied-nav a:hover{border-bottom-color:currentColor}
+.pied-nav span{color:var(--doux)}
+body.ciel-europe .pied-nav a{color:#fff;border-bottom-color:rgba(255,255,255,.5)}
+body.ciel-europe .pied-nav span{color:rgba(255,255,255,.7)}
+@media (max-width:700px){header.site.leger .inner{padding:12px 16px 0}header.site.leger .choix-langue{position:static}}
+body.ciel-europe header.site.leger{background:transparent}
+.pied-nav{align-items:baseline}
+nav.pied-nav a{margin:0;padding:0 0 1px;font-size:1.05rem;font-weight:400;border-bottom:1px solid rgba(0,0,0,.25);text-decoration:none}
+nav.pied-nav a:hover{text-decoration:none;border-bottom-color:currentColor}
+body.ciel-europe nav.pied-nav a{border-bottom-color:rgba(255,255,255,.5)}
+nav.pied-nav a{line-height:1.3}
