@@ -423,7 +423,20 @@ html.en article.discours.feuille.archive-texte::after{content:"Read the text"}
   .frise-jalons-liste{display:block;margin:12px 0 0 13px}
   .frise-jalon-ligne{display:inline-block;font-size:1rem;font-weight:600;color:#fff;background:var(--encre);padding:6px 14px;border-radius:16px;text-decoration:none}
 }
-
-/* Aperçu de « L’histoire d’une vie » en tête d’accueil : plus petit, moins de texte visible */
-.histoire-permanente article.discours.feuille.archive-texte:not(.ouverte){aspect-ratio:1/1;font-size:.5rem}
 .archive-texte .par-auteur{font-family:var(--serif);font-style:italic;font-size:1.15em;margin:-.4em 0 .8em;color:var(--doux)}
+
+/* Accueil : citation collée aux portraits, « L’histoire d’une vie » remontée et en largeur */
+.hero-fond{padding-bottom:8px}
+.hero-fond .citation{margin-top:-44px;position:relative;max-width:860px;line-height:1.35}
+.hero-fond + main.large{padding-top:18px}
+.histoire-permanente{max-width:680px;margin:0 auto 30px}
+.histoire-permanente article.discours.feuille.archive-texte:not(.ouverte){aspect-ratio:auto;height:230px;padding:20px 26px;font-size:.62rem}
+.histoire-permanente article.discours.feuille.archive-texte:not(.ouverte) h3{font-size:1.15rem}
+@media (max-width:600px){
+  .hero-fond .citation{margin-top:-14px;font-size:1.15rem;line-height:1.4}
+  .hero-fond + main.large{padding-top:12px}
+  html.en .hero-fond .citation{font-size:1rem}
+  html.en .citation-trad{font-size:1.05rem}
+  .histoire-permanente{max-width:none;margin:0 16px 24px}
+  .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte){height:210px;padding:16px 16px;font-size:.55rem}
+}
