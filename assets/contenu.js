@@ -11,7 +11,10 @@ const CONFIG = {
   // Cloudinary : reçoit les photos et documents envoyés par les visiteurs.
   cloudinaryCompte: "",           // ex. "hommage-paul"
   cloudinaryPreset: "",           // préréglage d'envoi « unsigned »
-  tailleMaxMo: 10
+  tailleMaxMo: 10,
+  // Firebase Firestore : les messages s'affichent aussitôt envoyés (collection « messages »).
+  firebaseCle: "",                // apiKey
+  firebaseProjet: ""              // projectId
 };
 
 /* Galerie de la famille : photos tirées du « Cahier de photos », dans l'ordre du cahier */

@@ -70,17 +70,49 @@ function contenuPostit(m) {
     <div class="postit-texte">${paragraphes(m.texte || "")}</div>
     <div class="postit-pied"><strong>${signature(m)}</strong>${rencontre(m) ? `<span>${rencontre(m)}</span>` : ""}<span class="postit-date">${dateFr(m.date)}</span></div>`;
 }
-function afficherPostits() {
+/* Messages en ligne (Firestore, API REST) */
+const FIRESTORE = () => `https://firestore.googleapis.com/v1/projects/${CONFIG.firebaseProjet}/databases/(default)/documents/messages`;
+const firebaseActif = () => !!(CONFIG.firebaseCle && CONFIG.firebaseProjet);
+async function lireMessagesEnLigne() {
+  if (!firebaseActif()) return [];
+  const liste = [];
+  let jeton = "";
+  do {
+    const rep = await fetch(`${FIRESTORE()}?key=${CONFIG.firebaseCle}&pageSize=300${jeton ? "&pageToken=" + encodeURIComponent(jeton) : ""}`);
+    if (!rep.ok) throw new Error(rep.status);
+    const json = await rep.json();
+    (json.documents || []).forEach(d => {
+      const m = { cree: d.createTime };
+      for (const [k, v] of Object.entries(d.fields || {})) m[k] = v.stringValue || "";
+      liste.push(m);
+    });
+    jeton = json.nextPageToken || "";
+  } while (jeton);
+  return liste;
+}
+async function ecrireMessageEnLigne(m) {
+  const fields = {};
+  const toujours = ["prenom", "nom", "texte", "date"];
+  for (const [k, v] of Object.entries(m)) if (v || toujours.includes(k)) fields[k] = { stringValue: v || "" };
+  const rep = await fetch(`${FIRESTORE()}?key=${CONFIG.firebaseCle}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields }) });
+  if (!rep.ok) throw new Error(rep.status);
+}
+let MESSAGES_AFFICHES = [];
+async function afficherPostits() {
   const zone = document.getElementById("postits");
   if (!zone || typeof MESSAGES === "undefined") return;
-  if (!MESSAGES.length) { zone.innerHTML = "<p><em>Les premiers mots arriveront bientôt.</em></p>"; return; }
-  zone.innerHTML = MESSAGES.map((m, i) => `<article class="postit" tabindex="0" role="button" aria-label="Lire le message de ${signature(m)}" data-i="${i}">${contenuPostit(m)}</article>`).join("");
+  let enLigne = [];
+  try { enLigne = await lireMessagesEnLigne(); } catch (e) { /* hors ligne : on garde les messages du fichier */ }
+  MESSAGES_AFFICHES = [...enLigne, ...MESSAGES].sort((a, b) => (b.cree || b.date || "").localeCompare(a.cree || a.date || ""));
+  const MESSAGES_LISTE = MESSAGES_AFFICHES;
+  if (!MESSAGES_LISTE.length) { zone.innerHTML = "<p><em>Les premiers mots arriveront bientôt.</em></p>"; return; }
+  zone.innerHTML = MESSAGES_LISTE.map((m, i) => `<article class="postit" tabindex="0" role="button" aria-label="Lire le message de ${signature(m)}" data-i="${i}">${contenuPostit(m)}</article>`).join("");
   const grand = document.getElementById("postit-grand"), voile = document.getElementById("voile-postit");
   let dernier = null;
   const fermer = () => { grand.hidden = true; voile.hidden = true; document.body.style.overflow = ""; if (dernier) dernier.focus(); };
   const ouvrir = el => {
     dernier = el;
-    grand.innerHTML = `<button class="fermer-feuille" type="button">✕ Fermer</button>` + contenuPostit(MESSAGES[+el.dataset.i]);
+    grand.innerHTML = `<button class="fermer-feuille" type="button">✕ Fermer</button>` + contenuPostit(MESSAGES_AFFICHES[+el.dataset.i]);
     grand.hidden = false; voile.hidden = false; document.body.style.overflow = "hidden";
     grand.querySelector("button").onclick = fermer; grand.querySelector("button").focus();
   };
@@ -130,7 +162,7 @@ function brancherFormulaires() {
     form.addEventListener("submit", async e => {
       e.preventDefault();
       const avecFichier = champFichier && champFichier.files[0];
-      const inactif = !CONFIG.adresseFormulaire || (avecFichier && (!CONFIG.cloudinaryCompte || !CONFIG.cloudinaryPreset));
+      const inactif = (!CONFIG.adresseFormulaire && !firebaseActif()) || (avecFichier && (!CONFIG.cloudinaryCompte || !CONFIG.cloudinaryPreset));
       if (inactif) { retour.textContent = "L'envoi n'est pas encore activé. Merci de revenir un peu plus tard."; return; }
       const msg = form.querySelector("textarea");
       if (champFichier && msg && !msg.value.trim() && !champFichier.files[0]) {
@@ -145,6 +177,19 @@ function brancherFormulaires() {
         const f = champFichier && champFichier.files[0];
         if (f) { retour.textContent = "Envoi du fichier…"; donnees.append("fichier_joint", await envoyerFichier(f)); }
         retour.textContent = "Envoi…";
+        if (firebaseActif()) {
+          const v = n => (donnees.get(n) || "").toString().trim();
+          await ecrireMessageEnLigne({
+            prenom: v("prenom"), nom: v("nom"), rencontre_date: v("rencontre_date"), rencontre_lieu: v("rencontre_lieu"),
+            texte: v("message"), image: (donnees.get("fichier_joint") || "").toString(), date: new Date().toISOString().slice(0, 10)
+          });
+          // Copie par e-mail à la famille (sans bloquer si elle échoue)
+          if (CONFIG.adresseFormulaire) fetch(CONFIG.adresseFormulaire, { method: "POST", body: donnees, headers: { "Accept": "application/json" } }).catch(() => {});
+          form.reset(); if (apercu) apercu.hidden = true;
+          retour.textContent = "Merci. Votre message est en ligne.";
+          await afficherPostits();
+          return;
+        }
         const rep = await fetch(CONFIG.adresseFormulaire, { method: "POST", body: donnees, headers: { "Accept": "application/json" } });
         if (!rep.ok) throw new Error(rep.status);
         form.reset(); if (apercu) apercu.hidden = true;
