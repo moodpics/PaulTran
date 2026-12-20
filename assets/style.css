@@ -507,3 +507,11 @@ html.en .histoire-permanente article.discours.feuille.archive-texte::after{conte
   .frise-barre{height:108px}
   .frise-texte strong{font-size:clamp(1rem,1.4vw,1.2rem);hyphens:manual}
 }
+/* Mobile : chaque lieu sous sa date (naissance, puis décès) */
+@media (max-width:700px){
+  .hero-fond .dates{display:grid;justify-items:center}
+  .hero-fond .date,.hero-fond .lieu{display:contents}
+  .hero-fond .tiret{display:none}
+  .hero-fond .d1{order:1}.hero-fond .l1{order:2}
+  .hero-fond .d2{order:3;margin-top:.45em}.hero-fond .l2{order:4}
+}
