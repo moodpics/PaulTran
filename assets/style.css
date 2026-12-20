@@ -693,3 +693,24 @@ body.ciel-europe main.avec-decor{max-width:1100px;padding-bottom:0}
 }
 .pp-tableau img,body.ciel-europe .pp-tableau img{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 14%,#000 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 14%,#000 100%);mask-composite:intersect}
 .pp-tableau img,body.ciel-europe .pp-tableau img{-webkit-mask-image:none;mask-image:none}
+/* Cartes discours compactes et translucides (Seb, 20/12 18h) : titre, auteur, bouton Lire */
+body.ciel-europe .feuilles{align-items:start;max-width:860px;margin-left:auto;margin-right:auto}
+body.ciel-europe article.discours.feuille:not(.ouverte){height:auto;padding:26px 24px 22px;text-align:center;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);border-radius:6px;box-shadow:none;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);font-size:1rem;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+body.ciel-europe article.discours.feuille:not(.ouverte)>*{display:none}
+body.ciel-europe article.discours.feuille:not(.ouverte)>h3.vo,body.ciel-europe article.discours.feuille:not(.ouverte)>p.vo.auteur{display:block}
+html.en body.ciel-europe article.discours.feuille:not(.ouverte)>h3.vo,html.en body.ciel-europe article.discours.feuille:not(.ouverte)>p.vo.auteur{display:none}
+html.en body.ciel-europe article.discours.feuille:not(.ouverte)>h3.trad,html.en body.ciel-europe article.discours.feuille:not(.ouverte)>p.trad.auteur{display:block}
+body.ciel-europe article.discours.feuille:not(.ouverte) h3{font-size:1.7rem;margin:0 0 6px;color:#fff;font-weight:500}
+body.ciel-europe article.discours.feuille:not(.ouverte) .auteur{margin:0 0 18px;font-size:1rem;color:rgba(255,255,255,.85)}
+body.ciel-europe article.discours.feuille:not(.ouverte)::after{content:"Lire";position:static;height:auto;display:inline-block;padding:8px 26px;background:none;border:1px solid rgba(255,255,255,.7);border-radius:999px;color:#fff;font-weight:500;font-size:.95rem;letter-spacing:.12em;text-transform:uppercase}
+html.en body.ciel-europe article.discours.feuille:not(.ouverte)::after{content:"Read"}
+body.ciel-europe article.discours.feuille:not(.ouverte):hover,body.ciel-europe article.discours.feuille:not(.ouverte):focus-visible{transform:none;background:rgba(255,255,255,.14);box-shadow:none}
+body.ciel-europe article.discours.feuille:not(.ouverte):hover::after{background:rgba(255,255,255,.15)}
+@media (max-width:700px){
+  body.ciel-europe article.discours.feuille:not(.ouverte){padding:18px 10px 16px}
+  body.ciel-europe article.discours.feuille:not(.ouverte) h3{font-size:1.2rem}
+  body.ciel-europe article.discours.feuille:not(.ouverte) .auteur{font-size:.85rem;margin-bottom:12px}
+  body.ciel-europe article.discours.feuille:not(.ouverte)::after{padding:6px 18px;font-size:.8rem}
+}
+body.ciel-europe .feuilles{align-items:stretch}
+body.ciel-europe article.discours.feuille:not(.ouverte)::after{margin-top:auto}
