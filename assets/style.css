@@ -740,3 +740,16 @@ body.ciel-europe article.discours.feuille:not(.ouverte) .auteur{color:#555}
 body.ciel-europe article.discours.feuille:not(.ouverte)::after{border-color:var(--encre);color:var(--encre)}
 body.ciel-europe article.discours.feuille:not(.ouverte):hover,body.ciel-europe article.discours.feuille:not(.ouverte):focus-visible{background:#fff;box-shadow:0 10px 34px rgba(0,0,0,.35)}
 body.ciel-europe article.discours.feuille:not(.ouverte):hover::after{background:var(--encre);color:#fff}
+/* Planète du prince au milieu, discours de part et d'autre, renard en bas (Seb, 20/12 18h15) */
+.pp-milieu{display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pp-milieu img{width:100%;height:auto;display:block}
+body.ciel-europe .feuilles{grid-template-columns:minmax(0,1fr) clamp(240px,30vw,380px) minmax(0,1fr);gap:12px;align-items:center;max-width:1100px}
+body.ciel-europe .pp-tableau{max-width:820px;margin:-40px auto 0}
+body.ciel-europe .pp-tableau img{-webkit-mask-image:none;mask-image:none}
+@media (max-width:700px){
+  body.ciel-europe .feuilles{grid-template-columns:1fr 1fr;gap:12px}
+  body.ciel-europe .pp-milieu{grid-column:1/-1;grid-row:2;margin:-6px auto -10px;width:78%}
+  body.ciel-europe .pp-tableau{margin:-30px -16px 0}
+}
+@media (max-width:700px){body.ciel-europe .feuilles{align-items:stretch}}
+@media (min-width:701px){body.ciel-europe .pp-tableau{margin-top:-70px}}
