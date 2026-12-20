@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mots et souvenirs · Paul Trân Van Thinh</title>
+<title>Laisser un mot, une photo, une lettre, un fichier · Paul Trân Van Thinh</title>
 <meta name="description" content="Site en hommage à Paul Trân Van Thinh : discours de la cérémonie et témoignages de ses proches.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,12 +18,11 @@
   <nav>
     <a href="index.html">Accueil</a>
     <a href="discours.html">Discours d'obsèques</a>
-    <a href="mots-souvenirs.html" aria-current="page">Mots et souvenirs</a>
+    <a href="mots-souvenirs.html" aria-current="page">Laisser un mot, une photo, une lettre, un fichier</a>
   </nav>
 </div></header>
 <main class="large">
-  <h1>Mots et souvenirs</h1>
-  <p class="intro">Photos, lettres, documents et messages laissés par celles et ceux qui l'ont connu. Votre message apparaît ici dès son envoi.</p>
+  <h1>Laisser un mot, une photo, une lettre, un fichier</h1>
   <p><a class="bouton-lien" href="#partager">Laisser un mot ou partager un souvenir</a></p>
 
   <section aria-label="Photos et documents partagés">
@@ -45,6 +44,8 @@
       <div><label for="quand">Quand l'avez-vous rencontré ?</label><input id="quand" name="rencontre_date" placeholder="Année ou date, ex. : 1985"></div>
       <div><label for="ou">Où l'avez-vous rencontré ?</label><input id="ou" name="rencontre_lieu" placeholder="Par exemple : Genève"></div>
     </div>
+    <label for="lien">Votre lien avec Paul <span class="aide">(facultatif : ami, collègue, neveu…)</span></label>
+    <input id="lien" name="lien" placeholder="Par exemple : ami d'enfance">
     <label for="message">Votre message <span class="aide">(facultatif si vous envoyez un fichier)</span></label>
     <textarea id="message" name="message" placeholder="Un souvenir, une anecdote, quelques mots…"></textarea>
     <label for="fichier">Une photo ou un document <span class="aide">(facultatif : JPG, PNG, HEIC ou PDF, 10 Mo maximum)</span></label>
@@ -66,7 +67,7 @@
 <div class="voile" id="voile-postit" hidden></div>
 <div class="postit-grand" id="postit-grand" role="dialog" aria-modal="true" hidden></div>
 <script src="assets/contenu.js?v=16"></script>
-<script src="assets/site.js?v=15"></script>
+<script src="assets/site.js?v=17"></script>
 <footer>
   <p>En mémoire de Paul Trân Van Thinh · 1929 – 2026</p>
   <p>Site créé par sa famille.</p>

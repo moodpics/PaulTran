@@ -68,7 +68,7 @@ function rencontre(m) {
 function contenuPostit(m) {
   return `${m.image ? `<img class="postit-photo" src="${echapper(m.image)}" alt="">` : ""}
     <div class="postit-texte">${paragraphes(m.texte || "")}</div>
-    <div class="postit-pied"><strong>${signature(m)}</strong>${rencontre(m) ? `<span>${rencontre(m)}</span>` : ""}<span class="postit-date">${dateFr(m.date)}</span></div>`;
+    <div class="postit-pied"><strong>${signature(m)}</strong>${m.lien ? `<span>${echapper(m.lien)}</span>` : ""}${rencontre(m) ? `<span>${rencontre(m)}</span>` : ""}<span class="postit-date">${dateFr(m.date)}</span></div>`;
 }
 /* Messages en ligne (Firestore, API REST) */
 const FIRESTORE = () => `https://firestore.googleapis.com/v1/projects/${CONFIG.firebaseProjet}/databases/(default)/documents/messages`;
@@ -94,7 +94,14 @@ async function ecrireMessageEnLigne(m) {
   const fields = {};
   const toujours = ["prenom", "nom", "texte", "date"];
   for (const [k, v] of Object.entries(m)) if (v || toujours.includes(k)) fields[k] = { stringValue: v || "" };
-  const rep = await fetch(`${FIRESTORE()}?key=${CONFIG.firebaseCle}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields }) });
+  const poster = f => fetch(`${FIRESTORE()}?key=${CONFIG.firebaseCle}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: f }) });
+  let rep = await poster(fields);
+  if (rep.status === 403 && fields.lien) {
+    // Règles Firestore pas encore à jour pour le champ « lien » : on l'ajoute au texte
+    const f2 = { ...fields }; delete f2.lien;
+    f2.texte = { stringValue: `(${m.lien})\n${m.texte || ""}`.trim() };
+    rep = await poster(f2);
+  }
   if (!rep.ok) throw new Error(rep.status);
 }
 let MESSAGES_AFFICHES = [];
@@ -180,7 +187,7 @@ function brancherFormulaires() {
         if (firebaseActif()) {
           const v = n => (donnees.get(n) || "").toString().trim();
           await ecrireMessageEnLigne({
-            prenom: v("prenom"), nom: v("nom"), rencontre_date: v("rencontre_date"), rencontre_lieu: v("rencontre_lieu"),
+            prenom: v("prenom"), nom: v("nom"), lien: v("lien"), rencontre_date: v("rencontre_date"), rencontre_lieu: v("rencontre_lieu"),
             texte: v("message"), image: (donnees.get("fichier_joint") || "").toString(), date: new Date().toISOString().slice(0, 10)
           });
           // Copie par e-mail à la famille (sans bloquer si elle échoue)
