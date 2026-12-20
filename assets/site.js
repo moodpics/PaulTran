@@ -108,6 +108,15 @@ function brancherFormulaires() {
     const retour = form.querySelector(".message-form");
     const champFichier = form.querySelector('input[type="file"]');
     const apercu = form.querySelector(".apercu");
+    if (champFichier && (!CONFIG.cloudinaryCompte || !CONFIG.cloudinaryPreset)) {
+      // Envoi de fichiers pas encore activé : on masque le champ, le message devient obligatoire
+      const lab = form.querySelector(`label[for="${champFichier.id}"]`);
+      if (lab) lab.style.display = "none";
+      champFichier.style.display = "none"; champFichier.disabled = true;
+      if (apercu) apercu.hidden = true;
+      const aide = form.querySelector('label[for="message"] .aide');
+      if (aide) aide.style.display = "none";
+    }
     if (champFichier) champFichier.addEventListener("change", () => {
       const f = champFichier.files[0];
       retour.textContent = "";

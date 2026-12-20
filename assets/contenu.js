@@ -7,7 +7,7 @@
 /* Services utilisés par le formulaire (laisser vide tant que non configuré) */
 const CONFIG = {
   // Formspree : reçoit le texte des messages et vous l'envoie par e-mail.
-  adresseFormulaire: "",          // ex. "https://formspree.io/f/abcdwxyz"
+  adresseFormulaire: "https://formspree.io/f/myejngkw",          // ex. "https://formspree.io/f/abcdwxyz"
   // Cloudinary : reçoit les photos et documents envoyés par les visiteurs.
   cloudinaryCompte: "",           // ex. "hommage-paul"
   cloudinaryPreset: "",           // préréglage d'envoi « unsigned »
