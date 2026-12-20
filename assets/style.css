@@ -490,3 +490,15 @@ html.en .hero-fond .citation{font-size:min(1.15rem,3.3vw)}
 .nb-postits{color:var(--doux);font-size:.9rem}
 .tri-postits label{font-weight:400;margin:0}
 .tri-postits select{width:auto;max-width:100%;margin:0}
+/* Aperçu « L'histoire d'une vie » : titre + 3 premières lignes, bouton « Lire » sobre */
+.histoire-permanente article.discours.feuille.archive-texte:not(.ouverte){height:178px;padding:18px 30px 46px;font-size:.84rem;line-height:1.55}
+.histoire-permanente article.discours.feuille.archive-texte:not(.ouverte) .auteur{display:none}
+.histoire-permanente article.discours.feuille.archive-texte:not(.ouverte) h3{font-size:1.2rem;margin:0 0 2px}
+.histoire-permanente article.discours.feuille.archive-texte:not(.ouverte) .par-auteur{margin:0 0 8px;font-size:.95rem}
+.histoire-permanente article.discours.feuille.archive-texte::after{content:"Lire";height:auto;padding:26px 0 12px;font-weight:400;font-size:.9rem;letter-spacing:.12em;text-transform:uppercase;color:var(--doux);background:linear-gradient(rgba(255,255,255,0),#fff 55%)}
+html.en .histoire-permanente article.discours.feuille.archive-texte::after{content:"Read"}
+@media (max-width:700px){
+  .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte){height:168px;padding:16px 18px 44px;font-size:.78rem}
+  .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte) h3{font-size:1.1rem}
+  .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte) .par-auteur{font-size:.88rem}
+}
