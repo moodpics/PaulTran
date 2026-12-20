@@ -755,7 +755,41 @@ body.ciel-europe .pp-tableau img{-webkit-mask-image:none;mask-image:none}
 @media (min-width:701px){body.ciel-europe .pp-tableau{margin-top:-70px}}
 /* Livre d'or : bouton d'appel bien visible (bleu Europe, comme le ciel des discours) */
 .appel-livre{text-align:center;margin:18px 0 40px}
-.bouton-livre{display:inline-flex;align-items:center;gap:14px;background:#1f3d8a;color:#fff;text-decoration:none;font-size:1.3rem;font-weight:600;line-height:1.35;padding:22px 36px;border-radius:12px;box-shadow:0 6px 18px rgba(31,61,138,.35);border:3px solid #f5c400;max-width:100%;box-sizing:border-box;transition:transform .15s,box-shadow .15s}
-.bouton-livre:hover,.bouton-livre:focus-visible{background:#2a4ea6;transform:translateY(-2px);box-shadow:0 10px 24px rgba(31,61,138,.45);outline:none}
-.bouton-livre .plume{font-size:1.8rem;color:#f5c400;line-height:1}
+.bouton-livre{display:inline-flex;align-items:center;gap:14px;background:#56648a;color:#fff;text-decoration:none;font-size:1.3rem;font-weight:600;line-height:1.35;padding:22px 36px;border-radius:12px;box-shadow:0 6px 18px rgba(86,100,138,.35);border:3px solid #e3c46a;max-width:100%;box-sizing:border-box;transition:transform .15s,box-shadow .15s}
+.bouton-livre:hover,.bouton-livre:focus-visible{background:#4a5779;transform:translateY(-2px);box-shadow:0 10px 24px rgba(86,100,138,.45);outline:none}
+.bouton-livre .plume{font-size:1.8rem;color:#e3c46a;line-height:1}
 @media (max-width:600px){.bouton-livre{font-size:1.15rem;padding:18px 22px;text-align:left}}
+/* Livre d'or : page en couleurs pastel, façon aquarelle (Seb, 20/12) */
+body.aquarelle{background-color:#fbf8f2;background-image:
+  radial-gradient(ellipse 55% 40% at 8% 12%,rgba(98,112,150,.28),transparent 70%),
+  radial-gradient(ellipse 45% 35% at 92% 8%,rgba(246,196,206,.5),transparent 70%),
+  radial-gradient(ellipse 50% 45% at 85% 55%,rgba(250,226,160,.45),transparent 70%),
+  radial-gradient(ellipse 50% 40% at 10% 70%,rgba(190,226,200,.5),transparent 70%),
+  radial-gradient(ellipse 45% 35% at 55% 95%,rgba(214,196,236,.5),transparent 70%),
+  url("grain.png");background-attachment:fixed,fixed,fixed,fixed,fixed,scroll}
+body.aquarelle header.site{background:rgba(255,253,249,.9)}
+body.aquarelle footer{border-top-color:rgba(0,0,0,.08)}
+body.aquarelle .bouton-livre{background:#56648a;background-image:radial-gradient(ellipse at 20% 25%,rgba(255,255,255,.18),transparent 55%),radial-gradient(ellipse at 85% 85%,rgba(40,52,88,.35),transparent 60%);color:#fff;border:2px solid #e3c46a;box-shadow:0 6px 18px rgba(86,100,138,.35)}
+body.aquarelle .bouton-livre:hover,body.aquarelle .bouton-livre:focus-visible{background-color:#4a5779;box-shadow:0 10px 24px rgba(86,100,138,.45)}
+body.aquarelle .bouton-livre .plume{color:#e3c46a}
+body.aquarelle .postit:nth-child(5n+1){background:#fdf1c9}
+body.aquarelle .postit:nth-child(5n+2){background:#fbe0e4}
+body.aquarelle .postit:nth-child(5n+3){background:#dde2ee}
+body.aquarelle .postit:nth-child(5n+4){background:#dff1e3}
+body.aquarelle .postit:nth-child(5n){background:#ebe2f6}
+body.aquarelle .postit-pied{border-top-color:rgba(0,0,0,.15)}
+body.aquarelle form{background:rgba(255,255,255,.85);border-color:#d8cfe6}
+body.aquarelle form button[type=submit]{background:#56648a;color:#fff}
+
+/* Discours : ciel pastel façon aquarelle, bleu du drapeau européen du portrait (Seb, 20/12 18h) */
+body.ciel-europe{background-color:#6d7a9e;background-image:url(petit-prince/ciel-etoiles-1.png?v=2),url(petit-prince/ciel-etoiles-2.png?v=2),
+  radial-gradient(ellipse 60% 45% at 15% 10%,rgba(176,190,222,.75),transparent 70%),
+  radial-gradient(ellipse 45% 35% at 88% 18%,rgba(226,184,200,.55),transparent 70%),
+  radial-gradient(ellipse 55% 40% at 80% 70%,rgba(236,214,160,.40),transparent 70%),
+  radial-gradient(ellipse 55% 45% at 12% 80%,rgba(190,170,220,.55),transparent 70%),
+  radial-gradient(ellipse 70% 50% at 50% 45%,rgba(140,154,190,.6),transparent 75%),
+  linear-gradient(180deg,#7d89ab 0%,#6d7a9e 55%,#64719a 100%);
+  background-size:512px 512px,1093px 1093px,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%;background-repeat:repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+body.ciel-europe .ceremonie{color:#fff;text-shadow:0 1px 3px rgba(40,50,80,.45)}
+body.ciel-europe footer{color:#fff;text-shadow:0 1px 2px rgba(40,50,80,.4)}
+body.ciel-europe .pp-milieu img{filter:drop-shadow(0 0 7px rgba(255,232,150,.55))}
