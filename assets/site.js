@@ -343,6 +343,11 @@ function construireFrise(id) {
   });
 }
 
+/* « L'histoire d'une vie » toujours visible sous la frise (en plus de son chapitre) */
+document.querySelectorAll(".histoire-permanente .archive-place").forEach(place => {
+  const modele = document.getElementById(place.dataset.texte);
+  if (modele) place.replaceWith(modele.content.cloneNode(true));
+});
 if (!remplirChapitres("galerie-chapitres")) remplirGalerie("galerie-famille", GALERIE_FAMILLE);
 construireFrise("frise");
 remplirGalerie("galerie-proches", GALERIE_PROCHES);

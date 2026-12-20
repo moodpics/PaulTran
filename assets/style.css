@@ -401,3 +401,8 @@ html.en article.discours.feuille.archive-texte::after{content:"Read the text"}
   .visionneuse .fermer{z-index:2}
 }
 .chapitre .archive:has(.ouverte){animation:none!important}
+/* « Paul se décrit lui-même, en 2013 » : feuille toujours visible sous la frise */
+.histoire-permanente{max-width:320px;margin:10px auto 40px;text-align:center}
+.histoire-permanente h2{font-size:1.5rem;margin:0 0 14px;color:var(--encre)}
+.histoire-permanente article.discours.feuille{text-align:left}
+@media (max-width:600px){.histoire-permanente{max-width:260px}.histoire-permanente h2{font-size:1.3rem}}
