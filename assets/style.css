@@ -650,3 +650,19 @@ body.ciel-europe .pp-renard{display:none!important}
   body.ciel-europe .pp-centre-bloc .pp-centre{width:74cqw;margin:0 auto 13cqw;position:relative;z-index:1}
   body.ciel-europe .pp-centre-bloc .cercle-ue{top:auto;bottom:51cqw;z-index:0;--r:46cqw;--t:8cqw}
 }
+/* Planète avec la rose, renard de dos au premier plan (sans le petit prince) */
+@media (min-width:701px){
+  body.ciel-europe .pp-centre-bloc .cercle-ue{bottom:49cqw}
+}
+@media (max-width:700px){
+  body.ciel-europe .cercle-mobile{bottom:132px}
+}
+@media (min-width:701px){
+  body.ciel-europe .pp-centre-bloc .pp-centre{width:88cqw;margin-bottom:12cqw}
+  body.ciel-europe .pp-centre-bloc .cercle-ue{bottom:51cqw;--r:48cqw;--t:7cqw}
+}
+@media (max-width:700px){
+  body.ciel-europe .pp-planete-rose{width:270px;margin-left:-135px}
+  body.ciel-europe .cercle-mobile{bottom:140px;--r:140px}
+  body.ciel-europe main.avec-decor{padding-bottom:330px}
+}
