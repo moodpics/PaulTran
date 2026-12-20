@@ -753,3 +753,9 @@ body.ciel-europe .pp-tableau img{-webkit-mask-image:none;mask-image:none}
 }
 @media (max-width:700px){body.ciel-europe .feuilles{align-items:stretch}}
 @media (min-width:701px){body.ciel-europe .pp-tableau{margin-top:-70px}}
+/* Livre d'or : bouton d'appel bien visible (bleu Europe, comme le ciel des discours) */
+.appel-livre{text-align:center;margin:18px 0 40px}
+.bouton-livre{display:inline-flex;align-items:center;gap:14px;background:#1f3d8a;color:#fff;text-decoration:none;font-size:1.3rem;font-weight:600;line-height:1.35;padding:22px 36px;border-radius:12px;box-shadow:0 6px 18px rgba(31,61,138,.35);border:3px solid #f5c400;max-width:100%;box-sizing:border-box;transition:transform .15s,box-shadow .15s}
+.bouton-livre:hover,.bouton-livre:focus-visible{background:#2a4ea6;transform:translateY(-2px);box-shadow:0 10px 24px rgba(31,61,138,.45);outline:none}
+.bouton-livre .plume{font-size:1.8rem;color:#f5c400;line-height:1}
+@media (max-width:600px){.bouton-livre{font-size:1.15rem;padding:18px 22px;text-align:left}}
