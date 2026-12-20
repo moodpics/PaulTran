@@ -34,7 +34,7 @@ const GALERIE_FAMILLE = [
   {"image": "assets/galerie/cahier-13.jpg", "vignette": "assets/galerie/v-cahier-13.jpg", "legende": "21 juin 1954 – Mariage avec Paule Vimon", "annee": "1954"},
   {"image": "assets/galerie/cahier-14.jpg", "vignette": "assets/galerie/v-cahier-14.jpg", "legende": "André Philip, farouche partisan du tiers monde et militant passionné de la construction européenne qui deviendra le mentor de Paul Trân. « C’est lui qui m’a donné une seconde naissance »", "annee": ""},
   {"image": "assets/galerie/cahier-15.jpg", "vignette": "assets/galerie/v-cahier-15.jpg", "legende": "Journaliste aux « Nouvelles de l’Europe » auprès d’André Philip", "annee": "1956"},
-  {"image": "assets/galerie/cahier-16.jpg", "vignette": "assets/galerie/v-cahier-16.jpg", "legende": "Laurence Trân", "annee": ""},
+  {"image": "assets/galerie/cahier-16.jpg", "vignette": "assets/galerie/v-cahier-16.jpg", "legende": "Laurence Trân, sa première fille", "annee": ""},
   {"image": "assets/galerie/cahier-17.jpg", "vignette": "assets/galerie/v-cahier-17.jpg", "legende": "Avec Maria Vittorio di Martino à la deuxième conférence de la CNUCED", "annee": "1968"},
   {"image": "assets/galerie/cahier-18.jpg", "vignette": "assets/galerie/v-cahier-18.jpg", "legende": "Equipe négociation textiles en visite en Allemagne. A droite de Trân, Camille Blum, secrétaire général du textile et habillement européen.", "annee": "1978"},
   {"image": "assets/galerie/cahier-19.jpg", "vignette": "assets/galerie/v-cahier-19.jpg", "legende": "Visite usine Levi Strauss en Belgique près de Gand", "annee": "1979"},
