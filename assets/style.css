@@ -963,3 +963,8 @@ body.papier{--fond:#f2f1ed;background-color:#f2f1ed}
 body.ciel-europe::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:url(papier-texture.png?v=1) repeat;background-size:512px 512px;
   mix-blend-mode:soft-light;opacity:.55}
+
+/* Discours : grain plus discret, lune déplacée en bas (Seb) */
+body.ciel-europe::before{opacity:.28}
+body.ciel-europe .pp-decor .pp-soleil{top:auto;bottom:4%;left:6%;width:56px;opacity:.85}
+@media (max-width:700px){body.ciel-europe .pp-decor .pp-soleil{bottom:19%;left:6%;width:30px}}
