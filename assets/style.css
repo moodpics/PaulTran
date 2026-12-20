@@ -205,7 +205,7 @@ form.etroit{max-width:720px}
 /* Accueil : dessin double en fond, nom et dates au centre (même mise en page sur mobile) */
 .hero-fond{max-width:1300px;margin:8px auto 0;padding:0 24px 40px}
 .hero-fond .scene{position:relative;container-type:inline-size}
-.hero-fond .fond{aspect-ratio:2400/1025;background:var(--fond) url(portrait-double.jpg?v=11) center/contain no-repeat;background-blend-mode:multiply;
+.hero-fond .fond{aspect-ratio:2400/1025;background:var(--fond) url(portrait-double.jpg?v=12) center/contain no-repeat;background-blend-mode:multiply;
   -webkit-mask-image:radial-gradient(ellipse 58% 62% at 50% 46%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 58% 62% at 50% 46%,#000 78%,transparent 100%)}
 .hero-fond .centre{position:absolute;top:50%;left:31%;width:38%;transform:translateY(-55%);text-align:center}
 .hero-fond h1{margin:0;font-weight:500;line-height:1.15;font-size:4.1cqw;white-space:nowrap}
