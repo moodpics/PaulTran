@@ -225,3 +225,5 @@ form.etroit{max-width:720px}
   .hero-fond .citation{padding:0 16px}
 }
 .lecteur{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--doux);margin:.4em 0 .6em}
+.visuellement-cache{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:440px){nav a{margin-left:0;margin-right:14px;white-space:nowrap;font-size:.92rem}}

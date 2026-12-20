@@ -78,7 +78,7 @@ async function lireMessagesEnLigne() {
   const liste = [];
   let jeton = "";
   do {
-    const rep = await fetch(`${FIRESTORE()}?key=${CONFIG.firebaseCle}&pageSize=300${jeton ? "&pageToken=" + encodeURIComponent(jeton) : ""}`);
+    const rep = await fetch(`${FIRESTORE()}?key=${CONFIG.firebaseCle}&pageSize=300${jeton ? "&pageToken=" + encodeURIComponent(jeton) : ""}`, { cache: "no-store" });
     if (!rep.ok) throw new Error(rep.status);
     const json = await rep.json();
     (json.documents || []).forEach(d => {
@@ -108,8 +108,12 @@ let MESSAGES_AFFICHES = [];
 async function afficherPostits() {
   const zone = document.getElementById("postits");
   if (!zone || typeof MESSAGES === "undefined") return;
-  let enLigne = [];
-  try { enLigne = await lireMessagesEnLigne(); } catch (e) { /* hors ligne : on garde les messages du fichier */ }
+  let enLigne = [], echec = false;
+  for (let essai = 0; essai < 3; essai++) {
+    try { enLigne = await lireMessagesEnLigne(); echec = false; break; }
+    catch (e) { echec = true; await new Promise(r => setTimeout(r, 800 * (essai + 1))); }
+  }
+  if (echec && !MESSAGES.length) { zone.innerHTML = "<p><em>Les messages n'ont pas pu être chargés. Rechargez la page dans un instant.</em></p>"; return; }
   MESSAGES_AFFICHES = [...enLigne, ...MESSAGES].sort((a, b) => (b.cree || b.date || "").localeCompare(a.cree || a.date || ""));
   const MESSAGES_LISTE = MESSAGES_AFFICHES;
   if (!MESSAGES_LISTE.length) { zone.innerHTML = "<p><em>Les premiers mots arriveront bientôt.</em></p>"; return; }
