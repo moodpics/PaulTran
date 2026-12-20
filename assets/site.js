@@ -75,7 +75,11 @@ function signature(m) {
 }
 function rencontre(m) {
   if (!m.rencontre_date && !m.rencontre_lieu) return "";
-  return tr("Rencontré ", "Met ") + [m.rencontre_date ? tr("en ", "in ") + echapper(m.rencontre_date) : "", m.rencontre_lieu ? tr("à ", "in ") + echapper(m.rencontre_lieu) : ""].filter(Boolean).join(" ");
+  // « Rencontre avec Thinh en 1985 à Genève », « … le 3 mai 1985 … », sinon le texte tel quel (« vers 1985 »)
+  const d = (m.rencontre_date || "").trim().replace(/^(en|le|in|on) /i, "");
+  const quand = !d ? "" : /^\d{4}$/.test(d) ? tr("en ", "in ") + echapper(d)
+    : /^\d{1,2}(er)?[\s\/.-]/.test(d) ? tr("le ", "on ") + echapper(d) : echapper(d);
+  return tr("Rencontre avec Thinh ", "Met Thinh ") + [quand, m.rencontre_lieu ? tr("à ", "in ") + echapper(m.rencontre_lieu) : ""].filter(Boolean).join(" ");
 }
 function contenuPostit(m) {
   return `${m.image ? `<img class="postit-photo" src="${echapper(m.image)}" alt="">` : ""}
