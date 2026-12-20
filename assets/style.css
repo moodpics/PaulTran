@@ -793,3 +793,22 @@ body.ciel-europe{background-color:#6d7a9e;background-image:url(petit-prince/ciel
 body.ciel-europe .ceremonie{color:#fff;text-shadow:0 1px 3px rgba(40,50,80,.45)}
 body.ciel-europe footer{color:#fff;text-shadow:0 1px 2px rgba(40,50,80,.4)}
 body.ciel-europe .pp-milieu img{filter:drop-shadow(0 0 7px rgba(255,232,150,.55))}
+
+/* Accueil épuré : trois entrées légères sous la citation, sans cadre (Seb, 20/12 22h) */
+.portes{display:flex;justify-content:center;align-items:stretch;max-width:1000px;margin:30px auto 70px;padding:0 24px}
+.porte{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;text-decoration:none;color:var(--encre);padding:10px 18px}
+.porte+.porte{border-left:1px solid rgba(0,0,0,.14)}
+.porte-titre{font-family:var(--serif);font-size:1.75rem;font-weight:500;line-height:1.15;background:linear-gradient(currentColor,currentColor) 50% 100%/0 1px no-repeat;padding-bottom:3px;transition:background-size .25s}
+.porte-texte{font-size:1rem;color:var(--doux);line-height:1.35;font-style:italic;font-family:var(--serif);font-size:1.15rem}
+.porte:hover .porte-titre,.porte:focus-visible .porte-titre{background-size:100% 1px}
+.porte:focus-visible{outline:none}
+@media (max-width:760px){.portes{flex-direction:column;margin:18px auto 44px;padding:0 28px}.porte{padding:16px 8px}.porte+.porte{border-left:0;border-top:1px solid rgba(0,0,0,.12)}.porte-titre{font-size:1.7rem}}
+.page-histoire{padding-top:28px}
+@media (max-width:600px){header.site nav a{font-size:.7rem}}
+@media (max-width:370px){header.site nav a{font-size:.62rem}}
+/* Onglet Accueil ajouté (Seb, 20/12) : sur iPhone, onglets sur deux lignes, plus lisibles */
+@media (max-width:600px){
+  header.site nav{flex-wrap:wrap;justify-content:center;column-gap:18px;row-gap:0}
+  header.site nav a{font-size:.86rem;padding:5px 2px 7px}
+}
+@media (max-width:370px){header.site nav{column-gap:12px}header.site nav a{font-size:.8rem}}
