@@ -82,7 +82,8 @@ function rencontre(m) {
   return tr("Rencontre avec Thinh ", "Met Thinh ") + [quand, m.rencontre_lieu ? tr("à ", "in ") + echapper(m.rencontre_lieu) : ""].filter(Boolean).join(" ");
 }
 function contenuPostit(m) {
-  return `${m.image ? `<img class="postit-photo" src="${echapper(m.image)}" alt="">` : ""}
+  const pdf = lienPdf(m.image);
+  return `${m.image ? `<img class="postit-photo" src="${echapper(m.image)}" alt="">` : ""}${pdf ? `<a class="postit-doc" href="${echapper(pdf)}" target="_blank" rel="noopener">${tr("Ouvrir le document (PDF)", "Open the document (PDF)")}</a>` : ""}
     <div class="postit-texte">${paragraphes(m.texte || "")}</div>
     <div class="postit-pied"><strong>${signature(m)}</strong>${m.lien ? `<span>${echapper(m.lien)}</span>` : ""}${rencontre(m) ? `<span>${rencontre(m)}</span>` : ""}<span class="postit-date">${dateFr(m.date)}</span></div>`;
 }
@@ -159,8 +160,15 @@ async function envoyerFichier(fichier) {
   fd.append("folder", "hommage-a-moderer");
   const rep = await fetch(`https://api.cloudinary.com/v1_1/${CONFIG.cloudinaryCompte}/auto/upload`, { method: "POST", body: fd });
   if (!rep.ok) throw new Error("fichier");
-  return (await rep.json()).secure_url;
+  const r = await rep.json();
+  // Version affichable sur le site : photo allégée (HEIC converti), ou 1re page d'un PDF en image
+  const pdf = r.format === "pdf";
+  const affichage = r.secure_url.replace("/upload/", pdf ? "/upload/pg_1,f_jpg,q_auto,w_1400/" : "/upload/f_jpg,q_auto,w_1600/")
+    .replace(/\.[a-z0-9]+$/i, ".jpg");
+  return { original: r.secure_url, affichage };
 }
+/* Lien vers le PDF d'origine quand la photo affichée est la 1re page d'un PDF */
+const lienPdf = url => /\/upload\/pg_1,f_jpg[^/]*\//.test(url || "") ? url.replace(/\/upload\/pg_1,f_jpg[^/]*\//, "/upload/").replace(/\.jpg$/i, ".pdf") : "";
 
 function brancherFormulaires() {
   document.querySelectorAll("form.form-envoi").forEach(form => {
@@ -202,13 +210,14 @@ function brancherFormulaires() {
         donnees.delete("fichier");
         donnees.append("type", form.dataset.type);
         const f = champFichier && champFichier.files[0];
-        if (f) { retour.textContent = tr("Envoi du fichier…", "Sending the file…"); donnees.append("fichier_joint", await envoyerFichier(f)); }
+        let affichageFichier = "";
+        if (f) { retour.textContent = tr("Envoi du fichier…", "Sending the file…"); const env = await envoyerFichier(f); donnees.append("fichier_joint", env.original); affichageFichier = env.affichage; }
         retour.textContent = tr("Envoi…", "Sending…");
         if (firebaseActif()) {
           const v = n => (donnees.get(n) || "").toString().trim();
           await ecrireMessageEnLigne({
             prenom: v("prenom"), nom: v("nom"), lien: v("lien"), rencontre_date: v("rencontre_date"), rencontre_lieu: v("rencontre_lieu"),
-            texte: v("message"), image: (donnees.get("fichier_joint") || "").toString(), date: new Date().toISOString().slice(0, 10)
+            texte: v("message"), image: affichageFichier, date: new Date().toISOString().slice(0, 10)
           });
           // Copie par e-mail à la famille (sans bloquer si elle échoue)
           if (CONFIG.adresseFormulaire) fetch(CONFIG.adresseFormulaire, { method: "POST", body: donnees, headers: { "Accept": "application/json" } }).catch(() => {});

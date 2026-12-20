@@ -465,3 +465,4 @@ html.en article.discours.feuille.archive-texte::after{content:"Read the text"}
 .hero-fond .citation{white-space:nowrap;font-size:min(1.65rem,3.55vw);max-width:none}
 html.en .hero-fond .citation{font-size:min(1.15rem,3.3vw)}
 @media (max-width:600px){.hero-fond .citation{padding:0 8px;font-size:3.55vw}}
+.postit-doc{display:inline-block;margin:6px 0 4px;font-size:.9rem;color:var(--encre);text-decoration:underline}

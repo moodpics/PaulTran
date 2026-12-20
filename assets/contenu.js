@@ -9,8 +9,8 @@ const CONFIG = {
   // Formspree : reçoit le texte des messages et vous l'envoie par e-mail.
   adresseFormulaire: "https://formspree.io/f/myejngkw",          // ex. "https://formspree.io/f/abcdwxyz"
   // Cloudinary : reçoit les photos et documents envoyés par les visiteurs.
-  cloudinaryCompte: "",           // ex. "hommage-paul"
-  cloudinaryPreset: "",           // préréglage d'envoi « unsigned »
+  cloudinaryCompte: "phnizrrw",   // nom du compte (cloud name)
+  cloudinaryPreset: "hommage-paul", // préréglage d'envoi « unsigned » (dossier hommage-a-moderer)
   tailleMaxMo: 10,
   // Firebase Firestore : les messages s'affichent aussitôt envoyés (collection « messages »).
   firebaseCle: "AIzaSyAODzrfjseXzkOzsaS76kQ70w3flEk2jnQ",                // apiKey
