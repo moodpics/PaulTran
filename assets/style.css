@@ -853,3 +853,10 @@ body.ciel-europe article.discours.feuille:not(.ouverte):hover::after{background:
 body.ciel-europe article.discours.feuille:not(.ouverte)::after,html.en body.ciel-europe article.discours.feuille:not(.ouverte)::after{content:none;display:none}
 body.ciel-europe article.discours.feuille:not(.ouverte) .auteur{margin-bottom:0}
 body.ciel-europe article.discours.feuille:not(.ouverte):hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+/* Discours : titre de page et noms plus transparents (Seb, 20/12 22h30) */
+h1.titre-discours{text-align:center;font-weight:500;font-size:2.3rem;line-height:1.2;margin:10px 0 6px;color:#fff;text-shadow:0 1px 4px rgba(40,50,80,.45)}
+h1.titre-discours::after{display:none}
+body.ciel-europe .ceremonie{opacity:.8;font-size:.95rem}
+body.ciel-europe article.discours.feuille:not(.ouverte) .auteur{opacity:.7}
+body.ciel-europe article.discours.feuille:not(.ouverte):hover .auteur{opacity:.85}
+@media (max-width:700px){h1.titre-discours{font-size:1.7rem;padding:0 12px}}
