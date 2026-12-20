@@ -891,3 +891,4 @@ body.ciel-europe{background-color:#1c2752;background-image:url(petit-prince/ciel
   radial-gradient(ellipse 70% 50% at 50% 45%,rgba(60,80,140,.45),transparent 75%),
   linear-gradient(180deg,#26346a 0%,#1f2b5c 55%,#18224a 100%);
   background-size:512px 512px,1093px 1093px,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%;background-repeat:repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+body.ciel-europe .ceremonie{font-family:var(--serif);font-size:1.25rem;letter-spacing:.01em}
