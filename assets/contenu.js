@@ -99,14 +99,14 @@ const CHAPITRES = [
       { id: "chirac", pages: 1, titre: "« Cher Ami » : lettre de Jacques Chirac, son condisciple à Sciences Po", source: "Le Président de la République", date: "19 juin 2003" }
     ] },
   { titre: "Bruxelles", annees: "1958 – 1979",
-    photos: [16, 17, 18, 19, 20, 21, 22, 23, 24],
+    photos: [16, 17, 18, 19, 20, 21],
     archives: [
       { id: "businessstandard", pages: 3, titre: "« Chance for textiles in GSP »", source: "Business Standard, Hong Kong", date: "3 avril 1976" },
       { id: "lacroix1977", pages: 1, titre: "« Tran Van Thinh : des accords cousus main »", source: "La Croix", date: "16 décembre 1977" },
       { id: "lemonde1980", pages: 1, titre: "« M. Tran Van Thinh, champion de l'AMF »", source: "Le Monde", date: "2 septembre 1980" }
     ] },
   { titre: "Genève, le GATT", annees: "1979 – 1994",
-    photos: [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 50, 44, 41, 42, 51, 52, 53, 54, 55],
+    photos: [22, 23, 30, 24, 25, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 50, 44, 41, 42, 51, 52, 53, 54, 55],
     archives: [
       { id: "denman", pages: 1, titre: "Avec Roy Denman, et son mot sur la photo parue dans le New York Times", source: "", date: "29 novembre 1982" },
       { id: "express1986", pages: 2, titre: "« Tran Van Thinh l'Européen »", source: "L'Express", date: "10 octobre 1986" },
