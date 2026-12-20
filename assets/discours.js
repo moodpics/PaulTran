@@ -7,7 +7,8 @@
     ouvert=f; f.classList.add("ouverte"); f.setAttribute("aria-expanded","true");
     voile.hidden=false; document.body.style.overflow="hidden"; f.scrollTop=0;
     const b=document.createElement("button"); b.className="fermer-feuille"; b.type="button";
-    b.setAttribute("aria-label","Fermer"); b.textContent="✕ Fermer";
+    const en=document.documentElement.classList.contains("en");
+    b.setAttribute("aria-label",en?"Close":"Fermer"); b.textContent=en?"✕ Close":"✕ Fermer";
     b.addEventListener("click",e=>{e.stopPropagation();fermer();});
     f.prepend(b); b.focus();
   }

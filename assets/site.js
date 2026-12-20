@@ -3,10 +3,19 @@ function echapper(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 function dateFr(d) {
-  return d ? new Date(d).toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"}) : "";
+  return d ? new Date(d).toLocaleDateString(EN ? "en-GB" : "fr-FR", {day:"numeric", month:"long", year:"numeric"}) : "";
 }
 function paragraphes(t) {
   return echapper(t).split(/\n+/).map(p => `<p>${p}</p>`).join("");
+}
+
+/* ---------- Version anglaise : on remplace les textes du contenu par leur traduction ---------- */
+if (EN) {
+  if (typeof GALERIE_FAMILLE !== "undefined") GALERIE_FAMILLE.forEach(p => { if (p.legende_en) p.legende = p.legende_en; });
+  if (typeof CHAPITRES !== "undefined") CHAPITRES.forEach(c => {
+    c.titre = tr(c.titre, c.titre_en); c.lieux = tr(c.lieux, c.lieux_en);
+    (c.archives || []).forEach(a => { a.titre = tr(a.titre, a.titre_en); a.source = tr(a.source, a.source_en); a.date = dateTr(a.date); });
+  });
 }
 
 /* ---------- Galerie + visionneuse ---------- */
@@ -18,7 +27,7 @@ function remplirGalerie(id, photos) {
   if (!photos.length) { zone.innerHTML = ""; return; }
   zone.innerHTML = photos.map((p, i) => `
     <figure class="vignette" tabindex="0" data-galerie="${id}" data-index="${i}">
-      ${p.document ? `<a class="doc-tuile" href="${echapper(p.document)}" target="_blank" rel="noopener">📄<span>Ouvrir le document</span></a>` : `<img src="${echapper(p.vignette || p.image)}" alt="${echapper(p.legende)}" loading="lazy">`}
+      ${p.document ? `<a class="doc-tuile" href="${echapper(p.document)}" target="_blank" rel="noopener">📄<span>${tr("Ouvrir le document", "Open the document")}</span></a>` : `<img src="${echapper(p.vignette || p.image)}" alt="${echapper(p.legende)}" loading="lazy">`}
       ${p.legende || p.annee ? `<figcaption>${echapper(p.legende)}${p.annee ? ` <span>${echapper(p.annee)}</span>` : ""}</figcaption>` : ""}
     </figure>`).join("");
   zone.querySelectorAll(".vignette").forEach(v => {
@@ -66,7 +75,7 @@ function signature(m) {
 }
 function rencontre(m) {
   if (!m.rencontre_date && !m.rencontre_lieu) return "";
-  return "Rencontré " + [m.rencontre_date ? "en " + echapper(m.rencontre_date) : "", m.rencontre_lieu ? "à " + echapper(m.rencontre_lieu) : ""].filter(Boolean).join(" ");
+  return tr("Rencontré ", "Met ") + [m.rencontre_date ? tr("en ", "in ") + echapper(m.rencontre_date) : "", m.rencontre_lieu ? tr("à ", "in ") + echapper(m.rencontre_lieu) : ""].filter(Boolean).join(" ");
 }
 function contenuPostit(m) {
   return `${m.image ? `<img class="postit-photo" src="${echapper(m.image)}" alt="">` : ""}
@@ -116,17 +125,17 @@ async function afficherPostits() {
     try { enLigne = await lireMessagesEnLigne(); echec = false; break; }
     catch (e) { echec = true; await new Promise(r => setTimeout(r, 800 * (essai + 1))); }
   }
-  if (echec && !MESSAGES.length) { zone.innerHTML = "<p><em>Les messages n'ont pas pu être chargés. Rechargez la page dans un instant.</em></p>"; return; }
+  if (echec && !MESSAGES.length) { zone.innerHTML = `<p><em>${tr("Les messages n'ont pas pu être chargés. Rechargez la page dans un instant.", "The messages could not be loaded. Please reload the page in a moment.")}</em></p>`; return; }
   MESSAGES_AFFICHES = [...enLigne, ...MESSAGES].sort((a, b) => (b.cree || b.date || "").localeCompare(a.cree || a.date || ""));
   const MESSAGES_LISTE = MESSAGES_AFFICHES;
-  if (!MESSAGES_LISTE.length) { zone.innerHTML = "<p><em>Les premiers mots arriveront bientôt.</em></p>"; return; }
-  zone.innerHTML = MESSAGES_LISTE.map((m, i) => `<article class="postit" tabindex="0" role="button" aria-label="Lire le message de ${signature(m)}" data-i="${i}">${contenuPostit(m)}</article>`).join("");
+  if (!MESSAGES_LISTE.length) { zone.innerHTML = `<p><em>${tr("Les premiers mots arriveront bientôt.", "The first messages will arrive soon.")}</em></p>`; return; }
+  zone.innerHTML = MESSAGES_LISTE.map((m, i) => `<article class="postit" tabindex="0" role="button" aria-label="${tr("Lire le message de ", "Read the message from ")}${signature(m)}" data-i="${i}">${contenuPostit(m)}</article>`).join("");
   const grand = document.getElementById("postit-grand"), voile = document.getElementById("voile-postit");
   let dernier = null;
   const fermer = () => { grand.hidden = true; voile.hidden = true; document.body.style.overflow = ""; if (dernier) dernier.focus(); };
   const ouvrir = el => {
     dernier = el;
-    grand.innerHTML = `<button class="fermer-feuille" type="button">✕ Fermer</button>` + contenuPostit(MESSAGES_AFFICHES[+el.dataset.i]);
+    grand.innerHTML = `<button class="fermer-feuille" type="button">${tr("✕ Fermer", "✕ Close")}</button>` + contenuPostit(MESSAGES_AFFICHES[+el.dataset.i]);
     grand.hidden = false; voile.hidden = false; document.body.style.overflow = "hidden";
     grand.querySelector("button").onclick = fermer; grand.querySelector("button").focus();
   };
@@ -167,7 +176,7 @@ function brancherFormulaires() {
       const f = champFichier.files[0];
       retour.textContent = "";
       if (f && f.size > CONFIG.tailleMaxMo * 1024 * 1024) {
-        retour.textContent = `Ce fichier dépasse ${CONFIG.tailleMaxMo} Mo. Merci d'en choisir un plus léger.`;
+        retour.textContent = tr(`Ce fichier dépasse ${CONFIG.tailleMaxMo} Mo. Merci d'en choisir un plus léger.`, `This file is larger than ${CONFIG.tailleMaxMo} MB. Please choose a smaller one.`);
         champFichier.value = ""; apercu.hidden = true; return;
       }
       if (f && f.type.startsWith("image/")) { apercu.src = URL.createObjectURL(f); apercu.hidden = false; }
@@ -177,10 +186,10 @@ function brancherFormulaires() {
       e.preventDefault();
       const avecFichier = champFichier && champFichier.files[0];
       const inactif = (!CONFIG.adresseFormulaire && !firebaseActif()) || (avecFichier && (!CONFIG.cloudinaryCompte || !CONFIG.cloudinaryPreset));
-      if (inactif) { retour.textContent = "L'envoi n'est pas encore activé. Merci de revenir un peu plus tard."; return; }
+      if (inactif) { retour.textContent = tr("L'envoi n'est pas encore activé. Merci de revenir un peu plus tard.", "Sending is not available yet. Please come back a little later."); return; }
       const msg = form.querySelector("textarea");
       if (champFichier && msg && !msg.value.trim() && !champFichier.files[0]) {
-        retour.textContent = "Écrivez un message ou choisissez un fichier à envoyer."; msg.focus(); return;
+        retour.textContent = tr("Écrivez un message ou choisissez un fichier à envoyer.", "Write a message or choose a file to send."); msg.focus(); return;
       }
       const bouton = form.querySelector('button[type="submit"]');
       bouton.disabled = true;
@@ -189,8 +198,8 @@ function brancherFormulaires() {
         donnees.delete("fichier");
         donnees.append("type", form.dataset.type);
         const f = champFichier && champFichier.files[0];
-        if (f) { retour.textContent = "Envoi du fichier…"; donnees.append("fichier_joint", await envoyerFichier(f)); }
-        retour.textContent = "Envoi…";
+        if (f) { retour.textContent = tr("Envoi du fichier…", "Sending the file…"); donnees.append("fichier_joint", await envoyerFichier(f)); }
+        retour.textContent = tr("Envoi…", "Sending…");
         if (firebaseActif()) {
           const v = n => (donnees.get(n) || "").toString().trim();
           await ecrireMessageEnLigne({
@@ -200,7 +209,7 @@ function brancherFormulaires() {
           // Copie par e-mail à la famille (sans bloquer si elle échoue)
           if (CONFIG.adresseFormulaire) fetch(CONFIG.adresseFormulaire, { method: "POST", body: donnees, headers: { "Accept": "application/json" } }).catch(() => {});
           form.reset(); if (apercu) apercu.hidden = true;
-          retour.textContent = "Merci. Votre message est en ligne.";
+          retour.textContent = tr("Merci. Votre message est en ligne.", "Thank you. Your message is now online.");
           await afficherPostits();
           setTimeout(() => { const z = document.getElementById("partager"), o = document.getElementById("ouvrir-envoi"); if (z && o) { z.hidden = true; o.parentElement.hidden = false; retour.textContent = ""; document.getElementById("postits").scrollIntoView({ behavior: "smooth" }); } }, 2500);
           return;
@@ -208,9 +217,9 @@ function brancherFormulaires() {
         const rep = await fetch(CONFIG.adresseFormulaire, { method: "POST", body: donnees, headers: { "Accept": "application/json" } });
         if (!rep.ok) throw new Error(rep.status);
         form.reset(); if (apercu) apercu.hidden = true;
-        retour.textContent = "Merci. Votre envoi est bien parvenu à la famille, qui le publiera après l'avoir vu.";
+        retour.textContent = tr("Merci. Votre envoi est bien parvenu à la famille, qui le publiera après l'avoir vu.", "Thank you. The family has received your message and will publish it after reading it.");
       } catch (err) {
-        retour.textContent = "L'envoi n'a pas abouti. Merci de réessayer dans quelques instants.";
+        retour.textContent = tr("L'envoi n'a pas abouti. Merci de réessayer dans quelques instants.", "Sending failed. Please try again in a few moments.");
       } finally { bouton.disabled = false; }
     });
   });
@@ -224,7 +233,7 @@ function pagesArchive(a) {
   const legende = [a.titre.replace(/^« |»$/g, "").trim(), a.source, a.date].filter(Boolean).join(" · ");
   return Array.from({ length: a.pages }, (_, i) => ({
     image: `assets/archives/${a.id}-${i + 1}.jpg?v=${VERSION_ARCHIVES}`, lecture: true,
-    legende: a.pages > 1 ? `${legende} · page ${i + 1} sur ${a.pages}` : legende
+    legende: a.pages > 1 ? `${legende} · page ${i + 1} ${tr("sur", "of")} ${a.pages}` : legende
   }));
 }
 function remplirChapitres(id) {
@@ -239,14 +248,14 @@ function remplirChapitres(id) {
     const archives = (c.archives || []).map((a, ai) => `
       <figure class="archive" id="archive-${ci}-${ai}" data-chapitre="${ci}" data-archive="${ai}">
         ${a.texte ? `<div class="archive-place" data-texte="${echapper(a.texte)}"></div>`
-                  : `<div class="archive-feuille" tabindex="0" role="button" aria-label="Lire : ${echapper(a.titre)}"><img src="assets/archives/v-${echapper(a.id)}.jpg?v=${VERSION_ARCHIVES}" alt="" loading="lazy"></div>`}
+                  : `<div class="archive-feuille" tabindex="0" role="button" aria-label="${tr("Lire : ", "Read: ")}${echapper(a.titre)}"><img src="assets/archives/v-${echapper(a.id)}.jpg?v=${VERSION_ARCHIVES}" alt="" loading="lazy"></div>`}
         <figcaption><strong>${echapper(a.titre)}</strong>${[a.source, a.date].filter(Boolean).length ? `<span>${echapper([a.source, a.date].filter(Boolean).join(" · "))}</span>` : ""}</figcaption>
       </figure>`).join("");
     return `<section class="chapitre" id="chapitre-${ci + 1}">
-      <h2 class="chapitre-titre"><span class="chiffre">${CHIFFRES[ci]}</span><span class="nom-chapitre">${echapper(c.titre)}</span><span class="annees">${echapper(c.annees)}</span></h2>
+      <h2 class="chapitre-titre"><span class="chiffre">${CHIFFRES[ci]}</span><span class="nom-chapitre">${echapper(c.titre)}${c.lieux ? `<span class="lieux-chapitre">${echapper(c.lieux)}</span>` : ""}</span><span class="annees">${echapper(c.annees)}</span></h2>
       <div class="galerie">${photos}</div>
       ${archives ? `<div class="archives">${archives}</div>` : ""}
-      <p class="retour-frise"><a href="#frise">↑ Choisir une autre période</a></p>
+      <p class="retour-frise"><a href="#frise">${tr("↑ Choisir une autre période", "↑ Choose another period")}</a></p>
     </section>`;
   }).join("");
   zone.classList.remove("galerie");
@@ -290,13 +299,13 @@ function construireFrise(id) {
   const reperes = CHAPITRES.flatMap((c, ci) => (c.archives || []).map((a, ai) => ({ a, ci, ai, an: annee(a.date) })))
     .filter(x => x.an).map(x => `<a class="frise-repere" href="#archive-${x.ci}-${x.ai}" style="left:${pos(x.an + .5)}" title="${echapper(x.an + " · " + x.a.titre.replace(/^« |»$/g, ""))}" aria-label="${echapper(x.an + " : " + x.a.titre)}"></a>`).join("");
   const annees = [...new Set(bornes.flat())].map(a => `<span class="frise-annee" style="left:${pos(a)}">${a}</span>`).join("");
-  zone.innerHTML = `<div class="frise-piste"><div class="frise-reperes">${reperes}</div><div class="frise-barre">${segments}</div><div class="frise-annees">${annees}</div></div><p class="frise-aide">Chaque point est un article ou une lettre : cliquez pour y aller.</p>`;
+  zone.innerHTML = `<div class="frise-piste"><div class="frise-reperes">${reperes}</div><div class="frise-barre">${segments}</div><div class="frise-annees">${annees}</div></div><p class="frise-aide"></p>`;
   const conteneur = document.getElementById("galerie-chapitres");
   if (conteneur) conteneur.classList.add("selon-frise");
   const segs = [...zone.querySelectorAll(".frise-segment")];
   segs.forEach(sg => sg.setAttribute("aria-pressed", "false"));
   const aide = zone.querySelector(".frise-aide");
-  aide.textContent = "Choisissez une période pour voir ses photos et ses documents.";
+  aide.textContent = tr("Choisissez une période pour voir ses photos et ses documents.", "Choose a period to see its photos and documents.");
   function choisir(ci) {
     // ci = numéro du chapitre (0…4), ou -1 pour tout refermer
     document.querySelectorAll(".chapitre").forEach((c, i) => {

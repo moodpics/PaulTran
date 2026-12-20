@@ -363,3 +363,29 @@ main.contact .bouton-lien{font-size:1.15rem;padding:16px 30px}
 .retour-frise a{display:inline-block;padding:12px 24px;border:1px solid var(--encre);border-radius:6px;color:var(--encre);text-decoration:none;font-size:1rem}
 .retour-frise a:hover{background:var(--encre);color:#fff}
 #frise{scroll-margin-top:100px}
+/* ---------- Drapeaux (accueil) : sobres, couleurs adoucies ---------- */
+.drapeaux{display:flex;justify-content:center;align-items:center;gap:14px;margin:18px auto 6px}
+.drapeau{width:42px;height:28px;display:block;filter:saturate(.45) brightness(1.04);opacity:.85;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.drapeau-europe{width:66px;height:44px}
+@media (max-width:600px){.drapeau{width:34px;height:23px}.drapeau-europe{width:54px;height:36px}}
+/* ---------- Chapitre : lieux sous le titre ---------- */
+.lieux-chapitre{display:block;font-family:var(--sans);font-size:1.05rem;color:var(--doux);letter-spacing:.02em;margin-top:2px}
+.frise-texte strong{white-space:normal;line-height:1.15}
+/* ---------- Choix de langue ---------- */
+header.site .inner{position:relative}
+.choix-langue{font-size:.95rem;color:var(--encre);text-decoration:none;border:1px solid var(--filet);border-radius:14px;padding:3px 12px;background:#fff;white-space:nowrap}
+.choix-langue:hover{border-color:var(--encre)}
+@media (max-width:700px){.choix-langue{position:absolute;right:12px;top:8px;font-size:.8rem;padding:2px 10px}}
+/* ---------- Version anglaise ---------- */
+.trad{display:none}
+html.en .trad{display:block}
+html.en li>.trad{display:block}
+html.en .vo{font-size:.86em;color:#707070;margin-bottom:.15em}
+html.en li>.vo{display:block}
+html.en p.trad,html.en blockquote.trad{margin-top:0;color:var(--encre)}
+html.en h3.vo{margin-bottom:0}
+html.en h3.trad{margin-top:.1em}
+html.en .citation-trad{font-family:var(--serif);font-style:italic;font-size:1.3rem;color:var(--encre);text-align:center;margin:6px auto 0;padding:0 16px}
+html.en .hero-fond .citation{font-size:1.15rem;color:var(--doux)}
+html.en article.discours.feuille::after{content:"Read the speech"}
+html.en article.discours.feuille.archive-texte::after{content:"Read the text"}

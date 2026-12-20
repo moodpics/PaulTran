@@ -3,55 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mots et souvenirs · Paul Trân Van Thinh</title>
+<title data-en="Words and memories · Paul Trân Van Thinh">Mots et souvenirs · Paul Trân Van Thinh</title>
 <meta name="description" content="Site en hommage à Paul Trân Van Thinh : discours de la cérémonie et témoignages de ses proches.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=27">
-<script src="assets/code.js?v=9"></script>
+<link rel="stylesheet" href="assets/style.css?v=28">
+<script src="assets/code.js?v=10"></script>
+<script src="assets/langue.js?v=1"></script>
 <noscript><style>body>*{display:none!important}body::before{content:"Ce site nécessite JavaScript.";display:block;padding:40px;text-align:center}</style></noscript>
 </head>
 <body>
 <header class="site"><div class="inner">
   <a class="nom" href="index.html">Paul Trân Van Thinh</a>
   <nav>
-    <a href="index.html">Accueil</a>
-    <a href="discours.html">Discours d'obsèques</a>
-    <a href="mots-souvenirs.html" aria-current="page">Mots et souvenirs</a>
+    <a href="index.html" data-en="Home">Accueil</a>
+    <a href="discours.html" data-en="Funeral speeches">Discours d'obsèques</a>
+    <a href="mots-souvenirs.html" aria-current="page" data-en="Words and memories">Mots et souvenirs</a>
     <a href="contact.html">Contact</a>
   </nav>
 </div></header>
 <main class="large">
   <h1 class="visuellement-cache">Mots et souvenirs</h1>
-  <p><a class="bouton-lien" href="#partager" id="ouvrir-envoi" aria-expanded="false" aria-controls="partager">Laisser un mot ou partager un souvenir</a></p>
+  <p><a class="bouton-lien" href="#partager" id="ouvrir-envoi" aria-expanded="false" aria-controls="partager" data-en="Leave a message or share a memory">Laisser un mot ou partager un souvenir</a></p>
   <section class="zone-envoi" id="partager" hidden>
-    <button class="fermer-envoi" type="button">✕ Fermer</button>
+    <button class="fermer-envoi" type="button" data-en="✕ Close">✕ Fermer</button>
   <form class="form-envoi etroit" data-type="mot-souvenir">
     <div class="deux-colonnes">
-      <div><label for="prenom">Votre prénom</label><input id="prenom" name="prenom" required autocomplete="given-name"></div>
-      <div><label for="nom">Votre nom</label><input id="nom" name="nom" required autocomplete="family-name"></div>
+      <div><label for="prenom" data-en="Your first name">Votre prénom</label><input id="prenom" name="prenom" required autocomplete="given-name"></div>
+      <div><label for="nom" data-en="Your surname">Votre nom</label><input id="nom" name="nom" required autocomplete="family-name"></div>
     </div>
     <div class="deux-colonnes">
-      <div><label for="quand">Quand l'avez-vous rencontré ?</label><input id="quand" name="rencontre_date" placeholder="Année ou date, ex. : 1985"></div>
-      <div><label for="ou">Où l'avez-vous rencontré ?</label><input id="ou" name="rencontre_lieu" placeholder="Par exemple : Genève"></div>
+      <div><label for="quand" data-en="When did you meet him?">Quand l'avez-vous rencontré ?</label><input id="quand" name="rencontre_date" placeholder="Année ou date, ex. : 1985" data-en-placeholder="Year or date, e.g. 1985"></div>
+      <div><label for="ou" data-en="Where did you meet him?">Où l'avez-vous rencontré ?</label><input id="ou" name="rencontre_lieu" placeholder="Par exemple : Genève" data-en-placeholder="For example: Geneva"></div>
     </div>
-    <label for="lien">Votre lien avec Paul <span class="aide">(facultatif : ami, collègue, neveu…)</span></label>
-    <input id="lien" name="lien" placeholder="Par exemple : ami d'enfance">
-    <label for="message">Votre message <span class="aide">(facultatif si vous envoyez un fichier)</span></label>
-    <textarea id="message" name="message" placeholder="Un souvenir, une anecdote, quelques mots…"></textarea>
-    <label for="fichier">Une photo ou un document <span class="aide">(facultatif : JPG, PNG, HEIC ou PDF, 10 Mo maximum)</span></label>
+    <label for="lien" data-en="Your connection with Paul <span class=&quot;aide&quot;>(optional: friend, colleague, nephew…)</span>">Votre lien avec Paul <span class="aide">(facultatif : ami, collègue, neveu…)</span></label>
+    <input id="lien" name="lien" placeholder="Par exemple : ami d'enfance" data-en-placeholder="For example: childhood friend">
+    <label for="message" data-en="Your message <span class=&quot;aide&quot;>(optional if you send a file)</span>">Votre message <span class="aide">(facultatif si vous envoyez un fichier)</span></label>
+    <textarea id="message" name="message" placeholder="Un souvenir, une anecdote, quelques mots…" data-en-placeholder="A memory, a story, a few words…"></textarea>
+    <label for="fichier" data-en="A photo or a document <span class=&quot;aide&quot;>(optional: JPG, PNG, HEIC or PDF, 10 MB maximum)</span>">Une photo ou un document <span class="aide">(facultatif : JPG, PNG, HEIC ou PDF, 10 Mo maximum)</span></label>
     <input id="fichier" name="fichier" type="file" accept="image/*,application/pdf">
     <img class="apercu" alt="" hidden>
-    <label for="email">Votre e-mail <span class="aide">(facultatif, jamais publié)</span></label>
+    <label for="email" data-en="Your e-mail <span class=&quot;aide&quot;>(optional, never published)</span>">Votre e-mail <span class="aide">(facultatif, jamais publié)</span></label>
     <input id="email" name="email" type="email" autocomplete="email">
     <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
-    <button type="submit">Envoyer</button>
+    <button type="submit" data-en="Send">Envoyer</button>
     <p class="message-form" role="status"></p>
   </form>
   </section>
 
-  <section aria-label="Photos et documents partagés">
+  <section aria-label="Photos et documents partagés" data-en-aria="Shared photos and documents">
     <div class="galerie" id="galerie-proches"></div>
   </section>
 
@@ -61,18 +62,18 @@
 
 </main>
 <div class="visionneuse" id="visionneuse" hidden>
-  <button class="fermer" aria-label="Fermer">×</button>
-  <button class="prec" aria-label="Photo précédente">‹</button>
+  <button class="fermer" aria-label="Fermer" data-en-aria="Close">×</button>
+  <button class="prec" aria-label="Photo précédente" data-en-aria="Previous">‹</button>
   <figure><img alt=""><figcaption></figcaption></figure>
-  <button class="suiv" aria-label="Photo suivante">›</button>
+  <button class="suiv" aria-label="Photo suivante" data-en-aria="Next">›</button>
 </div>
 <div class="voile" id="voile-postit" hidden></div>
 <div class="postit-grand" id="postit-grand" role="dialog" aria-modal="true" hidden></div>
-<script src="assets/contenu.js?v=18"></script>
-<script src="assets/site.js?v=21"></script>
+<script src="assets/contenu.js?v=22"></script>
+<script src="assets/site.js?v=26"></script>
 <footer>
-  <p>En mémoire de Paul Trân Van Thinh · 1929 – 2026</p>
-  <p>Site créé par sa famille.</p>
+  <p data-en="In memory of Paul Trân Van Thinh · 1929 – 2026">En mémoire de Paul Trân Van Thinh · 1929 – 2026</p>
+  <p data-en="A website created by his family.">Site créé par sa famille.</p>
 </footer>
 </body>
 </html>
