@@ -13,8 +13,8 @@ const CONFIG = {
   cloudinaryPreset: "",           // préréglage d'envoi « unsigned »
   tailleMaxMo: 10,
   // Firebase Firestore : les messages s'affichent aussitôt envoyés (collection « messages »).
-  firebaseCle: "",                // apiKey
-  firebaseProjet: ""              // projectId
+  firebaseCle: "AIzaSyAODzrfjseXzkOzsaS76kQ70w3flEk2jnQ",                // apiKey
+  firebaseProjet: "hommage-tvt"              // projectId
 };
 
 /* Galerie de la famille : photos tirées du « Cahier de photos », dans l'ordre du cahier */
