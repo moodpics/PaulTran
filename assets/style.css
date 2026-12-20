@@ -2,8 +2,8 @@
   /* Palette « crayon sur papier », tirée du portrait dessiné */
   --fond:#fafafa; --papier:#ffffff; --encre:#111111; --doux:#3d3d3d;
   --accent:#222222; --filet:#bdbdbd; --todo:#fff4d6; --todo-bord:#e0b84f;
-  --serif:"Cormorant Garamond","EB Garamond",Georgia,"Times New Roman",serif;
-  --sans:"Source Sans 3","Helvetica Neue",Arial,sans-serif;
+  --serif:"EB Garamond",Georgia,"Times New Roman",serif;
+  --sans:"Nunito Sans","Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -882,3 +882,4 @@ body.ciel-europe article.discours.feuille:not(.ouverte):hover::before{opacity:1}
 body.ciel-europe article.discours.feuille:not(.ouverte):hover,body.ciel-europe article.discours.feuille:not(.ouverte):focus-visible{background:none}
 body.ciel-europe article.discours.feuille:not(.ouverte) .virgule{display:none}
 @media (min-width:701px){body.ciel-europe article.discours.feuille:not(.ouverte) .auteur{font-size:1.8rem}}
+body.ciel-europe .auteur,body.ciel-europe .auteur .lien-parente{font-style:normal}
