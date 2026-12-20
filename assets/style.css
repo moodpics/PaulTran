@@ -833,3 +833,19 @@ nav.pied-nav a{margin:0;padding:0 0 1px;font-size:1.05rem;font-weight:400;border
 nav.pied-nav a:hover{text-decoration:none;border-bottom-color:currentColor}
 body.ciel-europe nav.pied-nav a{border-bottom-color:rgba(255,255,255,.5)}
 nav.pied-nav a{line-height:1.3}
+
+/* Discours : entrées discrètes, sans carte blanche ni bouton (Seb, 20/12 22h20) */
+body.ciel-europe .feuilles{gap:0}
+body.ciel-europe article.discours.feuille:not(.ouverte){background:transparent;border:0;border-radius:0;box-shadow:none;color:#fff;padding:14px 18px}
+body.ciel-europe article.discours.feuille:not(.ouverte)+article.discours.feuille:not(.ouverte){border-left:1px solid rgba(255,255,255,.35)}
+body.ciel-europe article.discours.feuille:not(.ouverte) h3{color:#fff;font-weight:500;text-shadow:0 1px 3px rgba(40,50,80,.45)}
+body.ciel-europe article.discours.feuille:not(.ouverte) .auteur{color:rgba(255,255,255,.88);font-family:var(--serif);font-style:italic;font-size:1.15rem;text-shadow:0 1px 2px rgba(40,50,80,.4)}
+body.ciel-europe article.discours.feuille:not(.ouverte)::after{content:"Lire\00a0›";border:0;border-radius:0;padding:0 0 2px;background:none;color:rgba(255,255,255,.9);font-weight:400;font-size:.95rem;letter-spacing:.06em;text-transform:none;border-bottom:1px solid rgba(255,255,255,.45)}
+html.en body.ciel-europe article.discours.feuille:not(.ouverte)::after{content:"Read\00a0›"}
+body.ciel-europe article.discours.feuille:not(.ouverte):hover,body.ciel-europe article.discours.feuille:not(.ouverte):focus-visible{background:transparent;box-shadow:none}
+body.ciel-europe article.discours.feuille:not(.ouverte):hover::after{background:none;color:#fff;border-bottom-color:#fff}
+@media (max-width:700px){
+  body.ciel-europe article.discours.feuille:not(.ouverte){padding:10px 8px}
+  body.ciel-europe article.discours.feuille:not(.ouverte) .auteur{font-size:1rem}
+  body.ciel-europe article.discours.feuille:not(.ouverte)::after{padding:0 0 2px;font-size:.9rem}
+}
