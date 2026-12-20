@@ -958,3 +958,8 @@ body.ciel-europe article.discours.feuille.ouverte{background:rgba(255,255,255,.8
 /* Fond papier du dessin des deux portraits (Seb, 21/12) : même teinte chaude sur toutes les pages sauf le Livre d'or */
 body.papier{--fond:#f2f1ed;background-color:#f2f1ed}
 @media (max-width:700px){body.papier .hero-fond .fond{background-color:#fff}}
+
+/* Discours : texture papier à aspérités sur le ciel bleu nuit */
+body.ciel-europe::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:url(papier-texture.png?v=1) repeat;background-size:512px 512px;
+  mix-blend-mode:soft-light;opacity:.55}
