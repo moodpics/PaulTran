@@ -128,7 +128,7 @@ const CHAPITRES = [
     ] },
   { titre: "L'après, sa famille et ses rêves d'Humaniste", titre_en: "Afterwards: his family and his humanist dreams",
     lieux: "Genève, Bruxelles, Paris", lieux_en: "Geneva, Brussels, Paris", annees: "1994 – 2026",
-    photos: [43, 59, 62, 61, 47, 46, 48, 57, 49, 56, 58, 45, 60],
+    photos: [43, 59, 62, 60, 61, 47, 46, 48, 57, 49, 56, 58, 45],
     archives: [
       { id: "presse-vietnam", pages: 1, titre: "« Một bầu tâm sự nóng hổi »", titre_en: "« Một bầu tâm sự nóng hổi » (A heartfelt conversation)", source: "Thời báo Kinh tế Việt Nam", date: "septembre 1994" },
       { id: "ambassadorsjourney", pages: 1, titre: "« Ambassador's journey »", source: "Vietnam Investment Review", date: "novembre 1995" },
