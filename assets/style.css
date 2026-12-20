@@ -515,3 +515,20 @@ html.en .histoire-permanente article.discours.feuille.archive-texte::after{conte
   .hero-fond .d1{order:1}.hero-fond .l1{order:2}
   .hero-fond .d2{order:3;margin-top:.45em}.hero-fond .l2{order:4}
 }
+/* « Classer » : simple ligne de liens discrets, pas de menu déroulant */
+.tri-postits{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:2px 4px;margin:24px 0 -10px;font-size:.85rem;color:var(--doux)}
+.tri-postits .tri-titre{margin-right:4px}
+.tri-postits button{font:inherit;background:none;border:0;padding:4px 6px;margin:0;color:var(--doux);cursor:pointer;text-decoration:none;border-radius:4px}
+.tri-postits button:hover{color:var(--encre);text-decoration:underline}
+.tri-postits button[aria-pressed="true"]{color:var(--encre);text-decoration:underline;text-underline-offset:4px}
+.tri-postits .nb-postits{margin-left:6px}
+@media (max-width:600px){.tri-postits{justify-content:flex-start;font-size:.8rem}}
+/* Liste des noms : une colonne, chaque nom ouvre son message */
+.liste-noms{margin-top:28px}
+.liste-noms ul{list-style:none;margin:0 auto;padding:0;max-width:560px;border-top:1px solid var(--filet)}
+.liste-noms li{border-bottom:1px solid var(--filet)}
+.liste-noms button{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:16px;background:none;border:0;padding:14px 8px;font:inherit;color:var(--encre);text-align:left;cursor:pointer}
+.liste-noms button:hover,.liste-noms button:focus-visible{background:#fff}
+.liste-noms .ln-nom{font-family:var(--serif);font-size:1.35rem}
+.liste-noms .ln-lien{font-size:.9rem;color:var(--doux);text-align:right}
+@media (max-width:600px){.liste-noms button{flex-direction:column;gap:2px;padding:12px 6px}.liste-noms .ln-nom{font-size:1.25rem}.liste-noms .ln-lien{text-align:left}}

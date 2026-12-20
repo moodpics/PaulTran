@@ -143,16 +143,21 @@ async function afficherPostits() {
   if (echec && !MESSAGES.length) { zone.innerHTML = `<p><em>${tr("Les messages n'ont pas pu être chargés. Rechargez la page dans un instant.", "The messages could not be loaded. Please reload the page in a moment.")}</em></p>`; return; }
   TOUS_MESSAGES = [...enLigne, ...MESSAGES];
   if (!TOUS_MESSAGES.length) { zone.innerHTML = `<p><em>${tr("Les premiers mots arriveront bientôt.", "The first messages will arrive soon.")}</em></p>`; return; }
-  const tri = document.getElementById("tri-postits");
-  if (tri && !tri.dataset.branche) {
-    tri.dataset.branche = "1";
-    try { const t = localStorage.getItem("hommageTri"); if (t && tri.querySelector(`option[value="${t}"]`)) tri.value = t; } catch (e) {}
-    tri.addEventListener("change", () => { try { localStorage.setItem("hommageTri", tri.value); } catch (e) {} rendrePostits(); });
+  const barreTri = document.querySelector(".tri-postits");
+  if (barreTri && !barreTri.dataset.branche) {
+    barreTri.dataset.branche = "1";
+    try { const t = localStorage.getItem("hommageTri"); if (t && TRIS[t]) TRI_ACTUEL = t; } catch (e) {}
+    barreTri.addEventListener("click", e => {
+      const b = e.target.closest("button[data-tri]"); if (!b) return;
+      TRI_ACTUEL = b.dataset.tri;
+      try { localStorage.setItem("hommageTri", TRI_ACTUEL); } catch (e) {}
+      rendrePostits();
+    });
   }
   rendrePostits();
 }
-/* Ordre d'affichage des post-its (menu « Classer ») */
-let TOUS_MESSAGES = [];
+/* Ordre d'affichage des post-its (liens discrets « Classer : … ») ; « liste des noms » = colonne de noms cliquables */
+let TOUS_MESSAGES = [], TRI_ACTUEL = "arrivee";
 const quandEnvoye = m => m.cree || m.date || "";
 const anneeRencontre = m => { const a = (m.rencontre_date || "").match(/\d{4}/); return a ? +a[0] : null; };
 const comparerTexte = (x, y) => (x || "").localeCompare(y || "", "fr", { sensitivity: "base" });
@@ -163,31 +168,39 @@ const TRIS = {
   rencontre: (a, b) => { const x = anneeRencontre(a), y = anneeRencontre(b); return x === null ? (y === null ? 0 : 1) : y === null ? -1 : x - y; },
   lieu: (a, b) => (!a.rencontre_lieu) - (!b.rencontre_lieu) || comparerTexte(a.rencontre_lieu, b.rencontre_lieu)
 };
+function ouvrirPostit(i, depuis) {
+  const grand = document.getElementById("postit-grand"), voile = document.getElementById("voile-postit");
+  const fermer = () => { grand.hidden = true; voile.hidden = true; document.body.style.overflow = ""; if (depuis) depuis.focus(); };
+  grand.innerHTML = `<button class="fermer-feuille" type="button">${tr("✕ Fermer", "✕ Close")}</button>` + contenuPostit(MESSAGES_AFFICHES[i]);
+  grand.hidden = false; voile.hidden = false; document.body.style.overflow = "hidden";
+  grand.querySelector("button").onclick = fermer; grand.querySelector("button").focus();
+  voile.onclick = fermer;
+  grand.onkeydown = e => { if (e.key === "Escape") fermer(); };
+}
 function rendrePostits() {
   const zone = document.getElementById("postits");
-  const tri = document.getElementById("tri-postits");
-  const cle = tri && TRIS[tri.value] ? tri.value : "arrivee";
+  const cle = TRIS[TRI_ACTUEL] ? TRI_ACTUEL : "arrivee";
   MESSAGES_AFFICHES = [...TOUS_MESSAGES].sort((a, b) => TRIS[cle](a, b) || TRIS.arrivee(a, b));
   const nb = document.getElementById("nb-postits");
-  if (nb) nb.textContent = MESSAGES_AFFICHES.length > 1 ? tr(`${MESSAGES_AFFICHES.length} messages`, `${MESSAGES_AFFICHES.length} messages`) : "";
-  const barre = document.querySelector(".tri-postits"); if (barre) barre.hidden = MESSAGES_AFFICHES.length < 2;
-  const MESSAGES_LISTE = MESSAGES_AFFICHES;
-  zone.innerHTML = MESSAGES_LISTE.map((m, i) => `<article class="postit" tabindex="0" role="button" aria-label="${tr("Lire le message de ", "Read the message from ")}${signature(m)}" data-i="${i}">${contenuPostit(m)}</article>`).join("");
-  const grand = document.getElementById("postit-grand"), voile = document.getElementById("voile-postit");
-  let dernier = null;
-  const fermer = () => { grand.hidden = true; voile.hidden = true; document.body.style.overflow = ""; if (dernier) dernier.focus(); };
-  const ouvrir = el => {
-    dernier = el;
-    grand.innerHTML = `<button class="fermer-feuille" type="button">${tr("✕ Fermer", "✕ Close")}</button>` + contenuPostit(MESSAGES_AFFICHES[+el.dataset.i]);
-    grand.hidden = false; voile.hidden = false; document.body.style.overflow = "hidden";
-    grand.querySelector("button").onclick = fermer; grand.querySelector("button").focus();
-  };
+  if (nb) nb.textContent = MESSAGES_AFFICHES.length > 1 ? `· ${MESSAGES_AFFICHES.length} messages` : "";
+  const barre = document.querySelector(".tri-postits");
+  if (barre) {
+    barre.hidden = MESSAGES_AFFICHES.length < 2;
+    barre.querySelectorAll("button[data-tri]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tri === cle)));
+  }
+  if (cle === "nom") {
+    // Liste des noms : une colonne de noms, un clic ouvre le message
+    zone.className = "liste-noms";
+    zone.innerHTML = `<ul>${MESSAGES_AFFICHES.map((m, i) => `<li><button type="button" data-i="${i}"><span class="ln-nom">${[echapper(m.nom).toUpperCase(), echapper(m.prenom)].filter(Boolean).join(" ")}</span>${m.lien ? `<span class="ln-lien">${echapper(m.lien)}</span>` : ""}</button></li>`).join("")}</ul>`;
+    zone.querySelectorAll("button[data-i]").forEach(b => b.addEventListener("click", () => ouvrirPostit(+b.dataset.i, b)));
+    return;
+  }
+  zone.className = "postits";
+  zone.innerHTML = MESSAGES_AFFICHES.map((m, i) => `<article class="postit" tabindex="0" role="button" aria-label="${tr("Lire le message de ", "Read the message from ")}${signature(m)}" data-i="${i}">${contenuPostit(m)}</article>`).join("");
   zone.querySelectorAll(".postit").forEach(el => {
-    el.addEventListener("click", () => ouvrir(el));
-    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrir(el); } });
+    el.addEventListener("click", () => ouvrirPostit(+el.dataset.i, el));
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrirPostit(+el.dataset.i, el); } });
   });
-  voile.addEventListener("click", fermer);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !grand.hidden) fermer(); });
 }
 
 /* ---------- Formulaires (livre d'or, souvenirs) ---------- */
