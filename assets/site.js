@@ -355,7 +355,7 @@ function construireFrise(id) {
   });
 }
 
-/* « L'histoire d'une vie » toujours visible sous la frise (en plus de son chapitre) */
+/* « L'histoire d'une vie » toujours visible au-dessus de la frise (en plus de son chapitre) */
 document.querySelectorAll(".histoire-permanente .archive-place").forEach(place => {
   const modele = document.getElementById(place.dataset.texte);
   if (modele) place.replaceWith(modele.content.cloneNode(true));
