@@ -466,3 +466,20 @@ html.en article.discours.feuille.archive-texte::after{content:"Read the text"}
 html.en .hero-fond .citation{font-size:min(1.15rem,3.3vw)}
 @media (max-width:600px){.hero-fond .citation{padding:0 8px;font-size:3.55vw}}
 .postit-doc{display:inline-block;margin:6px 0 4px;font-size:.9rem;color:var(--encre);text-decoration:underline}
+/* Post-it : photo(s) en grand ; plusieurs fichiers */
+.postit .postit-photos{position:relative;flex:0 0 58%;min-height:0;margin-bottom:10px}
+.postit .postit-fig{margin:0;height:100%}
+.postit .postit-fig:not(:first-child){display:none}
+.postit .postit-photo{height:100%;margin:0}
+.postit .postit-doc{display:none}
+.postit-plus{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:.85rem;padding:2px 8px;border-radius:10px}
+.postit-grand .postit-plus{display:none}
+.postit-grand .postit-fig{margin:0 0 14px}
+.postit-grand .postit-photo{margin-bottom:4px}
+.apercus{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.apercus[hidden]{display:none}
+.apercus img{width:86px;height:86px;object-fit:cover;border-radius:4px}
+.apercu-nom{font-size:.85rem;padding:6px 10px;background:#f1f1f1;border-radius:4px;align-self:center}
+.postit:has(.postit-photos){aspect-ratio:3/4}
+.postit .postit-photos{flex-basis:55%}
+.postit .postit-photo{object-position:center 25%}

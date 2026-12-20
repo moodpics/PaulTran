@@ -82,8 +82,13 @@ function rencontre(m) {
   return tr("Rencontre avec Thinh ", "Met Thinh ") + [quand, m.rencontre_lieu ? tr("à ", "in ") + echapper(m.rencontre_lieu) : ""].filter(Boolean).join(" ");
 }
 function contenuPostit(m) {
-  const pdf = lienPdf(m.image);
-  return `${m.image ? `<img class="postit-photo" src="${echapper(m.image)}" alt="">` : ""}${pdf ? `<a class="postit-doc" href="${echapper(pdf)}" target="_blank" rel="noopener">${tr("Ouvrir le document (PDF)", "Open the document (PDF)")}</a>` : ""}
+  // « image » peut contenir plusieurs adresses séparées par des espaces (plusieurs fichiers envoyés)
+  const imgs = (m.image || "").split(/\s+/).filter(Boolean);
+  const photos = imgs.length ? `<div class="postit-photos" data-nb="${imgs.length}">${imgs.map(u => {
+      const pdf = lienPdf(u);
+      return `<figure class="postit-fig"><img class="postit-photo" src="${echapper(u)}" alt="">${pdf ? `<a class="postit-doc" href="${echapper(pdf)}" target="_blank" rel="noopener">${tr("Ouvrir le document (PDF)", "Open the document (PDF)")}</a>` : ""}</figure>`;
+    }).join("")}${imgs.length > 1 ? `<span class="postit-plus">+${imgs.length - 1}</span>` : ""}</div>` : "";
+  return `${photos}
     <div class="postit-texte">${paragraphes(m.texte || "")}</div>
     <div class="postit-pied"><strong>${signature(m)}</strong>${m.lien ? `<span>${echapper(m.lien)}</span>` : ""}${rencontre(m) ? `<span>${rencontre(m)}</span>` : ""}<span class="postit-date">${dateFr(m.date)}</span></div>`;
 }
@@ -113,6 +118,11 @@ async function ecrireMessageEnLigne(m) {
   for (const [k, v] of Object.entries(m)) if (v || toujours.includes(k)) fields[k] = { stringValue: v || "" };
   const poster = f => fetch(`${FIRESTORE()}?key=${CONFIG.firebaseCle}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: f }) });
   let rep = await poster(fields);
+  if (rep.status === 403 && fields.image && /\s/.test(fields.image.stringValue)) {
+    // Règles Firestore qui n'acceptent qu'une adresse : on garde la première (toutes partent par e-mail)
+    fields.image = { stringValue: fields.image.stringValue.split(/\s+/)[0] };
+    rep = await poster(fields);
+  }
   if (rep.status === 403 && fields.lien) {
     // Règles Firestore pas encore à jour pour le champ « lien » : on l'ajoute au texte
     const f2 = { ...fields }; delete f2.lien;
@@ -174,7 +184,8 @@ function brancherFormulaires() {
   document.querySelectorAll("form.form-envoi").forEach(form => {
     const retour = form.querySelector(".message-form");
     const champFichier = form.querySelector('input[type="file"]');
-    const apercu = form.querySelector(".apercu");
+    const apercu = form.querySelector(".apercus");
+    const MAX_FICHIERS = 10;
     if (champFichier && (!CONFIG.cloudinaryCompte || !CONFIG.cloudinaryPreset)) {
       // Envoi de fichiers pas encore activé : on masque le champ, le message devient obligatoire
       const lab = form.querySelector(`label[for="${champFichier.id}"]`);
@@ -185,22 +196,32 @@ function brancherFormulaires() {
       if (aide) aide.style.display = "none";
     }
     if (champFichier) champFichier.addEventListener("change", () => {
-      const f = champFichier.files[0];
-      retour.textContent = "";
-      if (f && f.size > CONFIG.tailleMaxMo * 1024 * 1024) {
-        retour.textContent = tr(`Ce fichier dépasse ${CONFIG.tailleMaxMo} Mo. Merci d'en choisir un plus léger.`, `This file is larger than ${CONFIG.tailleMaxMo} MB. Please choose a smaller one.`);
-        champFichier.value = ""; apercu.hidden = true; return;
+      const fs = [...champFichier.files];
+      retour.textContent = ""; apercu.innerHTML = ""; apercu.hidden = true;
+      if (fs.length > MAX_FICHIERS) {
+        retour.textContent = tr(`${MAX_FICHIERS} fichiers maximum par envoi.`, `${MAX_FICHIERS} files at most per message.`);
+        champFichier.value = ""; return;
       }
-      if (f && f.type.startsWith("image/")) { apercu.src = URL.createObjectURL(f); apercu.hidden = false; }
-      else apercu.hidden = true;
+      const lourd = fs.find(f => f.size > CONFIG.tailleMaxMo * 1024 * 1024);
+      if (lourd) {
+        retour.textContent = tr(`« ${lourd.name} » dépasse ${CONFIG.tailleMaxMo} Mo. Merci d'en choisir un plus léger.`, `“${lourd.name}” is larger than ${CONFIG.tailleMaxMo} MB. Please choose a smaller one.`);
+        champFichier.value = ""; return;
+      }
+      fs.forEach(f => {
+        const el = f.type.startsWith("image/") && !/hei[cf]/i.test(f.type) ? Object.assign(document.createElement("img"), { src: URL.createObjectURL(f), alt: "" })
+          : Object.assign(document.createElement("span"), { className: "apercu-nom", textContent: f.name });
+        apercu.appendChild(el);
+      });
+      apercu.hidden = !fs.length;
     });
     form.addEventListener("submit", async e => {
       e.preventDefault();
-      const avecFichier = champFichier && champFichier.files[0];
+      const fichiers = champFichier ? [...champFichier.files] : [];
+      const avecFichier = fichiers.length > 0;
       const inactif = (!CONFIG.adresseFormulaire && !firebaseActif()) || (avecFichier && (!CONFIG.cloudinaryCompte || !CONFIG.cloudinaryPreset));
       if (inactif) { retour.textContent = tr("L'envoi n'est pas encore activé. Merci de revenir un peu plus tard.", "Sending is not available yet. Please come back a little later."); return; }
       const msg = form.querySelector("textarea");
-      if (champFichier && msg && !msg.value.trim() && !champFichier.files[0]) {
+      if (champFichier && msg && !msg.value.trim() && !avecFichier) {
         retour.textContent = tr("Écrivez un message ou choisissez un fichier à envoyer.", "Write a message or choose a file to send."); msg.focus(); return;
       }
       const bouton = form.querySelector('button[type="submit"]');
@@ -209,9 +230,13 @@ function brancherFormulaires() {
         const donnees = new FormData(form);
         donnees.delete("fichier");
         donnees.append("type", form.dataset.type);
-        const f = champFichier && champFichier.files[0];
-        let affichageFichier = "";
-        if (f) { retour.textContent = tr("Envoi du fichier…", "Sending the file…"); const env = await envoyerFichier(f); donnees.append("fichier_joint", env.original); affichageFichier = env.affichage; }
+        const affichages = [];
+        for (let i = 0; i < fichiers.length; i++) {
+          retour.textContent = fichiers.length > 1 ? tr(`Envoi des fichiers… ${i + 1}/${fichiers.length}`, `Sending files… ${i + 1}/${fichiers.length}`) : tr("Envoi du fichier…", "Sending the file…");
+          const env = await envoyerFichier(fichiers[i]);
+          donnees.append("fichier_joint", env.original); affichages.push(env.affichage);
+        }
+        const affichageFichier = affichages.join(" ");
         retour.textContent = tr("Envoi…", "Sending…");
         if (firebaseActif()) {
           const v = n => (donnees.get(n) || "").toString().trim();
@@ -221,7 +246,7 @@ function brancherFormulaires() {
           });
           // Copie par e-mail à la famille (sans bloquer si elle échoue)
           if (CONFIG.adresseFormulaire) fetch(CONFIG.adresseFormulaire, { method: "POST", body: donnees, headers: { "Accept": "application/json" } }).catch(() => {});
-          form.reset(); if (apercu) apercu.hidden = true;
+          form.reset(); if (apercu) { apercu.innerHTML = ""; apercu.hidden = true; }
           retour.textContent = tr("Merci. Votre message est en ligne.", "Thank you. Your message is now online.");
           await afficherPostits();
           setTimeout(() => { const z = document.getElementById("partager"), o = document.getElementById("ouvrir-envoi"); if (z && o) { z.hidden = true; o.parentElement.hidden = false; retour.textContent = ""; document.getElementById("postits").scrollIntoView({ behavior: "smooth" }); } }, 2500);
@@ -229,7 +254,7 @@ function brancherFormulaires() {
         }
         const rep = await fetch(CONFIG.adresseFormulaire, { method: "POST", body: donnees, headers: { "Accept": "application/json" } });
         if (!rep.ok) throw new Error(rep.status);
-        form.reset(); if (apercu) apercu.hidden = true;
+        form.reset(); if (apercu) { apercu.innerHTML = ""; apercu.hidden = true; }
         retour.textContent = tr("Merci. Votre envoi est bien parvenu à la famille, qui le publiera après l'avoir vu.", "Thank you. The family has received your message and will publish it after reading it.");
       } catch (err) {
         retour.textContent = tr("L'envoi n'a pas abouti. Merci de réessayer dans quelques instants.", "Sending failed. Please try again in a few moments.");
