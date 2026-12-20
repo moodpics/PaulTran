@@ -562,3 +562,14 @@ main.avec-decor>*:not(.pp-decor){position:relative;z-index:1}
 .pp-prince{bottom:0;left:auto;right:3%;width:200px;opacity:.95}
 @media (max-width:1100px){.pp-prince{width:150px;right:1%}}
 @media (max-width:700px){main.avec-decor{padding-bottom:210px}.pp-prince{width:130px;right:4%;bottom:0}.pp-e1{bottom:120px}}
+/* La rose et le renard */
+.pp-rose{top:36%;left:9%;width:58px}
+.pp-renard{bottom:1%;left:3%;width:170px}
+.pp-prince-renard{display:none}
+@media (max-width:1100px){.pp-rose{left:3%;width:46px}.pp-renard{width:130px;left:1%}}
+@media (max-width:700px){
+  .pp-rose{top:auto;bottom:150px;left:auto;right:42%;width:34px}
+  .pp-renard{display:none}
+  .pp-prince-renard{display:block;bottom:4px;left:3%;width:170px}
+  .pp-e1{bottom:160px;left:8%}
+}
