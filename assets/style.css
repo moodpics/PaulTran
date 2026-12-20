@@ -955,3 +955,6 @@ body.ciel-europe article.discours.feuille.ouverte{background:rgba(255,255,255,.8
 .frise-segment.survol-jalon{background:#cfcfcf}
 @media (max-width:700px){.frise-texte span{font-size:1.05rem}.frise-jalon-ligne{font-size:1.05rem}}
 @media (min-width:701px){.frise-annees{height:46px}.frise-annee{font-size:1.75rem;top:6px}}
+/* Fond papier du dessin des deux portraits (Seb, 21/12) : même teinte chaude sur toutes les pages sauf le Livre d'or */
+body.papier{--fond:#f2f1ed;background-color:#f2f1ed}
+@media (max-width:700px){body.papier .hero-fond .fond{background-color:#fff}}
