@@ -449,13 +449,17 @@ html.en article.discours.feuille.archive-texte::after{content:"Read the text"}
 .hero-fond .date{font-size:1.45cqw}
 .hero-fond .lieu{font-size:1.1cqw;line-height:1.35;margin-top:.3em}
 @media (max-width:700px){
-  /* Mobile : dessin agrandi et recadré au centre, pour élargir l’espace entre les deux visages */
-  .hero-fond .fond{aspect-ratio:2400/1794;background-size:175% auto;
-    -webkit-mask-image:radial-gradient(ellipse 70% 66% at 50% 46%,#000 80%,transparent 100%);mask-image:radial-gradient(ellipse 70% 66% at 50% 46%,#000 80%,transparent 100%)}
-  .hero-fond .centre{left:31%;width:38%;top:46%;transform:translateY(-50%)}
-  .hero-fond h1{font-size:4.6cqw;white-space:nowrap}
-  .hero-fond .date{font-size:3.2cqw;letter-spacing:0}
-  .hero-fond .lieu{font-size:2.6cqw;white-space:nowrap}
+  /* Mobile : dessin dédié au format 4:3 (drapeaux réunis au centre, entre les bustes) */
+  .hero-fond .fond{aspect-ratio:1600/1198;background-image:url(portrait-double-mobile.jpg?v=1);background-size:100% auto;
+    -webkit-mask-image:radial-gradient(ellipse 75% 72% at 50% 48%,#000 82%,transparent 100%);mask-image:radial-gradient(ellipse 75% 72% at 50% 48%,#000 82%,transparent 100%)}
+  .hero-fond .centre{left:37%;width:26%;top:34%;transform:translateY(-50%)}
+  .hero-fond h1{font-size:3.7cqw;white-space:nowrap}
+  .hero-fond h1 .prenom{font-size:1.15em}
+  .hero-fond .dates{white-space:normal;margin-top:1.4cqw}
+  .hero-fond .date{font-size:2.6cqw;letter-spacing:0;line-height:1.3}
+  .hero-fond .lieu{font-size:2.3cqw;line-height:1.3}
+  .hero-fond .date>span,.hero-fond .lieu>span{display:block}
+  .hero-fond .centre{top:33%}
 }
 /* La citation tient toujours sur une ligne */
 .hero-fond .citation{white-space:nowrap;font-size:min(1.65rem,3.55vw);max-width:none}
