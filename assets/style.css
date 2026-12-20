@@ -426,3 +426,4 @@ html.en article.discours.feuille.archive-texte::after{content:"Read the text"}
 
 /* Aperçu de « L’histoire d’une vie » en tête d’accueil : plus petit, moins de texte visible */
 .histoire-permanente article.discours.feuille.archive-texte:not(.ouverte){aspect-ratio:1/1;font-size:.5rem}
+.archive-texte .par-auteur{font-family:var(--serif);font-style:italic;font-size:1.15em;margin:-.4em 0 .8em;color:var(--doux)}
