@@ -449,12 +449,15 @@ html.en article.discours.feuille.archive-texte::after{content:"Read the text"}
 .hero-fond .date{font-size:1.45cqw}
 .hero-fond .lieu{font-size:1.1cqw;line-height:1.35;margin-top:.3em}
 @media (max-width:700px){
-  .hero-fond .centre{position:static;transform:none;width:auto;margin:6px 16px 0}
-  .hero-fond h1{font-size:1.7rem;white-space:normal}
-  .hero-fond h1 span{display:inline}
-  .hero-fond h1 .prenom{font-size:1em;letter-spacing:0}
-  .hero-fond .dates{margin-top:4px}
-  .hero-fond .date{font-size:1.1rem}
-  .hero-fond .lieu{font-size:.95rem}
-  .hero-fond .citation{margin-top:14px}
+  /* Mobile : dessin agrandi et recadré au centre, pour élargir l’espace entre les deux visages */
+  .hero-fond .fond{aspect-ratio:2400/1794;background-size:175% auto;
+    -webkit-mask-image:radial-gradient(ellipse 70% 66% at 50% 46%,#000 80%,transparent 100%);mask-image:radial-gradient(ellipse 70% 66% at 50% 46%,#000 80%,transparent 100%)}
+  .hero-fond .centre{left:31%;width:38%;top:46%;transform:translateY(-50%)}
+  .hero-fond h1{font-size:4.6cqw;white-space:nowrap}
+  .hero-fond .date{font-size:3.2cqw;letter-spacing:0}
+  .hero-fond .lieu{font-size:2.6cqw;white-space:nowrap}
 }
+/* La citation tient toujours sur une ligne */
+.hero-fond .citation{white-space:nowrap;font-size:min(1.65rem,3.55vw);max-width:none}
+html.en .hero-fond .citation{font-size:min(1.15rem,3.3vw)}
+@media (max-width:600px){.hero-fond .citation{padding:0 8px;font-size:3.55vw}}
