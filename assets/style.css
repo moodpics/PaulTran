@@ -954,3 +954,4 @@ body.ciel-europe article.discours.feuille.ouverte{background:rgba(255,255,255,.8
 .frise-jalon{font-size:.95rem;padding:4px 14px;border-radius:14px;cursor:pointer}
 .frise-segment.survol-jalon{background:#cfcfcf}
 @media (max-width:700px){.frise-texte span{font-size:1.05rem}.frise-jalon-ligne{font-size:1.05rem}}
+@media (min-width:701px){.frise-annees{height:46px}.frise-annee{font-size:1.75rem;top:6px}}
