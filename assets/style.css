@@ -1032,3 +1032,14 @@ article.discours.feuille.ouverte em,article.discours.feuille.ouverte i{font-fami
 /* Encadrés : même légère transparence partout */
 .histoire-permanente article.discours.feuille:not(.ouverte){background:rgba(255,255,255,.6)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .postit:not(.postit-grand),.mot{background-color:rgba(255,255,255,.6)}
+
+/* Discours : indiquer qu'il faut cliquer sur les noms (Seb, 21/12) */
+.consigne-discours{text-align:center;font-family:var(--serif);font-style:italic;font-size:1.15rem;color:rgba(255,255,255,.78);margin:22px 0 -6px;letter-spacing:.02em}
+@keyframes halo-respire{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+body.ciel-europe article.discours.feuille:not(.ouverte)::before{animation:halo-respire 3.6s ease-in-out infinite}
+body.ciel-europe article.discours.feuille:not(.ouverte)+article.discours.feuille:not(.ouverte)::before{animation-delay:1.8s}
+body.ciel-europe article.discours.feuille:not(.ouverte) .auteur .nom{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:rgba(255,255,255,.45)}
+body.ciel-europe article.discours.feuille:not(.ouverte) .lien-parente{text-decoration:none;display:block}
+body.ciel-europe article.discours.feuille:not(.ouverte):hover .auteur .nom{text-decoration-color:#fff}
+@media (prefers-reduced-motion:reduce){body.ciel-europe article.discours.feuille:not(.ouverte)::before{animation:none}}
+@media (max-width:700px){.consigne-discours{font-size:1rem;margin-top:14px}}
