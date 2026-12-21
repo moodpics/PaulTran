@@ -998,3 +998,10 @@ main.contact p:first-of-type{font-family:var(--serif);font-size:1.7rem;line-heig
 main.contact .bouton-lien{display:inline-flex;align-items:center;font-family:var(--serif);font-weight:400;font-size:1.3rem;padding:9px 30px;background:transparent;color:var(--encre);border:1px solid var(--encre);border-radius:999px;box-shadow:none;text-decoration:none;transition:background .15s,color .15s}
 main.contact .bouton-lien:hover,main.contact .bouton-lien:focus-visible{background:var(--encre);color:#fff}
 @media (max-width:700px){main.contact p:first-of-type{font-size:1.35rem;padding:0 18px}main.contact .bouton-lien{font-size:1.15rem}}
+
+/* Toutes les fenêtres ouvertes (photos, lectures, messages) : fond légèrement transparent (Seb, 21/12) */
+.visionneuse,.visionneuse.mode-lecture{background:rgba(21,18,15,.7)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.voile{background:rgba(40,36,30,.25)}
+body.ciel-europe .voile{background:rgba(10,16,40,.28)}
+article.discours.feuille.ouverte,.postit-grand{background:rgba(250,249,246,.82)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+body.ciel-europe article.discours.feuille.ouverte{background:rgba(255,255,255,.84)!important}
