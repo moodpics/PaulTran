@@ -1013,3 +1013,7 @@ body.ciel-europe article.discours.feuille.ouverte{background:rgba(255,255,255,.8
   .hero-fond .date{font-size:2.2cqw}
   .hero-fond .lieu{font-size:1.95cqw}
 }
+
+/* Vignettes photos et documents : cadre légèrement transparent (Seb, 21/12) */
+.vignette{background:rgba(255,255,255,.55)!important;border-color:rgba(0,0,0,.08)!important}
+.archive-feuille,.archive-lien{background:rgba(255,255,255,.55)!important}
