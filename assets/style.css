@@ -1048,3 +1048,10 @@ body.ciel-europe article.discours.feuille:not(.ouverte):hover .auteur .nom{text-
 body.ciel-europe .ceremonie{font-size:1rem;margin:28px 0 6px;letter-spacing:.03em}
 body.ciel-europe .ceremonie+h1.titre-discours{margin-top:0}
 @media (max-width:700px){body.ciel-europe .ceremonie{font-size:.92rem;line-height:1.35;padding:0 24px;margin-top:20px}}
+
+/* Livre d'or : moins de vide entre le haut et les post-its (Seb, 21/12) */
+.appel-livre{margin-top:4px!important;margin-bottom:14px!important}
+.appel-livre~section .galerie:empty{display:none}
+.tri-postits{margin-top:4px!important}
+.tri-postits+.postits,.postits{margin-top:14px!important}
+main.large:has(.appel-livre){padding-top:18px}
