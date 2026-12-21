@@ -1008,3 +1008,8 @@ body.ciel-europe article.discours.feuille.ouverte{background:rgba(255,255,255,.8
 
 /* Accueil iPhone : nom descendu (Seb, 21/12) */
 @media (max-width:700px){.hero-fond .centre{top:46%}}
+@media (max-width:700px){
+  .hero-fond h1{font-size:3.1cqw}
+  .hero-fond .date{font-size:2.2cqw}
+  .hero-fond .lieu{font-size:1.95cqw}
+}
