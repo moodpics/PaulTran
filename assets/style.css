@@ -1043,3 +1043,8 @@ body.ciel-europe article.discours.feuille:not(.ouverte) .lien-parente{text-decor
 body.ciel-europe article.discours.feuille:not(.ouverte):hover .auteur .nom{text-decoration-color:#fff}
 @media (prefers-reduced-motion:reduce){body.ciel-europe article.discours.feuille:not(.ouverte)::before{animation:none}}
 @media (max-width:700px){.consigne-discours{font-size:1rem;margin-top:14px}}
+
+/* Discours : église en petit, au-dessus du titre (Seb, 21/12) */
+body.ciel-europe .ceremonie{font-size:1rem;margin:28px 0 6px;letter-spacing:.03em}
+body.ciel-europe .ceremonie+h1.titre-discours{margin-top:0}
+@media (max-width:700px){body.ciel-europe .ceremonie{font-size:.92rem;line-height:1.35;padding:0 24px;margin-top:20px}}
