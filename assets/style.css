@@ -1005,3 +1005,6 @@ main.contact .bouton-lien:hover,main.contact .bouton-lien:focus-visible{backgrou
 body.ciel-europe .voile{background:rgba(10,16,40,.28)}
 article.discours.feuille.ouverte,.postit-grand{background:rgba(250,249,246,.82)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 body.ciel-europe article.discours.feuille.ouverte{background:rgba(255,255,255,.84)!important}
+
+/* Accueil iPhone : nom descendu (Seb, 21/12) */
+@media (max-width:700px){.hero-fond .centre{top:46%}}
