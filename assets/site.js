@@ -381,7 +381,7 @@ function construireFrise(id) {
     const [a, b] = bornes[ci];
     return `<a class="frise-segment" href="#chapitre-${ci + 1}" style="left:${pos(a)};width:${((b - a) / duree * 100).toFixed(2)}%">
       <span class="frise-chiffre">${CHIFFRES[ci]}</span>
-      <span class="frise-texte"><strong>${echapper(c.titre)}</strong><span>${echapper(c.annees)}</span></span></a>`;
+      <span class="frise-texte"><strong>${echapper(c.titre)}</strong><span>${echapper(c.annees)}</span>${(c.archives || []).filter(a => a.jalon).map(a => `<em class="frise-jalon-int">★ ${echapper(tr(a.jalon, a.jalon_en))}</em>`).join("")}</span></a>`;
   }).join("");
   const reperes = CHAPITRES.flatMap((c, ci) => (c.archives || []).map((a, ai) => ({ a, ci, ai, an: annee(a.date) })))
     .filter(x => x.an).map(x => `<a class="frise-repere" href="#archive-${x.ci}-${x.ai}" style="left:${pos(x.an + .5)}" title="${echapper(x.an + " · " + x.a.titre.replace(/^« |»$/g, ""))}" aria-label="${echapper(x.an + " : " + x.a.titre)}"></a>`).join("");
@@ -392,7 +392,8 @@ function construireFrise(id) {
   const nomJalon = x => echapper(tr(x.a.jalon, x.a.jalon_en));
   // Un repère qui a un lien (ex. wtocreation.org) ouvre directement ce site dans un nouvel onglet
   const lienJalon = x => `href="#chapitre-${x.ci + 1}" data-jalon-chapitre="${x.ci}"`;
-  const etiquettes = jalons.map(x => `<a class="frise-jalon" ${lienJalon(x)} style="left:${pos(x.an + .5)}">${nomJalon(x)}</a>`).join("");
+  const milieu = ci => pos((bornes[ci][0] + bornes[ci][1]) / 2);
+  const etiquettes = jalons.map(x => `<a class="frise-jalon" ${lienJalon(x)} style="left:${milieu(x.ci)}">${nomJalon(x)}</a>`).join("");
   const listeJalons = jalons.length ? `<p class="frise-jalons-liste">${jalons.map(x => `<a class="frise-jalon-ligne" ${lienJalon(x)}>★ ${nomJalon(x)}</a>`).join("")}</p>` : "";
   zone.innerHTML = `<div class="frise-piste">${etiquettes}<div class="frise-reperes">${reperes}</div><div class="frise-barre">${segments}</div><div class="frise-annees">${annees}</div></div>${listeJalons}<p class="frise-aide"></p>`;
   const conteneur = document.getElementById("galerie-chapitres");
