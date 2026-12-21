@@ -312,7 +312,7 @@ function brancherFormulaires() {
 
 /* ---------- Accueil en chapitres (photos + archives) ---------- */
 /* À augmenter quand on remplace un scan, pour que les navigateurs rechargent les images. */
-const VERSION_ARCHIVES = 2;
+const VERSION_ARCHIVES = 3;
 const CHIFFRES = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 function pagesArchive(a) {
   const legende = [a.titre.replace(/^« |»$/g, "").trim(), a.source, a.date].filter(Boolean).join(" · ");
@@ -395,7 +395,7 @@ function construireFrise(id) {
   const milieu = ci => pos((bornes[ci][0] + bornes[ci][1]) / 2);
   const etiquettes = jalons.map(x => `<a class="frise-jalon" ${lienJalon(x)} style="left:${milieu(x.ci)}">${nomJalon(x)}</a>`).join("");
   const listeJalons = jalons.length ? `<p class="frise-jalons-liste">${jalons.map(x => `<a class="frise-jalon-ligne" ${lienJalon(x)}>★ ${nomJalon(x)}</a>`).join("")}</p>` : "";
-  zone.innerHTML = `<div class="frise-piste">${etiquettes}<div class="frise-reperes">${reperes}</div><div class="frise-barre">${segments}</div><div class="frise-annees">${annees}</div></div>${listeJalons}<p class="frise-aide"></p>`;
+  zone.innerHTML = `<p class="frise-aide"></p><div class="frise-piste">${etiquettes}<div class="frise-reperes">${reperes}</div><div class="frise-barre">${segments}</div><div class="frise-annees">${annees}</div></div>${listeJalons}`;
   const conteneur = document.getElementById("galerie-chapitres");
   if (conteneur) conteneur.classList.add("selon-frise");
   const segs = [...zone.querySelectorAll(".frise-segment")];

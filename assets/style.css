@@ -1063,3 +1063,8 @@ body:has(.hero-fond) header.site{position:relative;z-index:2}
 /* Discours : moins d'air en haut (Seb, 21/12) */
 body.ciel-europe main.avec-decor{padding-top:6px}
 body.ciel-europe .ceremonie{margin-top:2px}
+
+/* Frise : invitation discrète au-dessus (Seb, 21/12) */
+.frise-aide{font-family:var(--serif)!important;font-style:italic;font-size:1.1rem!important;color:var(--doux)!important;text-align:center;margin:0 0 30px!important}
+@media (max-width:700px){.frise-aide{margin-bottom:14px!important;font-size:1.05rem!important}}
+.frise-aide{line-height:1.35!important}
