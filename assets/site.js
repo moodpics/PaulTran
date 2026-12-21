@@ -312,7 +312,7 @@ function brancherFormulaires() {
 
 /* ---------- Accueil en chapitres (photos + archives) ---------- */
 /* À augmenter quand on remplace un scan, pour que les navigateurs rechargent les images. */
-const VERSION_ARCHIVES = 2;
+const VERSION_ARCHIVES = 3;
 const CHIFFRES = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 function pagesArchive(a) {
   const legende = [a.titre.replace(/^« |»$/g, "").trim(), a.source, a.date].filter(Boolean).join(" · ");
