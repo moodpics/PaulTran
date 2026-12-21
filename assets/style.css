@@ -1023,3 +1023,12 @@ body.ciel-europe article.discours.feuille.ouverte{background:rgba(255,255,255,.8
   .frise-texte>span{order:2}
   .frise-segment.choisi .frise-jalon-int{background:#fff;color:var(--encre)}
 }
+
+/* Textes et discours : corps en EB Garamond, comme le reste du site (Seb, 21/12) */
+article.discours.feuille.ouverte p,article.discours.feuille.ouverte li,article.discours.feuille.ouverte blockquote,
+.histoire-permanente article.feuille:not(.ouverte) p.premier{font-family:var(--serif);font-size:1.22rem;line-height:1.65}
+article.discours.feuille.ouverte em,article.discours.feuille.ouverte i{font-family:inherit}
+@media (max-width:600px){article.discours.feuille.ouverte p,.histoire-permanente article.feuille:not(.ouverte) p.premier{font-size:1.15rem}}
+/* Encadrés : même légère transparence partout */
+.histoire-permanente article.discours.feuille:not(.ouverte){background:rgba(255,255,255,.6)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.postit:not(.postit-grand),.mot{background-color:rgba(255,255,255,.6)}
