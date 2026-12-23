@@ -188,7 +188,7 @@ export function construirePiece(scene, charger, demander) {
    astre("lune", 27, 15, 26, 2.8); astre("rose", 43, 8, 24, 2.2); astre("renard", 5, 5, 15, 5.6, 778 / 816);
   for (const [az, el, t] of [[-29, 3, .9], [-9, 17, .7], [16, 16, .6], [-25, -3, .8], [21, -4, .55], [38, 18, .8], [-45, 14, .8]]) astre("etoile", az, el, 36, t);
 
-  const vie = animerCuisine(cuisine, { charger, basic, astre: (nom, az, el, dist, taille, a, b) => astre(nom, az, el, dist, taille, b ? a : 1, b || a), pret: demander });
+  const vie = animerCuisine(cuisine, { charger, basic, pret: demander });
 
   /* La porte : v va de 0 (fermée) à 1 (ouverte) */
   const porte = { v: 0, but: 0, approcher: vie.charger, ouvrir(o) { porte.but = o ? 1 : 0; if (o) vie.charger(); demander(); },
