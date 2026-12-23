@@ -3,8 +3,8 @@
 import * as T from "./three.module.min.js";
 import { crayon } from "./crayon.js";
 const I = "assets/bureau/img/", V = "?v=5";
-/* Au centre de la pièce, tourné vers l'étagère */
-export const THINH = { x: 1.2, z: .3, a: Math.PI / 2 + .12, k: .67 };
+/* Près du mur des mots, le tapis libre devant lui, tourné vers l'étagère */
+export const THINH = { x: -2.75, z: .35, a: Math.PI / 2 + .12, k: .67 };
 /* L'angle d'où chaque dessin voit la tête, par rapport au fauteuil */
 const FACE = -.21, TROIS_QUARTS = .4;
 /* Les quatre coins des deux cartes de cheveux dressés, une par dessin */
@@ -12,7 +12,7 @@ const MECHES = [[[0.0311, 0.97634, -0.19125], [0.22948, 0.95156, -0.14572], [0.0
 export function poserThinh(scene, { poser }, charger, pret) {
   const { x, z, a, k } = THINH, g0 = new T.Group(); g0.applyMatrix4(poser(x, 0, z, 0, a)); g0.scale.setScalar(k); scene.add(g0);
   const image = n => { const t = charger(I + n + V); t.flipY = false; t.anisotropy = 8; return t; }, brut = n => { const t = image(n); t.colorSpace = T.NoColorSpace; return t; };
-  const dessins = [brut("thinh-visage-dessin.webp"), brut("thinh-corps-dessin.webp"), { value: 0 }, { value: 0 }];
+  const dessins = [brut("thinh-visage-dessin.webp"), brut("thinh-corps-dessin.webp"), { value: 0 }, { value: 0 }, { value: 0 }], voile = dessins[4];
   /* Selon l'endroit où l'on se tient, le portrait (de face) ou le dessin assis (de trois quarts) mène */
   const tete = new T.Vector3(.111, 1.2, -.252).applyAxisAngle(new T.Vector3(0, 1, 0), a).add(new T.Vector3(x, 0, z)), tour = v => Math.atan2(Math.sin(v), Math.cos(v));
   const angle = cam => tour(Math.atan2(cam.position.x - tete.x, cam.position.z - tete.z) - a), cote = cam => dessins[2].value = T.MathUtils.smoothstep((angle(cam) - FACE) / (TROIS_QUARTS - FACE), .4, .58);
@@ -27,8 +27,8 @@ export function poserThinh(scene, { poser }, charger, pret) {
     MECHES.forEach((coins, i) => {
       const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(coins.flat().map(v => v * 2), 3)); g.setAttribute("uv", new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2)); g.setIndex([0, 2, 1, 1, 2, 3]);
       const c = new T.Mesh(g, new T.MeshBasicMaterial({ map: image(i ? "thinh-meche-2.webp" : "thinh-meche.webp"), transparent: true, depthWrite: false, side: T.DoubleSide })); c.renderOrder = 5; g0.add(c);
-      c.onBeforeRender = (r, s, cam) => { const v = cote(cam), e = Math.abs(tour(angle(cam) - (i ? TROIS_QUARTS : FACE))); c.material.opacity = (i ? v : 1 - v) * (1 - T.MathUtils.smoothstep(e, .55, .95)); };
+      c.onBeforeRender = (r, s, cam) => { const v = cote(cam), e = Math.abs(tour(angle(cam) - (i ? TROIS_QUARTS : FACE))); c.material.opacity = (i ? v : 1 - v) * (1 - T.MathUtils.smoothstep(e, .55, .95)) * (1 - voile.value); };
     }); pret();
   }).catch(e => console.warn("Thinh", e));
-  return { nom: "Paul Trân Van Thinh", c: [x, .72, z], t: [.8, 1.25, .8], l: 1.3, h: 1.5, a: a + .3, p: -.2 };
+  return { nom: "Paul Trân Van Thinh", c: [x, .72, z], t: [.8, 1.25, .8], l: 1.3, h: 1.5, a: a + .3, p: -.2, voile };
 }
