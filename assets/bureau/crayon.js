@@ -1,0 +1,43 @@
+/* Le crayon de papier : tout ce qui est en volume passe par ce dessin.
+   La lumière et la couleur d'un objet donnent un gris, et ce gris devient des hachures de graphite sur papier blanc.
+   Les hachures tiennent aux objets, mais leur épaisseur reste la même à l'écran, de près comme de loin. */
+import * as T from "./three.module.min.js";
+
+const trameImage = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "assets/bureau/img/trame.png"; });
+const trame = new T.Texture(trameImage || undefined);
+trame.wrapS = trame.wrapT = T.RepeatWrapping; trame.anisotropy = 4; trame.needsUpdate = !!trameImage;
+export const ecran = { uTrame: { value: trame }, uTaille: { value: new T.Vector2(1, 1) }, uTrait: { value: 1 } };
+
+const FONCTIONS = `
+uniform sampler2D uTrame; uniform vec2 uTaille; uniform float uTrait; varying vec3 vLieu, vFace;
+float seuil(vec2 q) {
+  vec2 dx = dFdx(q), dy = dFdy(q); float n = log2(max(max(length(dx), length(dy)), 1e-7) * 512. / uTrait), k = exp2(-floor(n));
+  float v = mix(textureGrad(uTrame, q * k, dx * k * .5, dy * k * .5).r, textureGrad(uTrame, q * k * .5 + .37, dx * k * .25, dy * k * .25).r, fract(n));
+  return clamp((v - .5) * 1.25 + .5, 0., 1.);
+}
+vec2 tourner(vec2 q, float a) { float c = cos(a), s = sin(a); return vec2(c * q.x + s * q.y, c * q.y - s * q.x); }
+float mine(float d, vec2 q, float a) {
+  float h = seuil(tourner(q, a)), g = seuil(tourner(q, a + .95) + .21);
+  return clamp(d * .4 + smoothstep(h - .2, h + .2, d * 1.2 - .1) * (.2 + .38 * d) + smoothstep(g - .2, g + .2, d * 1.5 - .75) * .2, 0., 1.);
+}
+/* Le dessin s'efface vers les bords de l'écran, comme sur la feuille de l'album */
+float bords() { vec2 p = gl_FragCoord.xy / uTaille * 2. - 1.; p *= p; return 1. - .8 * smoothstep(.75, 1.9, p.x + p.y * .8); }
+vec2 surFace() { vec3 n = abs(vFace); return n.y > n.x && n.y > n.z ? vLieu.xz : n.x > n.z ? vLieu.zy : vLieu.xy; }
+const vec3 PAPIER = vec3(.984, .980, .973), MINE = vec3(.125, .122, .122);
+`;
+/* sorte : "face" (hachures en biais), "fil" (dans le sens du bois), "image" (ciel, planètes), "trait" (contours), "ombre",
+   "couleur" (dehors : le crayon de couleur, qui garde les teintes de l'image).
+   net : part de l'image gardée lisse sous les hachures, pour que les détails restent lisibles */
+export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1], net = 0 } = {}) {
+  const uv = `vMapUv * vec2(${ech.map(v => v.toFixed(3))})`, q = sorte === "fil" ? uv : sorte === "image" || sorte === "ombre" ? uv : "surFace()", a = (sorte === "fil" ? 0 : angle).toFixed(3), f = force.toFixed(3);
+  const fin = sorte === "trait" ? `float h = seuil(tourner(surFace(), .7)); gl_FragColor = vec4(mix(PAPIER, MINE, bords() * (.62 + .38 * smoothstep(.15, .5, h))), 1.);`
+    : sorte === "couleur" ? `float h = seuil(tourner(${uv}, ${a})), t = smoothstep(.2, .8, h); gl_FragColor.rgb = mix(gl_FragColor.rgb * .9, gl_FragColor.rgb * 1.08 + .012, t);`
+    : sorte === "ombre" ? `gl_FragColor = vec4(MINE, mine(gl_FragColor.a * .95 * ${f}, ${q}, ${a}) * bords());`
+    : `float d = clamp((1. - dot(gl_FragColor.rgb, vec3(.3, .59, .11))) * ${f}, 0., 1.); d = max(0., d * 1.1 - .1) * bords(); gl_FragColor.rgb = mix(PAPIER, MINE, mix(mine(d, ${q}, ${a}), d * .85, ${net.toFixed(2)}));`;
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, ecran);
+    s.vertexShader = s.vertexShader.replace("void main() {", "varying vec3 vLieu, vFace;\nvoid main() {").replace("#include <begin_vertex>", "#include <begin_vertex>\nvLieu = (modelMatrix * vec4(position, 1.)).xyz; vFace = mat3(modelMatrix) * normal;");
+    s.fragmentShader = s.fragmentShader.replace("void main() {", FONCTIONS + "void main() {").replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n" + fin);
+  };
+  m.customProgramCacheKey = () => sorte + a + f + ech + net; return m;
+}
