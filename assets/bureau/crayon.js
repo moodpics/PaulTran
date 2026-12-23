@@ -33,7 +33,7 @@ const vec3 PAPIER = vec3(.984, .980, .973), MINE = vec3(.125, .122, .122);
 /* sorte : "face" (hachures en biais), "fil" (dans le sens du bois), "image" (ciel, planètes), "trait" (contours), "ombre",
    "laque" (le Bouddha : graphite noir, dorure usée au crayon doré),
    "couleur" (dehors : le crayon de couleur, qui garde les teintes de l'image).
-   "portrait" (Thinh) : là où le dessin d'origine voit le volume, ses propres traits (uPortrait, ou uCorps quand on se tient de son côté : uCote ; uTour : profils et dos de la tête) ; ailleurs, les hachures.
+   "portrait" (Thinh) : là où le dessin d'origine voit le volume, ses propres traits (uPortrait, ou uCorps quand on se tient de son côté : uCote ; uTour : profils et dos de la tête ; uVoile : de 0 à 1, il s'efface trait par trait) ; ailleurs, les hachures.
    net : part de l'image gardée lisse sous les hachures, pour que les détails restent lisibles */
 export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1], net = 0, dessins = null, tour = null } = {}) {
   const uv = `vMapUv * vec2(${ech.map(v => v.toFixed(3))})`, q = sorte === "fil" ? uv : sorte === "image" || sorte === "ombre" ? uv : "surFace()", a = (sorte === "fil" ? 0 : angle).toFixed(3), f = force.toFixed(3);
@@ -46,13 +46,14 @@ export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1
     : `float d = clamp((1. - dot(gl_FragColor.rgb, vec3(.3, .59, .11))) * ${f}, 0., 1.); d = max(0., d * 1.1 - .1) * bords(); gl_FragColor.rgb = mix(PAPIER, MINE, mix(mine(d, ${q}, ${a}), d * .85, ${net.toFixed(2)}));`;
   const portrait = sorte === "portrait", deb = portrait ? "varying vec4 vPu; varying vec2 vPart;\n" : "";
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, ecran, portrait ? { uPortrait: { value: dessins[0] }, uCorps: { value: dessins[1] }, uCote: dessins[2], uLoin: dessins[3], uTour: { value: tour }, uTete: { value: tour ? 1 : 0 } } : {});
+    Object.assign(s.uniforms, ecran, portrait ? { uPortrait: { value: dessins[0] }, uCorps: { value: dessins[1] }, uCote: dessins[2], uLoin: dessins[3], uVoile: dessins[4], uTour: { value: tour }, uTete: { value: tour ? 1 : 0 } } : {});
     s.vertexShader = s.vertexShader.replace("void main() {", "varying vec3 vLieu, vFace;\nvoid main() {").replace("#include <begin_vertex>", "#include <begin_vertex>\nvLieu = (modelMatrix * vec4(position, 1.)).xyz; vFace = mat3(modelMatrix) * normal;");
     s.fragmentShader = s.fragmentShader.replace("void main() {", FONCTIONS + "void main() {").replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n" + fin + (portrait ? `
+      if (uVoile > 0. && seuil(tourner(surFace(), .7)) < uVoile * 1.02) discard;
       if (uTete > .5) gl_FragColor.rgb = mix(PAPIER, MINE, clamp((1. - texture2D(uTour, vMapUv).r) * 1.06, 0., 1.) * bords());
       { vec2 t = clamp((1. - vec2(texture2D(uPortrait, vPu.xy).r, texture2D(uCorps, vPu.zw).r)) * 1.06, 0., 1.) * bords(), k = smoothstep(.2, .8, vPart); k.x *= 1. - uCote * k.y; if (uTete > .5) k *= 1. - uLoin;
         gl_FragColor.rgb = mix(mix(gl_FragColor.rgb, mix(PAPIER, MINE, t.y), k.y), mix(PAPIER, MINE, t.x), k.x); }` : ""));
-    if (portrait) { s.vertexShader = "attribute vec4 pu; attribute vec2 part;\n" + deb + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvPu = pu; vPart = part;"); s.fragmentShader = "uniform sampler2D uPortrait, uCorps; uniform float uCote, uTete, uLoin; uniform sampler2D uTour;\n" + deb + s.fragmentShader; }
+    if (portrait) { s.vertexShader = "attribute vec4 pu; attribute vec2 part;\n" + deb + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvPu = pu; vPart = part;"); s.fragmentShader = "uniform sampler2D uPortrait, uCorps; uniform float uCote, uTete, uLoin, uVoile; uniform sampler2D uTour;\n" + deb + s.fragmentShader; }
   };
   m.customProgramCacheKey = () => sorte + a + f + ech + net; return m;
 }

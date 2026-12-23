@@ -53,8 +53,8 @@ const zonesFeuille = []; let feuilleDiscours;
 }
 /* Les objets de Paul : on les touche pour s'en approcher ; le canapé, pour s'y asseoir */
 const invisible = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-const toucheur = ([l, h, p], c, a, act, cuisine) => { const m = new T.Mesh(new T.BoxGeometry(l, h, p), invisible); m.position.set(...c); m.rotation.y = a; scene.add(m); cibles.push({ mesh: m, act, cuisine }); };
-for (const o of piece.objets) toucheur(o.t, o.c, o.p < -.5 ? o.a : 0, () => mode === "objet" && vue.o === o ? entrer() : allerObjet(o), o.cuisine);
+const toucheur = ([l, h, p], c, a, act, cuisine, voile) => { const m = new T.Mesh(new T.BoxGeometry(l, h, p), invisible); m.position.set(...c); m.rotation.y = a; scene.add(m); cibles.push({ mesh: m, act, cuisine, voile }); };
+for (const o of piece.objets) toucheur(o.t, o.c, o.p < -.5 ? o.a : 0, () => mode === "objet" && vue.o === o ? entrer() : allerObjet(o), o.cuisine, o.voile);
 toucheur([PORTE.x1 - PORTE.x0, PORTE.h, .1], [(PORTE.x0 + PORTE.x1) / 2, PORTE.h / 2, PORTE.z - .06], 0, () => dansCuisine() ? sortirCuisine() : allerCuisine());
 toucheur([CANAPE.l, .8, CANAPE.p], [CANAPE.x, .42, CANAPE.z], 0, asseoir);
 const nomDe = m => [m.prenom, m.nom].filter(Boolean).join(" ").trim();
@@ -289,6 +289,12 @@ function soulever(map, l, h, ou) {
   const m = plan(l, h, map, { transparent: true, opacity: 0, depthTest: false, depthWrite: false }), o = plan(l * 1.42, h * 1.42, piece.ombre, { transparent: true, opacity: 0, depthTest: false, depthWrite: false }); o.position.set(l * .012, -h * .012, 0); o.renderOrder = 40; m.renderOrder = 41;
   g.add(o, m); scene.add(g); const v = { g, m, o, op: 0, but: 1 }; volets.push(v); return v;
 }
+/* Pendant qu'on lit le mur des mots, Thinh, assis devant, s'efface au crayon ; il revient dès qu'on se promène */
+const voileThinh = piece.objets.find(o => o.voile).voile;
+function effacerThinh(dt) {
+  const but = (mode === "mur" || mode === "doc") && vue?.c?.[0] < PIECE.x0 + .1 ? 1 : 0; if (voileThinh.value === but) return;
+  voileThinh.value = doux.matches ? but : but ? Math.min(1, voileThinh.value + dt * 2.5) : Math.max(0, voileThinh.value - dt * 2.5); demander();
+}
 function fondre(dt) {
   for (const v of [...volets]) {
     if (v.op === v.but) continue; v.op = doux.matches ? v.but : v.but > v.op ? Math.min(v.but, v.op + dt * 1.5 * (v.vite || 1)) : Math.max(v.but, v.op - dt * 1.5 * (v.vite || 1)); demander();
@@ -372,7 +378,7 @@ const titreDe = html => new DOMParser().parseFromString(html, "text/html").query
 const recitDoc = r => ({ texte: RECIT, entete: "L'histoire d'une vie", sous: "par Paul Trân lui-même, en 2013", part: r?.part, fini: p => { if (r && p != null) { r.pos = p * r.max; r.dessiner(); } } });
 const rayon = new T.Raycaster(), solPlan = new T.Plane(new T.Vector3(0, 1, 0), 0);
 const viserEcran = (x, y) => rayon.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), cam);
-function sous(x, y) { viserEcran(x, y); const ici = dansCuisine(), t = rayon.intersectObjects(cibles.filter(c => c.mesh.visible && (ici ? c.cuisine || c.mesh.position.z === PORTE.z - .06 : !c.cuisine)).map(c => c.mesh), false)[0]; return t && { ...t, cible: cibles.find(c => c.mesh === t.object) }; }
+function sous(x, y) { viserEcran(x, y); const ici = dansCuisine(), t = rayon.intersectObjects(cibles.filter(c => c.mesh.visible && !(c.voile?.value > .3) && (ici ? c.cuisine || c.mesh.position.z === PORTE.z - .06 : !c.cuisine)).map(c => c.mesh), false)[0]; return t && { ...t, cible: cibles.find(c => c.mesh === t.object) }; }
 function toucher(x, y) {
   if (occupe()) return; if (mode === "doc") return toucherDoc(x, y); const t = sous(x, y);
   if (t && !(mode === "libre" && t.distance > 7)) return t.cible.act(t.uv);
@@ -498,7 +504,7 @@ $("accueil").onclick = () => { if (!occupe()) mode === "journal" ? allerUne() : 
 $("prec").onclick = () => feuilleter(-1); $("suiv").onclick = () => feuilleter(1);
 
 /* ---------- Étiquettes qui flottent au-dessus des objets, quand on se promène ---------- */
-const REPERES = [["Le journal", [LP / 2, .98, -2.43], allerJournal, [LP / 2, BUREAU.y, -2.43 + HP / 2]], ["Discours d'adieu", [FEUILLE.x + .05, .9, FEUILLE.z + .1], allerFeuille, [FEUILLE.x + .01, BUREAU.y, FEUILLE.z + FEUILLE.h / 2]], ["Mots et souvenirs", [PIECE.x0 + .05, .78, .3], () => allerMur(), [PIECE.x0 + .05, .82, .3]]].map(([nom, p, act, devant]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.nom = b.textContent = nom; b.onclick = () => { if (!occupe()) act(); }; $("reperes").append(b); return { b, p: new T.Vector3(...p), devant: devant && new T.Vector3(...devant) }; });
+const REPERES = [["Le journal", [LP / 2, .98, -2.43], allerJournal, [LP / 2, BUREAU.y, -2.43 + HP / 2]], ["Discours d'adieu", [FEUILLE.x + .05, .9, FEUILLE.z + .1], allerFeuille, [FEUILLE.x + .01, BUREAU.y, FEUILLE.z + FEUILLE.h / 2]], ["Mots et souvenirs", [PIECE.x0 + .05, .78, 1.95], () => allerMur(), [PIECE.x0 + .05, .82, .3]]].map(([nom, p, act, devant]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.nom = b.textContent = nom; b.onclick = () => { if (!occupe()) act(); }; $("reperes").append(b); return { b, p: new T.Vector3(...p), devant: devant && new T.Vector3(...devant) }; });
 const tmp = new T.Vector3();
 function reperes() {
   const places = [];
@@ -520,7 +526,7 @@ function boucle(t) {
   if (vol) volSuite(t);
   if (cible && !vol) { const k = 1 - Math.exp(-dt * 6), q = { ...pose }; let reste = 0; for (const n of mode === "libre" ? ["a", "p"] : ["x", "y", "z", "a", "p"]) { q[n] += (cible[n] - q[n]) * k; reste += Math.abs(cible[n] - q[n]); } if (reste < 2e-5) cible = null; placer(q); }
   if (loupe !== 1 && (vol || !promene() || baton.x || baton.y || touches.size)) { const v = 1 + (loupe - 1) * Math.exp(-dt * 5); grossir(v < 1.003 ? 1 : v); }
-  veillerPorte(); piece.porte.vivre(dt, doux.matches); fondre(dt); journal.vivre(dt, doux.matches);
+  veillerPorte(); piece.porte.vivre(dt, doux.matches); fondre(dt); effacerThinh(dt); journal.vivre(dt, doux.matches);
   if (mode === "survol" && !vol) { const v = poseFlottante(t), k = doux.matches ? 1 : 1 - Math.exp(-dt * (doigts.size ? 5 : 2)), q = { ...pose }; let e = 0; for (const n of ["x", "y", "z", "a", "p"]) { const d = (v[n] - q[n]) * k; q[n] += d; e += Math.abs(d); } if (e > 1e-6) placer(q); }
   if (elan) { if (Math.abs(elan.v) < .03 || !elan.r.defiler(elan.v * dt * 1000)) elan = null; else elan.v *= Math.exp(-dt * 3.2); }
   if (mode === "libre" && !vol) {
