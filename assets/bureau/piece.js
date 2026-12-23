@@ -3,6 +3,7 @@
 import * as T from "./three.module.min.js";
 import { lavis, bois, texture, toile, alea, ombre } from "./dessin.js";
 import { poserObjets, poserNikon, poserCanape, poserBouddha, poserBequille, poserMedailles, poserDrapeau, CANAPE } from "./objets.js";
+import { poserThinh, THINH } from "./thinh.js";
 import { CUISINE, PORTE, OBSTACLES_CUISINE, construireCuisine, construireBattant, animerCuisine, poserRadio } from "./cuisine.js";
 import { crayon } from "./crayon.js";
 
@@ -12,7 +13,7 @@ export const PIECE = { x0: -4, x1: 4, z0: -3, z1: 3.6, h: 3.1 };
 export const ORDI = { x: -1.09, z: -2.6, r: .3, k: 1.34 };
 export const BUREAU = { y: .76, x0: -1.5, x1: 1.5, z0: -2.96, z1: -1.92 };
 /* Meubles qu'on ne traverse pas : [x0, x1, z0, z1] */
-export const OBSTACLES = [[-1.5, 1.5, -3, -1.92], [3.35, 4, -1.5, 1.5], [2.1, 3.5, 1.95, 3.35], [-.3, .3, -1.75, -1.1], [3.4, 4, -2.72, -1.88], [-3.75, -2.95, -2.9, -2.2], [-4, -3.14, 2.74, 3.6], [CANAPE.x - CANAPE.l / 2, CANAPE.x + CANAPE.l / 2, CANAPE.z - CANAPE.p / 2, CANAPE.z + CANAPE.p / 2]];
+export const OBSTACLES = [[-1.5, 1.5, -3, -1.92], [3.35, 4, -1.5, 1.5], [THINH.x - .6, THINH.x + .75, THINH.z - .58, THINH.z + .58], [1.55, 1.9, 3, 3.4], [-.3, .3, -1.75, -1.1], [3.4, 4, -2.72, -1.88], [-3.75, -2.95, -2.9, -2.2], [-4, -3.14, 2.74, 3.6], [CANAPE.x - CANAPE.l / 2, CANAPE.x + CANAPE.l / 2, CANAPE.z - CANAPE.p / 2, CANAPE.z + CANAPE.p / 2]];
 
 const lots = {}, M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler();
 function ajouter(mat, geo, m) {
@@ -116,7 +117,7 @@ export function construirePiece(scene, charger, demander) {
   rond("laiton", .075, .08, .02, -.6, b.y + .01, -2.8, { e: .003 }); rond("laiton", .008, .008, .4, -.6, b.y + .2, -2.8, { e: 0 });
   rond("vert", .05, .13, .12, -.6, b.y + .43, -2.8, { e: .004 });
 
-  const outils = { boite, rond, ajouter, poser }, objets = poserObjets(scene, b, outils); poserCanape(outils); objets.push(poserBequille(outils), poserMedailles(scene, outils, charger), poserDrapeau(scene, b, outils)); objets.push(poserBouddha(scene, outils, () => { scene.userData.ombrer?.(); demander(); }));
+  const outils = { boite, rond, ajouter, poser }, objets = poserObjets(scene, b, outils); poserCanape(outils); objets.push(poserBequille(outils), poserMedailles(scene, outils, charger), poserDrapeau(scene, b, outils)); objets.push(poserBouddha(scene, outils, () => { scene.userData.ombrer?.(); demander(); })); objets.push(poserThinh(scene, outils, charger, () => { scene.userData.ombrer?.(); demander(); }));
 
   /* Chaise, devant le bureau, un peu de biais */
   const ch = poser(0, 0, -1.42, 0, .42);
@@ -144,10 +145,7 @@ export function construirePiece(scene, charger, demander) {
     for (let k = 0; k < 3; k++) { let z = -1.47 + k; const nikon = e === 3 && k === 1, fin = z + (nikon ? .52 : alea() < .35 ? .6 : .93); if (nikon) objets.push(poserNikon(scene, bx - .07, y, .27, outils));
       while (z < fin) { const ep = alea(.022, .055), H = alea(.24, .36), pr = alea(.18, .23); if (z + ep > -1.47 + k + .94) break; const t = teintes[Math.floor(alea(0, 6))];
         boite(t, pr, H, ep, bx - .03, y + H / 2, z + ep / 2, { e: .003 }); if (alea() < .6) boite("laiton", .001, .012, ep * .7, bx - .031 - pr / 2, y + H * alea(.6, .85), z + ep / 2, { e: 0 }); z += ep + .001; } } }
-  /* Fauteuil et lampadaire */
-  const fa = poser(2.75, 0, 2.6, 0, -2.45);
-  boite("cuir", .78, .22, .74, 0, .29, 0, { parent: fa }); boite("cuir", .56, .13, .6, 0, .45, .04, { parent: fa }); boite("cuir", .78, .62, .17, 0, .64, -.34, { r: [-.16, 0, 0], parent: fa });
-  for (const x of [-.36, .36]) { boite("cuir", .15, .42, .74, x, .42, 0, { parent: fa }); for (const z of [-.3, .3]) boite("noyer", .05, .18, .05, x, .09, z, { parent: fa, e: .004 }); }
+  /* Lampadaire */
   rond("laiton", .14, .15, .025, 1.72, .013, 3.2); rond("laiton", .011, .011, 1.5, 1.72, .76, 3.2, { e: 0 }); rond("abat", .13, .21, .25, 1.72, 1.6, 3.2);
   /* Tapis */
   boite("tapis", 3.1, .012, 2.1, -.3, .006, .75, { e: .012, ech: 2.6 }); boite("tapisbord", 2.8, .002, 1.8, -.3, .013, .75, { e: .007, ech: 2.6 }); boite("tapis", 2.6, .002, 1.6, -.3, .0145, .75, { e: 0, ech: 2.6 });
