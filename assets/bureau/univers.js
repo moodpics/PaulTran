@@ -261,7 +261,7 @@ function soulever(map, l, h, ou) {
 }
 function fondre(dt) {
   for (const v of [...volets]) {
-    if (v.op === v.but) continue; v.op = doux.matches ? v.but : v.but > v.op ? Math.min(v.but, v.op + dt * 1.5) : Math.max(v.but, v.op - dt * 1.5); demander();
+    if (v.op === v.but) continue; v.op = doux.matches ? v.but : v.but > v.op ? Math.min(v.but, v.op + dt * 1.5 * (v.vite || 1)) : Math.max(v.but, v.op - dt * 1.5 * (v.vite || 1)); demander();
     const e = v.op * v.op * (3 - 2 * v.op); v.m.material.opacity = e; v.o.material.opacity = e * .7; v.g.scale.setScalar(.94 + .06 * e);
     if (!v.op && !v.but) { scene.remove(v.g); v.m.material.map.dispose(); for (const q of [v.m, v.o]) { q.geometry.dispose(); q.material.dispose(); } volets.splice(volets.indexOf(v), 1); }
   }
@@ -280,15 +280,16 @@ async function montrer(i, surPlace) {
     if (im) { map = new T.Texture(im); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8; map.needsUpdate = true; } else { const [c, x] = toile(600, 780); papier(x, 600, 780); ecrire(x, "L'image n'a pas pu être chargée.", 300, 300, { taille: 50, align: "center", largeur: 480 }); map = texture(c); }
     doc.volet = soulever(map, l, h, ou); doc.mesh = doc.volet.m; doc.rouleau = null; doc.cadre = { ...ou, l, h };
   }
-  vue = vueDoc(); if (surPlace) return placer(cadrer(vue)); voler(cadrer(vue), i === moi.vu ? 0 : moi.vu == null ? 1500 : 1000); moi.vu = i;
+  vue = vueDoc(); if (surPlace) return placer(cadrer(vue)); voler(cadrer(vue), i === moi.vu ? 0 : d.texte ? 480 : moi.vu == null ? 1500 : 1000); moi.vu = i;
 }
-/* Une feuille aux proportions de l'écran, écrite assez gros pour être lue, qui défile sur place */
+/* (Un texte à lire s'ouvre vite, et défile sans attendre la fin du mouvement.)
+   Une feuille aux proportions de l'écran, écrite assez gros pour être lue, qui défile sur place */
 function feuilleDeTexte(d, ou) {
-  const [mh, mb] = MARGES(), lp = Math.min(W * (etroit ? .9 : .84), 780), hp = (H - mh - mb) / 1.06, k = Math.min(2, 2048 / Math.max(lp, hp)), L = Math.round(lp * k), P = Math.round(hp * k), t = (W < 700 ? 23 : 25) * k, marge = Math.round((W < 700 ? 20 : 54) * k);
+  const [mh, mb] = MARGES(), lp = Math.min(W * (etroit ? .9 : .84), 780), hp = (H - mh - mb) / 1.06, k = Math.min(2, 2048 / Math.max(lp, hp)), L = Math.round(lp * k), P = Math.round(hp * k), t = (W < 700 ? 20 : 21) * k, marge = Math.round((W < 700 ? 20 : 54) * k);
   const [c, x] = toile(L, P), map = texture(c), fond = () => papier(x, L, P); fond();
   const part = doc.rouleau?.[2] === d ? doc.rouleau[0].part : d.part || 0, r = new Rouleau([marge, marge * .8, L - 2 * marge + 24 * k, P - marge * 1.6]).composer(x, [{ t: d.entete, taille: t * 1.55, graisse: 500, interligne: 1.1, apres: t * .3 }, { t: d.sous, taille: t, style: "italic", couleur: GRIS, apres: t * 1.1 }, ...blocsDe(d.texte, t).filter(b => b.t !== d.sous)]);
   r.pos = part * r.max; r.attacher(x, fond, () => { map.needsUpdate = true; demander(); });
-  const h = ou.h, l = h * L / P; doc.volet = soulever(map, l, h, ou); doc.mesh = doc.volet.m; doc.rouleau = [r, P / h, d]; doc.cadre = { ...ou, l, h };
+  const h = ou.h, l = h * L / P; doc.volet = soulever(map, l, h, ou); doc.volet.vite = 2.5; doc.mesh = doc.volet.m; doc.rouleau = [r, P / h, d]; doc.cadre = { ...ou, l, h };
 }
 function fermerDoc() {
   if (occupe()) return; if (doc.parent) { if (doc.volet) doc.volet.but = 0; doc = doc.parent; montrer(doc.i); return; }
@@ -358,7 +359,7 @@ canvas.addEventListener("pointermove", e => {
 /* Faire défiler le texte sous le doigt ou sous la souris ; il garde un peu d'élan quand on lâche */
 let elan = null;
 const metreParPixel = () => mode === "mur" ? 2 * (pose.x - PIECE.x0) * Math.tan(cam.fov * rad / 2) / H : parPixel();
-function rouleauSous(x, y) { if (mode === "doc" && !vol) { viserEcran(x, y); return doc.rouleau?.[0].max && rayon.intersectObject(doc.mesh, false)[0] ? doc.rouleau : null; } const r = vol ? null : sous(x, y)?.cible.rouleau?.(); return r && r[0].max ? r : null; }
+function rouleauSous(x, y) { if (mode === "doc" && vol) return doc.rouleau?.[0].max ? doc.rouleau : null; if (mode === "doc") { viserEcran(x, y); return doc.rouleau?.[0].max && rayon.intersectObject(doc.mesh, false)[0] ? doc.rouleau : null; } const r = vol ? null : sous(x, y)?.cible.rouleau?.(); return r && r[0].max ? r : null; }
 const majBoutons2 = () => { const [a, b] = bordMur(); $("prec").disabled = vue.c[2] > b - .1; $("suiv").disabled = vue.c[2] < a + .1; };
 function lever(e) {
   if (!doigts.delete(e.pointerId) || doigts.size || !depart) return; canvas.classList.remove("tire"); const d = depart; depart = null; if (e.type !== "pointerup") return;
@@ -374,7 +375,7 @@ canvas.addEventListener("pointerup", lever); canvas.addEventListener("pointercan
 let pageTournee = 0, molette = { t: 0, cumul: 0, bloque: false, texte: false };
 canvas.addEventListener("wheel", e => {
   e.preventDefault(); const t = performance.now(), repos = t - molette.t > 220, dy = e.deltaY * (e.deltaMode === 1 ? 32 : 1); if (repos) molette = { t, cumul: 0, bloque: false, texte: false }; molette.t = t;
-  if (vol) { molette.bloque = true; return; }
+  if (vol && !(mode === "doc" && doc.rouleau)) { molette.bloque = true; return; }
   if (e.ctrlKey && lisible()) return zoomer(Math.exp(-dy * .01), e.clientX, e.clientY);
   const r = rouleauSous(e.clientX, e.clientY);
   if (r && vue.type !== "objet" && !molette.bloque) { if (r[0].defiler(dy * metreParPixel() * r[1])) { molette.texte = true; return; } }
