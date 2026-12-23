@@ -2,6 +2,7 @@
    Chaque objet que l'on peut approcher est rendu avec le cadrage qui le montre bien. */
 import * as T from "./three.module.min.js";
 import { toile, texture, papier, ecrire, filet, alea, police, ENCRE, GRIS } from "./dessin.js";
+import { crayon } from "./crayon.js";
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
@@ -18,14 +19,43 @@ function enveloppe(i) {
   ecrire(x, "Monsieur\nTrân Van Thinh", 300, 200, { taille: 78, style: "italic", largeur: 560, ligne: 1.1 }); filet(x, 300, 384, 300, 2, GRIS);
   return c;
 }
-/* Une de journal : le titre seul est lisible, les colonnes sont des lignes de gris, sans faux articles */
-function gazette(titre, style, graisse, sous) {
-  const [c, x] = toile(1160, 800); papier(x, 1160, 800); x.strokeStyle = GRIS; x.lineWidth = 3; x.strokeRect(2, 2, 1156, 796);
-  let t = sous ? 138 : 128; do { x.font = police(t, style, graisse); t -= 4; } while (x.measureText(titre).width > 1060);
-  ecrire(x, titre, 580, 6, { taille: t, style, graisse, align: "center", largeur: 1150 });
-  if (sous) ecrire(x, sous, 580, 134, { taille: 66, style: "italic", align: "center" }); const y0 = sous ? 232 : 176; filet(x, 40, y0 - 14, 1080, 5);
-  x.fillStyle = "#b4b2af"; x.fillRect(410, y0 + 20, 340, 230); x.strokeStyle = ENCRE; x.lineWidth = 2; x.strokeRect(410, y0 + 20, 340, 230);
-  for (let k = 0; k < 3; k++) { filet(x, 40 + k * 370, y0 + (k === 1 ? 276 : 24), 300, 14, "#4a4948"); for (let y = y0 + (k === 1 ? 312 : 60); y < 770; y += 17) filet(x, 40 + k * 370, y, alea() < .12 ? alea(120, 280) : 340, 5, "#a3a19e"); }
+/* Un trait de crayon : il tremble un peu, et on repasse dessus */
+function trace(x, X0, Y0, X1, Y1, e = 3, { f = .7, tremble = 2.2, passes = 2 } = {}) {
+  const n = Math.max(2, Math.ceil(Math.hypot(X1 - X0, Y1 - Y0) / 34)); x.strokeStyle = ENCRE; x.lineCap = x.lineJoin = "round";
+  for (let k = 0; k < passes; k++) { x.globalAlpha = f * alea(.6, 1); x.lineWidth = e * alea(.6, 1.15); x.beginPath(); for (let i = 0; i <= n; i++) x.lineTo(X0 + (X1 - X0) * i / n + alea(-tremble, tremble), Y0 + (Y1 - Y0) * i / n + alea(-tremble, tremble)); x.stroke(); }
+  x.globalAlpha = 1;
+}
+/* Des hachures dans un rectangle ; dense(u, v) dit où appuyer, de 0 à 1 */
+function hachures(x, X, Y, l, h, pas, { e = 2.4, f = .6, pente = .7, dense = () => 1 } = {}) {
+  x.save(); x.beginPath(); x.rect(X, Y, l, h); x.clip(); x.strokeStyle = ENCRE; x.lineCap = "round";
+  for (let d = -h * pente; d < l; d += pas * alea(.7, 1.3)) for (let v = alea(-.1, 0); v < 1;) { const q = alea(.1, .24), u = (d + (v + q / 2) * h * pente) / l, k = dense(u, v + q / 2); if (k > .05 && u > -.1 && u < 1.1) { x.globalAlpha = Math.min(1, f * k * alea(.7, 1.2)); x.lineWidth = e * (.6 + .6 * k); x.beginPath(); x.moveTo(X + d + v * h * pente + alea(-2, 2), Y + v * h); x.lineTo(X + d + (v + q) * h * pente + alea(-2, 2), Y + (v + q) * h); x.stroke(); } v += q * .92; }
+  x.restore(); x.globalAlpha = 1;
+}
+/* Une de journal, dessinée au crayon : le titre seul est lisible, les colonnes sont griffonnées, sans faux articles */
+function gazette(titre, style, graisse, sous, n) {
+  const L = 1160, H = 800, [c, x] = toile(L, H); papier(x, L, H);
+  /* Papier fatigué : bords salis, pli du milieu, coin corné */
+  hachures(x, 0, 0, L, H, 15, { e: 5, f: .24, pente: .8, dense: (u, v) => Math.max(0, 1 - 7 * Math.min(u, 1 - u, v, 1 - v)) + .22 });
+  for (const [a, b, d, e] of [[4, 5, L - 4, 4], [L - 5, 4, L - 4, H - 4], [L - 4, H - 5, 4, H - 4], [4, H - 4, 5, 4]]) trace(x, a, b, d, e, 5, { f: .85, tremble: 2.6, passes: 3 });
+  /* Le titre : lettres remplies de hachures serrées, puis repassées au trait */
+  let t = sous ? 138 : 134; do { x.font = police(t, style, graisse); t -= 4; } while (x.measureText(titre).width > 1050);
+  { const [m, g] = toile(L, 200); ecrire(g, titre, 580, 6, { taille: t, style, graisse, align: "center", largeur: 1150 }); g.globalCompositeOperation = "source-atop"; g.fillStyle = "#b3b0ad"; g.fillRect(0, 0, L, 200); hachures(g, 0, 0, L, 200, 8, { e: 5.4, f: 1, pente: .55 }); hachures(g, 0, 0, L, 200, 17, { e: 4, f: .85, pente: -.4 });
+    x.save(); x.translate(alea(-3, 3), 0); x.rotate(alea(-.004, .004)); x.drawImage(m, 0, 0); x.strokeStyle = ENCRE; x.font = police(t, style, graisse); x.textAlign = "center"; for (let k = 0; k < 3; k++) { x.globalAlpha = .6; x.lineWidth = 2; x.strokeText(titre, 580 + alea(-3, 3), 6 + t * .8 + alea(-3, 3)); } x.restore(); }
+  if (sous) ecrire(x, sous, 580, 134, { taille: 66, style: "italic", align: "center" });
+  const y0 = sous ? 232 : 176; trace(x, 40, y0 - 12, 1120, y0 - 12, 5, { passes: 3 }); trace(x, 40, y0 - 2, 1120, y0 - 3, 2);
+  /* L'image de une : un paysage en croquis, différent sur chaque journal */
+  { const X = 410, Y = y0 + 20, l = 340, h = 230, loin = u => .42 + .12 * Math.sin(u * 6 + n * 2) + .04 * Math.sin(u * 17), pres = u => .72 + .09 * Math.sin(u * 4 + n + 2), sujet = (u, v) => v > pres(u) ? 1 : v > loin(u) ? .55 : Math.hypot((u - .74) * 1.48, v - .2) < .1 ? 0 : .2;
+    hachures(x, X, Y, l, h, 7, { e: 3.6, f: .9, dense: sujet }); hachures(x, X, Y, l, h, 10, { e: 3.4, f: .8, pente: -.6, dense: (u, v) => Math.max(0, sujet(u, v) - .45) * 1.6 });
+    for (const f of [loin, pres]) for (let k = 0; k < 2; k++) { x.strokeStyle = ENCRE; x.lineWidth = 3; x.globalAlpha = .7; x.beginPath(); for (let u = 0; u <= 1.001; u += .05) x.lineTo(X + u * l, Y + f(u) * h + alea(-3, 3)); x.stroke(); } x.globalAlpha = 1;
+    for (const [a, b, d, e] of [[0, 0, l, 0], [l, 0, l, h], [l, h, 0, h], [0, h, 0, 0]]) trace(x, X + a, Y + b, X + d, Y + e, 3, { f: .85 }); }
+  /* Les colonnes : intertitres appuyés, lignes griffonnées d'une main pressée */
+  for (let k = 0; k < 3; k++) { const X = 40 + k * 370, haut = y0 + (k === 1 ? 276 : 26);
+    for (const d of [0, 7]) trace(x, X, haut + d, X + alea(230, 310), haut + d, 8, { f: .8, tremble: 2.5 });
+    for (let y = haut + 36; y < 772; y += 18) { const fin = alea() < .14 ? alea(110, 260) : alea(318, 342); x.strokeStyle = ENCRE; x.globalAlpha = alea(.38, .72); x.lineWidth = alea(2.2, 4); x.beginPath(); for (let u = 0; u < fin; u += alea(5, 11)) { if (alea() < .13) { u += 9; x.moveTo(X + u, y); } x.lineTo(X + u, y + alea(-4.2, 4.2)); } x.stroke(); }
+    if (k) trace(x, X - 15, y0 + 14, X - 15, 775, 1.8, { f: .5 }); }
+  x.globalAlpha = 1;
+  { const y = H * .52, g = x.createLinearGradient(0, y - 26, 0, y + 26); g.addColorStop(0, "rgba(40,39,38,0)"); g.addColorStop(.48, "rgba(40,39,38,.2)"); g.addColorStop(.52, "rgba(255,255,255,.4)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, y - 26, L, 52); trace(x, 6, y, L - 6, y + 2, 2, { f: .45 }); }
+  { const q = 74, d = n % 2 ? 1 : -1; x.save(); if (d < 0) { x.translate(L, 0); x.scale(-1, 1); } x.fillStyle = "#d9d6d2"; x.beginPath(); x.moveTo(L - q, H); x.lineTo(L, H - q); x.lineTo(L - q * .92, H - q * .86); x.closePath(); x.fill(); x.fillStyle = "#77746f"; x.beginPath(); x.moveTo(L - q, H); x.lineTo(L, H - q); x.lineTo(L, H); x.fill(); trace(x, L - q, H, L, H - q, 3); trace(x, L - q, H, L - q * .92, H - q * .86, 3); trace(x, L - q * .92, H - q * .86, L, H - q, 3); x.restore(); }
   return c;
 }
 
@@ -39,12 +69,12 @@ export function poserObjets(scene, B, { boite, rond, ajouter, poser }) {
     [[-.022, -.03, .3], [.014, -.014, .06], [0, .006, g]].forEach(([dx, dz, r], i) => { boite("creme", .22, .003, .11, cx + dx, y + h + .0015, cz + dz, { r: [0, r, 0], e: .0012 }); h += .0034; imprime(scene, .22, .11, enveloppe(i), plat(cx + dx, y + h, cz + dz, r)); });
     objet("Le courrier", cx, cz, .27, .2, h, .32, .22, g); }
 
-  /* Les journaux, en escalier pour que chaque titre se voie */
-  { const cx = 1.12, r = -.08; let h = 0;
-    [["Le Monde", "", 600], ["La Croix", "", 600], ["Réforme", "", 600], ["LE MONDE", "", 500, "diplomatique"]].forEach(([t, s, g, sous], i) => { const z = -2.79 + i * .047;
-      for (const k of [0, 1]) { boite("creme", .29, .0065, .2, cx + alea(-.002, .002), y + h + .00325, z + (k ? 0 : .002), { r: [0, r, 0], e: .0013 }); h += .0068; }
-      imprime(scene, .29, .2, gazette(t, s, g, sous), plat(cx, y + h, z, r)); });
-    objet("Les journaux", cx, -2.72, .31, .35, h, .36, .38, r); }
+  /* Les journaux, en escalier pour que chaque titre se voie, posés à la main : aucun n'est tout à fait droit */
+  { const cx = 1.12, r0 = -.08; let h = 0;
+    [["Le Monde", "", 600], ["La Croix", "", 600], ["LE FIGARO", "", 500], ["Réforme", "", 600], ["LE MONDE", "", 500, "diplomatique"]].forEach(([t, s, g, sous], i) => { const z = -2.835 + i * .047, r = r0 + [.05, -.035, .03, -.045, .015][i], X = cx + [-.006, .009, -.008, .006, 0][i];
+      for (const k of [0, 1]) { boite("creme", .29, .0062, .2, X + alea(-.004, .004), y + h + .0031, z + (k ? 0 : .003), { r: [0, r + (k ? 0 : alea(-.02, .02)), 0], e: .0015 }); h += .0066; }
+      crayon(imprime(scene, .29, .2, gazette(t, s, g, sous, i), plat(X, y + h, z, r)).material, "image", { net: .5, angle: -.6, ech: [1.45, 1] }); });
+    objet("Les journaux", cx, -2.74, .31, .4, h, .37, .42, r0); }
 
   /* Trois boîtes : élastiques, trombones, loupe */
   const casier = (x, z, l, p) => { const h = .03, e = .005; boite("chene", l, e, p, x, y + e / 2, z, { e: .0015 }); for (const s of [-1, 1]) { boite("chene", l, h, e, x, y + h / 2, z + s * (p - e) / 2, { e: .0015 }); boite("chene", e, h, p - 2 * e, x + s * (l - e) / 2, y + h / 2, z, { e: .0015 }); } };
@@ -92,6 +122,22 @@ export function poserNikon(scene, x, y, z, { boite, ajouter, poser }) {
   const [c, g] = toile(512, 160); g.fillStyle = "#1f1e1e"; g.fillRect(0, 0, 512, 160); g.font = '700 118px "Nunito Sans", Arial, sans-serif'; g.fillStyle = "#fbfaf8"; g.textAlign = "center"; g.fillText("Nikon", 256, 118, 470);
   imprime(scene, .034 * k, .0106 * k, c, P(0, .0925 * k, .0265 * k));
   return { nom: "L'appareil photo Nikon", c: [x, y + .055, z], t: [.16, .13, .2], l: .3, h: .19, a: -Math.PI / 2, p: -.12 };
+}
+
+/* Le Bouddha noir et doré, sur son petit meuble, dans l'angle entre le mur des mots et la porte.
+   La statue est modelée à part (img/bouddha.bin) ; elle arrive un peu après le reste. */
+export const BOUDDHA = { x: -3.64, z: 3.24, a: 2.356, h: .74, k: .46 };
+export function poserBouddha(scene, { boite, rond, poser }, pret) {
+  const { x, z, a, h, k } = BOUDDHA, m = poser(x, 0, z, 0, a), b = (mat, l, H, p, X, Y, Z, e = .004) => boite(mat, l, H, p, X, Y, Z, { parent: m, e });
+  b("noyer", .52, .035, .42, 0, h - .0175, 0); b("noyer", .46, .15, .36, 0, h - .11, 0); b("chene", .38, .1, .015, 0, h - .11, .183); rond("laiton", .011, .011, .02, 0, h - .11, .2, { r: [Math.PI / 2, 0, 0], parent: m, e: .0015 });
+  for (const X of [-1, 1]) for (const Z of [-1, 1]) b("noyer", .042, h - .18, .042, X * .208, (h - .18) / 2, Z * .158); b("noyer", .44, .022, .34, 0, .17, 0);
+  fetch("assets/bureau/img/bouddha.bin").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(d => {
+    const [n, t] = new Uint32Array(d, 0, 2), g = new T.BufferGeometry(); let o = 8; const lire = (Type, q) => { const v = new Type(d, o, q); o += v.byteLength; return v; };
+    g.setAttribute("position", new T.BufferAttribute(Float32Array.from(lire(Int16Array, n * 3), v => v / 25000), 3)); g.setIndex(new T.BufferAttribute(lire(Uint16Array, t * 3), 1)); g.setAttribute("normal", new T.BufferAttribute(lire(Int8Array, n * 3), 3, true));
+    const or = lire(Uint8Array, n), creux = lire(Uint8Array, n), c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c[i * 3] = or[i] / 255; c[i * 3 + 1] = creux[i] / 255; } g.setAttribute("color", new T.BufferAttribute(c, 3));
+    const s = new T.Mesh(g, crayon(new T.MeshBasicMaterial({ vertexColors: true }), "laque")); s.applyMatrix4(poser(x, h, z, 0, a)); s.scale.setScalar(k); s.castShadow = true; scene.add(s); pret();
+  }).catch(e => console.warn("Bouddha", e));
+  return { nom: "Le Bouddha", c: [x, h + .22, z], t: [.5, .58, .5], l: .62, h: .66, a, p: -.1 };
 }
 
 /* Le canapé, face à la fenêtre, avec de la place pour passer derrière */

@@ -26,6 +26,7 @@ vec2 surFace() { vec3 n = abs(vFace); return n.y > n.x && n.y > n.z ? vLieu.xz :
 const vec3 PAPIER = vec3(.984, .980, .973), MINE = vec3(.125, .122, .122);
 `;
 /* sorte : "face" (hachures en biais), "fil" (dans le sens du bois), "image" (ciel, planètes), "trait" (contours), "ombre",
+   "laque" (le Bouddha : graphite noir et crayon doré),
    "couleur" (dehors : le crayon de couleur, qui garde les teintes de l'image).
    net : part de l'image gardée lisse sous les hachures, pour que les détails restent lisibles */
 export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1], net = 0 } = {}) {
@@ -33,6 +34,9 @@ export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1
   const fin = sorte === "trait" ? `float h = seuil(tourner(surFace(), .7)); gl_FragColor = vec4(mix(PAPIER, MINE, bords() * (.62 + .38 * smoothstep(.15, .5, h))), 1.);`
     : sorte === "couleur" ? `float h = seuil(tourner(${uv}, ${a})), t = smoothstep(.2, .8, h); gl_FragColor.rgb = mix(gl_FragColor.rgb * .9, gl_FragColor.rgb * 1.08 + .012, t);`
     : sorte === "ombre" ? `gl_FragColor = vec4(MINE, mine(gl_FragColor.a * .95 * ${f}, ${q}, ${a}) * bords());`
+    : sorte === "laque" ? `vec3 n = normalize(vFace); float b = bords(), creux = vColor.g * vColor.g, jour = clamp(dot(n, normalize(vec3(.25, .62, -.75))), 0., 1.), reflet = pow(clamp(dot(n, normalize(vec3(.42, .5, -.76))), 0., 1.), 14.);
+      float g = (.12 + .88 * jour) * mix(.35, 1., creux), dn = clamp(1.02 - .3 * g - .5 * reflet * creux, 0., 1.) * b, dd = clamp(1.12 - 1.15 * g, 0., 1.) * b;
+      vec3 noir = mix(PAPIER, MINE, mix(mine(dn, ${q}, ${a}), dn, .5)), dore = mix(mix(PAPIER, vec3(.95, .79, .42), b * (1. - .5 * reflet)), vec3(.27, .165, .04), mix(mine(dd, ${q}, ${a}), dd, .5)); gl_FragColor.rgb = mix(noir, dore, smoothstep(.35, .65, vColor.r));`
     : `float d = clamp((1. - dot(gl_FragColor.rgb, vec3(.3, .59, .11))) * ${f}, 0., 1.); d = max(0., d * 1.1 - .1) * bords(); gl_FragColor.rgb = mix(PAPIER, MINE, mix(mine(d, ${q}, ${a}), d * .85, ${net.toFixed(2)}));`;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, ecran);
