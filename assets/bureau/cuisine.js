@@ -90,12 +90,13 @@ export function construireBattant({ boite, rond, poser }) {
   for (const s of [-1, 1]) { for (const y of [.55, 1.5]) boite("chene", .62, .78, .016, x, y, s * .028, { e: .005, ech: 2 }); rond("laiton", .028, .028, .045, l - .075, 1.02, s * .045, { r: [Math.PI / 2, 0, 0], e: .003 }); }
 }
 
-/* Ce qui bouge dans la cuisine ou se voit par ses fenêtres : le ciel, les planètes, le dragon, la vapeur */
+/* Ce qui bouge dans la cuisine ou se voit par ses fenêtres : le ciel, le dragon, la vapeur */
 export function animerCuisine(groupe, { charger, basic, astre, pret }) {
-  /* La suite du ciel du bureau : la même image retournée, pour que les bords se rejoignent */
-  const carte = charger("assets/bureau/img/ciel.jpg"); carte.wrapS = T.RepeatWrapping; carte.repeat.x = -1; carte.offset.x = 1;
-  const ciel = new T.Mesh(new T.CylinderGeometry(42, 42, 98, 40, 1, true, Math.PI + 1.75, 2 * Math.PI - 3.5), crayon(basic(carte, { side: T.BackSide }), "couleur", { ech: [1.5, 1], angle: -.7 })); ciel.position.y = 4; groupe.add(ciel);
-  for (const q of [["terre", 189, 7, 26, 7.2], ["lune", 172, 19, 24, 2.6], ["saturne", 152, 8, 32, 6.4, 512 / 271], ["rose", 206, 17, 24, 2], ["renard", 236, 5, 18, 5.4, 778 / 816], ["etoile", 180, 24, 36, .9], ["etoile", 199, 22, 36, .7], ["etoile", 163, 3, 36, .7], ["etoile", 215, 4, 36, .8], ["etoile", 143, 20, 36, .8], ["etoile", 250, 16, 36, .9], ["etoile", 262, 6, 36, .7]]) astre(...q, groupe);
+  /* Côté cuisine, un autre ciel, plus sombre : une galaxie au loin, dessinée au même crayon, et trois planètes qu'on ne voit pas du bureau.
+     Vu du bureau, on n'en garde que le fond (on saute les premières colonnes), pour qu'il ne déborde pas dans la grande fenêtre. */
+  const ciel = new T.Mesh(new T.CylinderGeometry(41, 41, 98, 50, 1, true, -170 * Math.PI / 180, 250 * Math.PI / 180), crayon(basic(charger("assets/bureau/img/galaxie.jpg?v=2"), { side: T.BackSide }), "couleur", { ech: [1.83, 1], angle: -.7 })); ciel.position.y = 4; groupe.add(ciel);
+  ciel.onBeforeRender = (r, s, cam) => ciel.geometry.setDrawRange(cam.position.z > CUISINE.z0 - .2 ? 0 : 20 * 6, Infinity);
+  for (const q of [["jupiter", 195, -3, 27, 5.4], ["mars", 156, 9, 25, 2], ["jade", 238, 5, 24, 4]]) astre(...q, groupe);
   /* L'ombre au sol, sous le dragon et sous l'îlot */
   for (const [x, z, l, p, o] of [[DRAGON.x, DRAGON.z, 1.5, 1.3, .6], [(ILOT.x0 + ILOT.x1) / 2, (ILOT.z0 + ILOT.z1) / 2 - .04, 2.75, 1.05, .7], [-1.22, 4.98, .62, .62, .5]]) { const m = new T.Mesh(new T.PlaneGeometry(l, p), crayon(new T.MeshBasicMaterial({ map: ombre(), transparent: true, depthWrite: false, opacity: o }), "ombre")); m.rotation.x = -Math.PI / 2; m.position.set(x, .004, z); groupe.add(m); }
   /* La vapeur : quelques volutes au crayon */

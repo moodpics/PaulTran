@@ -182,13 +182,22 @@ export function construirePiece(scene, charger, demander) {
   const astre = (nom, az, el, dist, taille, rapport = 1, parent = scene) => { const a = az * Math.PI / 180, e = el * Math.PI / 180, m = new T.Mesh(new T.PlaneGeometry(taille * rapport, taille), crayon(basic(charger(`assets/bureau/img/${nom}.webp`), { transparent: true, depthWrite: false }), "couleur", { ech: [rapport, 1], angle: -.9 }));
     m.position.set(Math.sin(a) * Math.cos(e) * dist, 1.6 + Math.sin(e) * dist, -Math.cos(a) * Math.cos(e) * dist); m.lookAt(0, 1.6, 0); m.renderOrder = -dist; m.userData = { y: m.position.y, p: alea(0, 6), a: taille * .025 }; planetes.push(m); parent.add(m); return m; };
   astre("saturne", 33, -1, 34, 7.2, 512 / 271); astre("terre", -34, 13, 30, 4.6); /* La planète du Petit Prince, au loin, dans le cercle des douze étoiles du drapeau européen */
-  { const p = astre("prince", -16.5, 7, 30, 4.3, 512 / 596), [c, g] = toile(1024, 1024); g.fillStyle = "#ffd23c"; g.strokeStyle = "#c98f14"; g.lineWidth = 3;
-    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, X = 512 + Math.sin(a) * 440, Y = 512 - Math.cos(a) * 440; g.beginPath(); for (let k = 0; k < 10; k++) { const q = k % 2 ? 23 : 58, b = k * Math.PI / 5; g.lineTo(X + Math.sin(b) * q, Y - Math.cos(b) * q); } g.closePath(); g.fill(); g.stroke(); }
+  { const p = astre("prince", -16.5, 7, 30, 4.3, 512 / 596), [c, g] = toile(560, 560); g.scale(560 / 1024, 560 / 1024); g.lineCap = g.lineJoin = "round";
+    /* Chaque étoile est coloriée à la main : contour un peu tremblé, hachures jaunes et ocre qui laissent voir le papier */
+    let graine = 12; const main = (a, b) => { graine = (graine * 16807) % 2147483647; return a + graine / 2147483647 * (b - a); };
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6, X = 512 + Math.sin(a) * 440, Y = 512 - Math.cos(a) * 440, t = main(-.09, .09), k0 = main(.93, 1.07), bord = [];
+      for (let k = 0; k < 10; k++) { const q = (k % 2 ? 27 : 57) * k0 * main(.88, 1.1), b = k * Math.PI / 5 + t + main(-.07, .07); bord.push([X + Math.sin(b) * q, Y - Math.cos(b) * q]); }
+      const tracer = d => { g.beginPath(); bord.forEach(([x, y], k) => { const [u, v] = bord[(k + 9) % 10]; if (!k) g.moveTo(x, y); else g.quadraticCurveTo((x + u) / 2 + main(-d, d), (y + v) / 2 + main(-d, d), x, y); }); g.closePath(); };
+      g.save(); tracer(5); g.fillStyle = "rgba(250, 226, 156, .75)"; g.fill(); g.clip();
+      for (let h = -80; h < 80; h += 4.2) { g.strokeStyle = ["rgba(255, 233, 160, .95)", "rgba(246, 208, 112, .8)", "rgba(255, 246, 214, .9)", "rgba(236, 190, 96, .5)"][Math.floor(main(0, 3.99))]; g.lineWidth = main(1.6, 4); const o = h + main(-2, 2); g.beginPath(); g.moveTo(X + o - 60, Y + 62); g.lineTo(X + o + 60 + main(-5, 5), Y - 62); g.stroke(); }
+      g.restore(); g.strokeStyle = "rgba(250, 224, 156, .5)"; for (let n = 0; n < 2; n++) { g.lineWidth = main(2, 5); tracer(5); g.stroke(); }
+    }
     const e = new T.Mesh(new T.PlaneGeometry(8.6, 8.6), crayon(basic(texture(c), { transparent: true, depthWrite: false }), "couleur", { ech: [2, 2], angle: -.9 })); e.position.y = -.2; e.renderOrder = -29; p.add(e); }
    astre("lune", 27, 15, 26, 2.8); astre("rose", 43, 8, 24, 2.2); astre("renard", 5, 5, 15, 5.6, 778 / 816);
   for (const [az, el, t] of [[-29, 3, .9], [-9, 17, .7], [16, 16, .6], [-25, -3, .8], [21, -4, .55], [38, 18, .8], [-45, 14, .8]]) astre("etoile", az, el, 36, t);
 
-  const vie = animerCuisine(cuisine, { charger, basic, astre: (nom, az, el, dist, taille, a, b) => astre(nom, az, el, dist, taille, b ? a : 1, b || a), pret: demander });
+  const vie = animerCuisine(cuisine, { charger, basic, astre: (nom, az, el, dist, taille, parent) => astre(nom, az, el, dist, taille, 1, parent), pret: demander });
 
   /* La porte : v va de 0 (fermée) à 1 (ouverte) */
   const porte = { v: 0, but: 0, approcher: vie.charger, ouvrir(o) { porte.but = o ? 1 : 0; if (o) vie.charger(); demander(); },
