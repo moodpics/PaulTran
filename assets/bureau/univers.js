@@ -66,21 +66,9 @@ const dateFr = d => d ? new Date(d + "T12:00").toLocaleDateString("fr-FR", { day
   const t = new T.Group(); t.position.set(-.5, BUREAU.y, -2.17); t.rotation.y = .3; scene.add(t);
   const corps = new T.Mesh(new T.BoxGeometry(.078, .009, .156), plein(0x2a2a2a)); corps.position.y = .0045; const e = plan(.07, .14, tex); e.rotation.x = -Math.PI / 2; e.position.y = .0094;
   const o = ombreSous(.078, .156); o.rotation.x = -Math.PI / 2; o.position.set(.003, .0006, .003); t.add(o, corps, e); cibles.push({ mesh: corps, act: () => ouvrirDoc([{ mesh: corps, c: [-.5, BUREAU.y + .0094, -2.17], l: .078, h: .156, a: .3, p: -88 * rad, rouleau: [fil, 1400 / .14], titre: "Les messages reçus" }]) });
-  /* À l'écran, Gmail : dans la boîte, les vrais mots du Livre d'or (jamais d'autres courriers) */
-  const [c2, x2] = toile(1320, 836), boiteMail = [...MESSAGES].map((m, i) => ({ m, i })).reverse().slice(0, 6), LIGNE = 108; {
-    const x = x2, sans = (t, X, Y, p, { g = 400, c = "#232222", l = 900, al = "left" } = {}) => { x.font = `${g} ${p}px "Nunito Sans", system-ui, sans-serif`; x.textAlign = al; x.textBaseline = "alphabetic"; x.fillStyle = c; let u = t; while (u.length > 1 && x.measureText(u).width > l) u = u.slice(0, -2).trimEnd() + "…"; x.fillText(u, X, Y); }, rond = (X, Y, l, h, r, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(X, Y, l, h, r); x.fill(); };
-    rond(0, 0, 1320, 836, 0, "#f3f5f9");
-    { const X = 34, Y = 30, l = 66, h = 50, e = 13; x.fillStyle = "#4285f4"; x.fillRect(X, Y + 6, e, h - 6); x.fillStyle = "#34a853"; x.fillRect(X + l - e, Y + 6, e, h - 6); x.lineWidth = e; x.lineJoin = "miter"; x.strokeStyle = "#ea4335"; x.beginPath(); x.moveTo(X + e / 2, Y + 6); x.lineTo(X + l / 2, Y + 32); x.lineTo(X + l - e / 2, Y + 6); x.stroke(); }
-    sans("Gmail", 118, 74, 46, { c: "#565452" }); rond(330, 22, 760, 66, 33, "#e6eaf2"); sans("Rechercher dans les messages", 370, 66, 30, { c: "#6b6966" }); rond(1220, 24, 62, 62, 31, "#8a8886"); sans("P", 1251, 68, 38, { g: 600, c: "#fff", al: "center" });
-    rond(24, 118, 270, 84, 26, "#c9e2fb"); sans("Nouveau message", 159, 170, 27, { g: 600, al: "center", l: 250 });
-    rond(12, 232, 288, 58, 29, "#d6e2f8"); sans("Boîte de réception", 40, 270, 27, { g: 700, l: 210 }); sans(String(MESSAGES.length), 280, 270, 26, { g: 700, al: "right" });
-    ["Messages suivis", "Envoyés", "Brouillons", "Plus"].forEach((t, k) => sans(t, 40, 336 + k * 60, 27, { c: "#565452" }));
-    rond(318, 112, 984, 706, 26, "#ffffff"); sans("Principale", 356, 166, 30, { g: 700, c: "#1a5fc4" }); x.fillStyle = "#1a5fc4"; x.fillRect(350, 184, 160, 5); x.fillStyle = "#e3e2e0"; x.fillRect(318, 189, 984, 2);
-    boiteMail.forEach(({ m }, k) => { const Y = 191 + k * LIGNE; sans(nomDe(m), 356, Y + 44, 32, { g: 700, l: 640 }); sans(new Date(m.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }), 1274, Y + 44, 27, { al: "right", g: 600 }); sans((m.texte || "").replace(/\s+/g, " "), 356, Y + 84, 29, { c: "#565452", l: 910 }); x.fillStyle = "#e9e8e6"; x.fillRect(340, Y + LIGNE - 2, 940, 2); });
-  }
-  const toucherMail = uv => { const X = uv.x * 1320, Y = (1 - uv.y) * 836, q = boiteMail[Math.floor((Y - 191) / LIGNE)]; if (X > 318 && Y > 191 && q) { doc = { liste: mots.map(motDoc), i: q.i, avant: doc.avant, vu: -1 }; montrer(q.i); } else if (X < 300 && Y > 110 && Y < 210) $("lien").click(); };
-  const m = new T.Group(); m.position.set(ORDI.x, BUREAU.y, ORDI.z); m.rotation.y = ORDI.r; m.scale.setScalar(ORDI.k); scene.add(m); const s = plan(.316, .2, texture(c2)); s.rotation.x = -.3; s.position.set(0, .1182, -.1522); m.add(s); m.updateMatrixWorld(true);
-  cibles.push({ mesh: s, act: () => ouvrirDoc([{ mesh: s, c: s.getWorldPosition(new T.Vector3()).toArray(), l: .316 * ORDI.k, h: .2 * ORDI.k, a: ORDI.r, p: -.3, lien: ECRIRE, touche: toucherMail }]) });
+  /* À l'écran, la page d'accueil de wtocreation.org (une image) ; de près, le vrai site prend sa place */
+  const m = new T.Group(); m.position.set(ORDI.x, BUREAU.y, ORDI.z); m.rotation.y = ORDI.r; m.scale.setScalar(ORDI.k); scene.add(m); const s = plan(.316, .2, charger("assets/bureau/img/wtocreation.jpg")); s.rotation.x = -.3; s.position.set(0, .1182, -.1522); m.add(s); m.updateMatrixWorld(true);
+  cibles.push({ mesh: s, act: () => ouvrirDoc([{ mesh: s, c: s.getWorldPosition(new T.Vector3()).toArray(), l: .316 * ORDI.k, h: .2 * ORDI.k, a: ORDI.r, p: -.3, site: "https://www.wtocreation.org/", lien: { texte: "Nouvel onglet ↗", href: "https://www.wtocreation.org/" } }]) });
 }
 /* Cadres au mur du fond et à droite */
 const cadre = (src, l, h, x, y, z, ry, titre, toileNue) => {
@@ -137,7 +125,7 @@ function taille() {
   W = innerWidth; H = innerHeight; etroit = W / H < 1.05;
   rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); rendu.setSize(W, H, false); rendu.getDrawingBufferSize(ecran.uTaille.value); ecran.uTrait.value = 2.2 / Math.pow(rendu.getPixelRatio(), .5);
   cam.aspect = W / H; cam.fov = etroit ? 72 : 56; cam.updateProjectionMatrix();
-  if (vue) { vol = null; revoir(); placer(cadrer(vue)); } demander();
+  if (vue) { vol = null; revoir(); placer(cadrer(vue)); poserSite(); } demander();
 }
 const placer = p => { pose = { ...p }; cam.position.set(p.x, p.y, p.z); cam.rotation.set(p.p, p.a, 0); demander(); };
 /* Où se mettre pour qu'un rectangle (centre, largeur, hauteur) remplisse l'écran, hors marges des boutons */
@@ -251,7 +239,7 @@ function ouvrirDoc(liste, i = 0, ou) {
   montrer(i);
 }
 const chargerImage = src => new Promise(ok => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
-const MARGES = () => [76, (doc.liste.length > 1 ? 84 : 20) + (doc.liste[doc.i].lien ? 66 : 0) + (doc.liste[doc.i].titre ? $("titre").offsetHeight + 14 : 0)];
+const MARGES = () => [76, (doc.liste.length > 1 ? 84 : 20) + (doc.liste[doc.i].lien && !doc.liste[doc.i].site ? 66 : 0) + (doc.liste[doc.i].titre ? $("titre").offsetHeight + 14 : 0)];
 function vueDoc() { const { c, l, h, a, p } = doc.cadre; return { type: "doc", c, l: l * 1.03, h: h * 1.05, a, p, marges: MARGES(), zoom: 1, ox: 0, oy: 0 }; }
 /* Une feuille soulevée devant le décor ; elle apparaît et disparaît en fondu */
 function soulever(map, l, h, ou) {
@@ -272,6 +260,7 @@ async function montrer(i, surPlace) {
   doc.volet && (doc.volet.but = 0); doc.volet = null; doc.i = i; if (mode !== "doc") changer("doc");
   document.body.classList.toggle("seul", doc.liste.length < 2); $("titre").hidden = !d.titre; $("titre").innerHTML = esc(d.titre || "") + (d.note ? `<small>${esc(d.note)}</small>` : ""); $("lien").hidden = !d.lien; if (d.lien) { $("lien").textContent = d.lien.texte; $("lien").href = d.lien.href; $("lien").target = d.lien.href.startsWith("http") ? "_blank" : ""; }
   $("lecture").innerHTML = d.texte || d.dit || ""; majBoutons();
+  if (d.site) ouvrirSite(d);
   if (d.mesh) { doc.cadre = d; doc.mesh = d.mesh; doc.rouleau = d.rouleau || null; }
   else if (d.texte) feuilleDeTexte(d, ou);
   else {
@@ -280,8 +269,21 @@ async function montrer(i, surPlace) {
     if (im) { map = new T.Texture(im); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8; map.needsUpdate = true; } else { const [c, x] = toile(600, 780); papier(x, 600, 780); ecrire(x, "L'image n'a pas pu être chargée.", 300, 300, { taille: 50, align: "center", largeur: 480 }); map = texture(c); }
     doc.volet = soulever(map, l, h, ou); doc.mesh = doc.volet.m; doc.rouleau = null; doc.cadre = { ...ou, l, h };
   }
-  vue = vueDoc(); if (surPlace) return placer(cadrer(vue)); voler(cadrer(vue), i === moi.vu ? 0 : d.texte ? 480 : moi.vu == null ? 1500 : 1000); moi.vu = i;
+  vue = vueDoc(); if (surPlace) return placer(cadrer(vue)); voler(cadrer(vue), i === moi.vu ? 0 : d.texte ? 480 : moi.vu == null ? 1500 : 1000, d.site && poserSite); moi.vu = i;
 }
+/* Un vrai site dans l'écran de l'ordinateur : il se charge pendant que la caméra approche, puis se pose exactement
+   sur l'écran. Sur un téléphone l'écran serait trop petit pour lire : le site prend alors presque toute la place. */
+let cadreSite = null;
+function ouvrirSite(d) {
+  fermerSite(); cadreSite = document.createElement("iframe"); cadreSite.id = "site"; cadreSite.title = "wtocreation.org"; cadreSite.src = d.site;
+  cadreSite.allow = "fullscreen; autoplay; encrypted-media; picture-in-picture"; document.body.append(cadreSite); document.body.classList.add("site");
+}
+function poserSite() {
+  if (!cadreSite || !doc) return; const { l, h } = doc.cadre; cam.updateMatrixWorld();
+  const coin = (x, y) => { const q = doc.mesh.localToWorld(new T.Vector3(x / ORDI.k, y / ORDI.k, 0)).project(cam); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H]; }, [x0, y0] = coin(-l / 2, h / 2), [x1, y1] = coin(l / 2, -h / 2), petit = x1 - x0 < 800 || y1 - y0 < 420;
+  cadreSite.classList.toggle("grand", petit); Object.assign(cadreSite.style, petit ? { left: "", top: "", width: "", height: "" } : { left: x0 + "px", top: y0 + "px", width: x1 - x0 + "px", height: y1 - y0 + "px" }); cadreSite.classList.add("la");
+}
+function fermerSite() { cadreSite?.remove(); cadreSite = null; document.body.classList.remove("site"); }
 /* (Un texte à lire s'ouvre vite, et défile sans attendre la fin du mouvement.)
    Une feuille aux proportions de l'écran, écrite assez gros pour être lue, qui défile sur place */
 function feuilleDeTexte(d, ou) {
@@ -293,14 +295,14 @@ function feuilleDeTexte(d, ou) {
 }
 function fermerDoc() {
   if (occupe()) return; if (doc.parent) { if (doc.volet) doc.volet.but = 0; doc = doc.parent; montrer(doc.i); return; }
-  const { avant, volet } = doc, mot = doc.liste[doc.i].mot; if (volet) volet.but = 0; doc.liste[doc.i].fini?.(doc.rouleau?.[0].part); document.body.classList.remove("seul"); $("lecture").innerHTML = ""; doc = null;
+  const { avant, volet } = doc, mot = doc.liste[doc.i].mot; if (volet) volet.but = 0; doc.liste[doc.i].fini?.(doc.rouleau?.[0].part); document.body.classList.remove("seul"); fermerSite(); $("lecture").innerHTML = ""; doc = null;
   if (avant.mode === "mur") { vue = vueMur(mot ? mot.z : avant.vue.c[2]); changer("mur"); voler(cadrer(vue), 1200, majBoutons); return; }
   vue = avant.vue; changer(avant.mode); if (vue) { vue.zoom = 1; vue.ox = vue.oy = 0; } voler(vue ? cadrer(vue) : avant.pose, 1200, () => { assis = avant.assis; });
 }
 /* Toucher le document ouvert : une image grossit là où on la touche, puis reprend sa taille ; toucher à côté referme */
 function toucherDoc(x, y) {
   viserEcran(x, y); const t = rayon.intersectObject(doc.mesh, false)[0], d = doc.liste[doc.i]; if (!t) return fermerDoc();
-  if (d.touche) return d.touche(t.uv); if (d.photos) return ouvrirPhotos(d);
+  if (d.photos) return ouvrirPhotos(d);
   if (!(d.src || d.loupe)) return;
   if (vue.zoom > 1.05) { vue.zoom = 1; vue.ox = vue.oy = 0; } else { vue.zoom = 2.2; vue.ox = (t.uv.x - .5) * vue.l; vue.oy = (t.uv.y - .5) * vue.h; borneVue(); }
   voler(cadrer(vue), 800);
