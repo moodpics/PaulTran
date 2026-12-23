@@ -8,51 +8,35 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=140">
+<link rel="stylesheet" href="assets/style.css?v=141">
 <script src="assets/code.js?v=11"></script>
 <script src="assets/langue.js?v=1"></script>
-<script>
-/* En arrivant de l'extérieur, on choisit d'abord entre les deux versions ; d'une page à l'autre du site, non. */
-if (location.hash === "#choix" || !document.referrer.startsWith(location.origin + "/")) document.documentElement.classList.add("au-choix");
-</script>
 <noscript><style>body>*{display:none!important}body::before{content:"Ce site nécessite JavaScript.";display:block;padding:40px;text-align:center}</style></noscript>
 </head>
 <body class="papier">
 <header class="site leger"><div class="inner">
-  <a class="retour-accueil vers-bureau" href="bureau.html" data-en="Interactive version →">Version interactive →</a>
 </div></header>
-<section class="hero hero-fond">
-    <div class="scene">
-      <div class="fond" role="img" aria-label="Portraits dessinés de Paul Trân Van Thinh, jeune à gauche, âgé à droite" data-en-aria="Drawn portraits of Paul Trân Van Thinh, young on the left, old on the right"></div>
-      <div class="centre">
-        <h1><span class="prenom">Paul</span> <span class="patronyme">Trân Van Thinh</span></h1>
-        <p class="dates"><span class="date"><span class="d1">5.02.1929<span class="tiret"> –</span></span> <span class="d2">14.12.2026</span></span><span class="lieu"><span class="l1"><span data-en="Binh Duc, Vietnam">Binh Duc, Viêt Nam</span><span class="tiret"> –</span></span> <span class="l2" data-en="Paris, France">Paris, France</span></span></p>
-      </div>
-    </div>
-    <p class="citation">« Privilégier le cœur en complément de l'intelligence »</p>
-    <p class="citation-trad trad" lang="en">“Favour the heart, as a complement to the intellect”</p>
-  </section>
-<nav class="choix" aria-label="Choisir une version du site" data-en-aria="Choose a version of the website">
-  <a class="choix-version" id="classique" href="index.html"><img src="assets/choix-classique.jpg?v=1" alt="" width="720" height="405"><span class="porte-titre" data-en="Classic version">Version classique</span><span class="porte-texte" data-en="Pages to read, simple and clear">Des pages à lire, simplement</span></a>
-  <a class="choix-version" href="bureau.html"><img src="assets/choix-interactive.jpg?v=1" alt="" width="720" height="405"><span class="porte-titre" data-en="Interactive version">Version interactive</span><span class="porte-texte" data-en="Walk around his office in 3D (in French)">Se promener dans son bureau, en 3D</span></a>
-</nav>
-<nav class="portes" tabindex="-1" aria-label="Les trois parties du site" data-en-aria="The three parts of the website">
-  <a class="porte" href="histoire.html"><span class="porte-titre" data-en="The story of a life">L'histoire d'une vie</span><span class="porte-texte" data-en="His own words, his photos, his archives">Son récit, ses photos, ses archives</span></a>
-  <a class="porte" href="discours.html"><span class="porte-titre" data-en="Farewell speeches">Discours d'adieu</span><span class="porte-texte" data-en="The words spoken at the ceremony">Les mots prononcés à la cérémonie</span></a>
-  <a class="porte" href="mots-souvenirs.html"><span class="porte-titre" data-en="Guestbook">Livre d'or</span><span class="porte-texte" data-en="Leave a message or photos">Laisser un message ou des photos</span></a>
-</nav>
+<!-- La une : le portrait dans un journal, puis les pages du site (version classique) -->
+<main class="une">
+  <h1><span class="prenom">Paul</span> <span class="patronyme">Trân Van Thinh</span></h1>
+  <p class="une-dates"><span>5.02.1929 – 14.12.2026</span> <span data-en="Binh Duc, Vietnam – Paris, France">Binh Duc, Viêt Nam – Paris, France</span></p>
+  <div class="une-portrait" role="img" aria-label="Portraits dessinés de Paul Trân Van Thinh, jeune à gauche, âgé à droite" data-en-aria="Drawn portraits of Paul Trân Van Thinh, young on the left, old on the right"></div>
+  <p class="une-devise">« Privilégier le cœur en complément de l'intelligence »</p>
+  <p class="une-devise trad" lang="en">“Favour the heart, as a complement to the intellect”</p>
+  <nav class="une-rubriques" aria-label="Version classique : les trois parties du site" data-en-aria="Classic version: the three parts of the website">
+    <a class="porte" href="histoire.html"><span class="porte-titre" data-en="The story of a life">L'histoire d'une vie</span><span class="porte-texte" data-en="His own words, his photos, his archives">Son récit, ses photos, ses archives</span></a>
+    <a class="porte" href="discours.html"><span class="porte-titre" data-en="Farewell speeches">Discours d'adieu</span><span class="porte-texte" data-en="The words spoken at the ceremony">Les mots prononcés à la cérémonie</span></a>
+    <a class="porte" href="mots-souvenirs.html"><span class="porte-titre" data-en="Guestbook">Livre d'or</span><span class="porte-texte" data-en="Leave a message or photos">Laisser un message ou des photos</span></a>
+  </nav>
+</main>
+<!-- Son bureau en miniature : la version interactive -->
+<a class="vers-bureau" href="bureau.html">
+  <picture><source media="(max-width:760px)" srcset="assets/accueil-bureau-etroit.jpg?v=1" width="1280" height="1056"><img src="assets/accueil-bureau-large.jpg?v=1" width="2400" height="970" alt="Le bureau de Paul, dessiné au crayon : sa table et son ordinateur devant une fenêtre ouverte sur les planètes"></picture>
+  <span class="vers-bureau-bouton"><strong data-en="Step into his office">Entrer dans son bureau</strong><span data-en="Interactive version, in French">Version interactive</span></span>
+</a>
 <footer>
   <nav class="pied-nav"><a href="histoire.html" data-en="Story of a life">Histoire d'une vie</a> <span aria-hidden="true">·</span> <a href="discours.html" data-en="Farewell speeches">Discours d'adieu</a> <span aria-hidden="true">·</span> <a href="mots-souvenirs.html" data-en="Guestbook">Livre d'or</a> <span aria-hidden="true">·</span> <a href="contact.html">Contact</a> <span aria-hidden="true">·</span> <a href="bureau.html" data-en="Interactive version">Version interactive</a></nav>
   <p data-en="In memory of Paul Trân Van Thinh · 1929 – 2026">En mémoire de Paul Trân Van Thinh · 1929 – 2026</p>
 </footer>
-<script>
-document.getElementById("classique").addEventListener("click", e => {
-  e.preventDefault(); document.documentElement.classList.remove("au-choix");
-  if (location.hash) history.replaceState(null, "", location.pathname);
-  scrollTo(0, 0); document.querySelector(".portes").focus({ preventScroll: true });
-});
-/* Changer de langue pendant le choix ne fait pas perdre le choix */
-document.addEventListener("DOMContentLoaded", () => { if (document.documentElement.classList.contains("au-choix")) document.querySelector(".choix-langue").hash = "choix"; });
-</script>
 </body>
 </html>
