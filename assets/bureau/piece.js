@@ -2,7 +2,7 @@
    x : gauche (-) → droite (+) ; z : fenêtre (-) → fond (+) ; y : hauteur. */
 import * as T from "./three.module.min.js";
 import { lavis, bois, texture, toile, alea, ombre } from "./dessin.js";
-import { poserObjets, poserNikon, poserCanape, poserBouddha, poserCanne, poserDrapeau, CANAPE } from "./objets.js";
+import { poserObjets, poserNikon, poserCanape, poserBouddha, poserBequille, poserMedailles, poserDrapeau, CANAPE, BOUT_DE_TABLE } from "./objets.js";
 import { CUISINE, PORTE, OBSTACLES_CUISINE, construireCuisine, construireBattant, animerCuisine, poserRadio } from "./cuisine.js";
 import { crayon } from "./crayon.js";
 
@@ -12,7 +12,7 @@ export const PIECE = { x0: -4, x1: 4, z0: -3, z1: 3.6, h: 3.1 };
 export const ORDI = { x: -1.09, z: -2.6, r: .3, k: 1.34 };
 export const BUREAU = { y: .76, x0: -1.5, x1: 1.5, z0: -2.96, z1: -1.92 };
 /* Meubles qu'on ne traverse pas : [x0, x1, z0, z1] */
-export const OBSTACLES = [[-1.5, 1.5, -3, -1.92], [3.35, 4, -1.5, 1.5], [2.1, 3.5, 1.95, 3.35], [-.3, .3, -1.75, -1.1], [3.4, 4, -2.72, -1.88], [-3.75, -2.95, -2.9, -2.2], [-4, -3.14, 2.74, 3.6], [CANAPE.x - CANAPE.l / 2, CANAPE.x + CANAPE.l / 2, CANAPE.z - CANAPE.p / 2, CANAPE.z + CANAPE.p / 2]];
+export const OBSTACLES = [[-1.5, 1.5, -3, -1.92], [3.35, 4, -1.5, 1.5], [2.1, 3.5, 1.95, 3.35], [-.3, .3, -1.75, -1.1], [3.4, 4, -2.72, -1.88], [-3.75, -2.95, -2.9, -2.2], [-4, -3.14, 2.74, 3.6], [CANAPE.x - CANAPE.l / 2, CANAPE.x + CANAPE.l / 2, CANAPE.z - CANAPE.p / 2, CANAPE.z + CANAPE.p / 2], [BOUT_DE_TABLE.x - .25, BOUT_DE_TABLE.x + .25, BOUT_DE_TABLE.z - .25, BOUT_DE_TABLE.z + .25]];
 
 const lots = {}, M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler();
 function ajouter(mat, geo, m) {
@@ -116,7 +116,7 @@ export function construirePiece(scene, charger, demander) {
   rond("laiton", .075, .08, .02, -.6, b.y + .01, -2.8, { e: .003 }); rond("laiton", .008, .008, .4, -.6, b.y + .2, -2.8, { e: 0 });
   rond("vert", .05, .13, .12, -.6, b.y + .43, -2.8, { e: .004 });
 
-  const outils = { boite, rond, ajouter, poser }, objets = poserObjets(scene, b, outils); poserCanape(outils); objets.push(poserCanne(outils), poserDrapeau(scene, b, outils)); objets.push(poserBouddha(scene, outils, () => { scene.userData.ombrer?.(); demander(); }));
+  const outils = { boite, rond, ajouter, poser }, objets = poserObjets(scene, b, outils); poserCanape(outils); objets.push(poserBequille(outils), poserMedailles(scene, outils, charger), poserDrapeau(scene, b, outils)); objets.push(poserBouddha(scene, outils, () => { scene.userData.ombrer?.(); demander(); }));
 
   /* Chaise, devant le bureau, un peu de biais */
   const ch = poser(0, 0, -1.42, 0, .42);
@@ -183,7 +183,11 @@ export function construirePiece(scene, charger, demander) {
   const planetes = [];
   const astre = (nom, az, el, dist, taille, rapport = 1, parent = scene) => { const a = az * Math.PI / 180, e = el * Math.PI / 180, m = new T.Mesh(new T.PlaneGeometry(taille * rapport, taille), crayon(basic(charger(`assets/bureau/img/${nom}.webp`), { transparent: true, depthWrite: false }), "couleur", { ech: [rapport, 1], angle: -.9 }));
     m.position.set(Math.sin(a) * Math.cos(e) * dist, 1.6 + Math.sin(e) * dist, -Math.cos(a) * Math.cos(e) * dist); m.lookAt(0, 1.6, 0); m.renderOrder = -dist; m.userData = { y: m.position.y, p: alea(0, 6), a: taille * .025 }; planetes.push(m); parent.add(m); return m; };
-  astre("saturne", 33, -1, 34, 7.2, 512 / 271); astre("terre", -34, 13, 30, 4.6); astre("prince", -16.5, 5.5, 20, 5.4, 512 / 596); astre("lune", 27, 15, 26, 2.8); astre("rose", 43, 8, 24, 2.2); astre("renard", 5, 5, 15, 5.6, 778 / 816);
+  astre("saturne", 33, -1, 34, 7.2, 512 / 271); astre("terre", -34, 13, 30, 4.6); /* La planète du Petit Prince, au loin, dans le cercle des douze étoiles du drapeau européen */
+  { const p = astre("prince", -16.5, 7, 30, 4.3, 512 / 596), [c, g] = toile(1024, 1024); g.fillStyle = "#ffd23c"; g.strokeStyle = "#c98f14"; g.lineWidth = 3;
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, X = 512 + Math.sin(a) * 440, Y = 512 - Math.cos(a) * 440; g.beginPath(); for (let k = 0; k < 10; k++) { const q = k % 2 ? 23 : 58, b = k * Math.PI / 5; g.lineTo(X + Math.sin(b) * q, Y - Math.cos(b) * q); } g.closePath(); g.fill(); g.stroke(); }
+    const e = new T.Mesh(new T.PlaneGeometry(8.6, 8.6), crayon(basic(texture(c), { transparent: true, depthWrite: false }), "couleur", { ech: [2, 2], angle: -.9 })); e.position.y = -.2; e.renderOrder = -29; p.add(e); }
+   astre("lune", 27, 15, 26, 2.8); astre("rose", 43, 8, 24, 2.2); astre("renard", 5, 5, 15, 5.6, 778 / 816);
   for (const [az, el, t] of [[-29, 3, .9], [-9, 17, .7], [16, 16, .6], [-25, -3, .8], [21, -4, .55], [38, 18, .8], [-45, 14, .8]]) astre("etoile", az, el, 36, t);
 
   const vie = animerCuisine(cuisine, { charger, basic, astre: (nom, az, el, dist, taille, a, b) => astre(nom, az, el, dist, taille, b ? a : 1, b || a), pret: demander });
