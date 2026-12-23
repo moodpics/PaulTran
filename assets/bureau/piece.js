@@ -173,8 +173,8 @@ export function construirePiece(scene, charger, demander) {
   const planetes = [];
   const astre = (nom, az, el, dist, taille, rapport = 1) => { const a = az * Math.PI / 180, e = el * Math.PI / 180, m = new T.Mesh(new T.PlaneGeometry(taille * rapport, taille), crayon(basic(charger(`assets/bureau/img/${nom}.webp`), { transparent: true, depthWrite: false }), "couleur", { ech: [rapport, 1], angle: -.9 }));
     m.position.set(Math.sin(a) * Math.cos(e) * dist, 1.6 + Math.sin(e) * dist, -Math.cos(a) * Math.cos(e) * dist); m.lookAt(0, 1.6, 0); m.renderOrder = -dist; m.userData = { y: m.position.y, p: alea(0, 6), a: taille * .025 }; planetes.push(m); scene.add(m); return m; };
-  astre("saturne", 33, -1, 34, 7.2, 512 / 271); astre("terre", -20, 11, 30, 4.6); astre("lune", 27, 15, 26, 2.8); astre("rose", 43, 8, 24, 2.2); astre("renard", 5, 5, 15, 5.6, 778 / 816);
-  for (const [az, el, t] of [[-32, 4, .9], [-9, 17, .7], [16, 16, .6], [-15, -2, .8], [21, -4, .55], [38, 18, .8], [-45, 14, .8]]) astre("etoile", az, el, 36, t);
+  astre("saturne", 33, -1, 34, 7.2, 512 / 271); astre("terre", -34, 13, 30, 4.6); astre("prince", -16.5, 5.5, 20, 5.4, 512 / 596); astre("lune", 27, 15, 26, 2.8); astre("rose", 43, 8, 24, 2.2); astre("renard", 5, 5, 15, 5.6, 778 / 816);
+  for (const [az, el, t] of [[-29, 3, .9], [-9, 17, .7], [16, 16, .6], [-25, -3, .8], [21, -4, .55], [38, 18, .8], [-45, 14, .8]]) astre("etoile", az, el, 36, t);
 
   return { objets, matieres, planetes, animer(t) { for (const m of planetes) m.position.y = m.userData.y + Math.sin(t * .35 + m.userData.p) * m.userData.a; }, ombre: ombre() };
 }
