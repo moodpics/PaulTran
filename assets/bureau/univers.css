@@ -21,7 +21,9 @@ button, a { touch-action: manipulation; }
 #tourner button { width: 64px; height: 52px; border: 0; border-radius: 26px; background: none; font: 500 40px/1 var(--serif); padding-bottom: 6px; }
 #tourner button:disabled { opacity: .25; cursor: default; }
 #compte { min-width: 116px; text-align: center; white-space: nowrap; }
-#manette { position: fixed; z-index: 3; left: 22px; bottom: calc(26px + var(--bas)); width: 124px; height: 124px; border-radius: 50%; background: rgba(251, 250, 248, .55); border: 2px solid rgba(35, 34, 34, .55); touch-action: none; cursor: grab; }
+#manette { position: fixed; z-index: 3; left: 22px; bottom: calc(26px + var(--bas)); width: 124px; height: 124px; border-radius: 50%; background: rgba(251, 250, 248, .55); border: 2px solid rgba(35, 34, 34, .55); touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+/* Sur iPad, le coin de l'écran appartient au système (capture, note rapide) : on s'en écarte */
+@media (min-width: 701px) { #manette { left: 52px; bottom: calc(84px + var(--bas)); width: 140px; height: 140px; } }
 #manette i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: var(--encre); pointer-events: none; }
 #aide { position: fixed; z-index: 2; margin: 0; left: 50%; bottom: calc(92px + var(--bas)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 9px 18px; border-radius: 22px; text-align: center; background: rgba(35, 34, 34, .8); color: #fff; opacity: 0; transition: opacity .5s; pointer-events: none; }
 [data-mode=objet] #aide { bottom: calc(20px + var(--bas)) !important; }

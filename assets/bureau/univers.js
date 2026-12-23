@@ -121,9 +121,17 @@ const mots = [];          // { m, z, y, l, h }
 /* ---------- Caméra ---------- */
 let W = 1, H = 1, etroit = false, pose = { x: 0, y: 1.6, z: .9, a: 0, p: 0 }, vol = null, vue = null, bouge = null;
 const HAUT = 1.6;
+/* Sur un appareil qui peine, on dessine un peu moins fin plutôt que de laisser l'image ramer */
+let finesse = 1;
+function nettete() { const d = Math.min(devicePixelRatio || 1, 2); rendu.setPixelRatio(Math.max(Math.min(1, d), d * finesse)); rendu.setSize(W, H, false); rendu.getDrawingBufferSize(ecran.uTaille.value); ecran.uTrait.value = 2.2 / Math.pow(rendu.getPixelRatio(), .5); demander(); }
+const rythme = { n: 0, s: 0 };
+function mesurer(ms) {
+  if (ms > 400) return; rythme.n++; rythme.s += ms; if (rythme.n < 14) return;
+  const moy = rythme.s / rythme.n; rythme.n = rythme.s = 0; if (moy > 48 && rendu.getPixelRatio() > 1) { finesse *= .8; nettete(); }
+}
 function taille() {
   W = innerWidth; H = innerHeight; etroit = W / H < 1.05;
-  rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); rendu.setSize(W, H, false); rendu.getDrawingBufferSize(ecran.uTaille.value); ecran.uTrait.value = 2.2 / Math.pow(rendu.getPixelRatio(), .5);
+  nettete();
   cam.aspect = W / H; cam.fov = etroit ? 72 : 56; cam.updateProjectionMatrix();
   if (journal.ouvert) journal.marquer(journal.ouvert, etroit, cote);
   if (vue) { vol = null; revoir(); placer(cadrer(vue)); poserSite(); } demander();
@@ -178,7 +186,7 @@ function vueJournal(s = journal.ouvert) {
   return { type: "journal", c: [c - place / 2, y, z], l: (double ? LP * 2 : LP) + place, h: HP, a: 0, p: -84 * rad, marges: une ? [70, 40] : [68, 92], zoom: 1, ox: 0, oy: 0 };
 }
 const vueFeuille = () => ({ type: "feuille", c: [FEUILLE.x, BUREAU.y, FEUILLE.z], l: FEUILLE.l * 1.12, h: FEUILLE.h * 1.04, a: FEUILLE.r, p: -84 * rad, marges: [70, 36], zoom: 1, ox: 0, oy: 0 });
-const vueMur = z => ({ type: "mur", c: [PIECE.x0, 1.66, z], l: etroit ? 1.25 : 3, h: 2.1, a: Math.PI / 2, p: 0, marges: etroit ? [40, 170] : [20, 20] });
+const vueMur = z => ({ type: "mur", c: [PIECE.x0, 1.66, z], l: etroit ? 1.25 : 3, h: 2.1, a: Math.PI / 2, p: 0, marges: etroit ? [40, 170] : [20, 20], zoom: 1, ox: 0, oy: 0 });
 const vueObjet = o => ({ type: "objet", o, c: o.c, l: o.l, h: o.h, a: o.a, p: o.p, marges: [70, 30], zoom: 1, ox: 0, oy: 0 });
 function revoir() { const { zoom, ox, oy } = vue; if (vue.type === "journal") vue = vueJournal(); else if (vue.type === "feuille") vue = vueFeuille(); else if (vue.type === "objet") vue = vueObjet(vue.o); else if (vue.type === "mur") vue = vueMur(vue.c[2]); else if (vue.type === "doc") { if (doc.liste[doc.i].texte) montrer(doc.i, true); else vue = vueDoc(); return; } }
 
@@ -346,21 +354,30 @@ const doigts = new Map(); let depart = null;
 const borneVue = () => { const m = 1 - 1 / vue.zoom; vue.ox = Math.max(-vue.l / 2 * m, Math.min(vue.l / 2 * m, vue.ox)); vue.oy = Math.max(-vue.h / 2 * m, Math.min(vue.h / 2 * m, vue.oy)); };
 const parPixel = () => 2 * (vue.d0 / vue.zoom) * Math.tan(cam.fov * rad / 2) / H;
 function zoomer(f, x = W / 2, y = H / 2) { const av = parPixel(), z = Math.min(4, Math.max(1, vue.zoom * f)); vue.zoom = z; const ap = parPixel(); vue.ox += (x - W / 2) * (av - ap); vue.oy -= (y - H / 2) * (av - ap); borneVue(); glisser(cadrer(vue)); }
-const lisible = () => vue && (["journal", "feuille", "objet", "doc"].includes(vue.type));
+/* Quand on se promène ou qu'on flotte, pincer agit comme une longue-vue : l'image grossit autour des doigts, sans bouger les pieds */
+let loupe = 1; const promene = () => mode === "libre" || mode === "survol";
+const grossir = v => { loupe = v; cam.zoom = v; cam.updateProjectionMatrix(); demander(); };
+function louper(f, x = W / 2, y = H / 2) {
+  const t = Math.tan(cam.fov * rad / 2), u = (x / W * 2 - 1) * t * cam.aspect, v = (1 - y / H * 2) * t, av = loupe, ap = Math.min(4, Math.max(1, av * f)); if (ap === av) return;
+  const da = Math.atan(u / ap) - Math.atan(u / av), dp = Math.atan(v / av) - Math.atan(v / ap); grossir(ap);
+  if (mode === "survol") { flotte.a += da; flotte.p = Math.max(-.75, Math.min(1.8, flotte.p + dp)); } const borne = p => Math.max(-1.45, Math.min(1.1, p + dp));
+  if (cible) { cible.a += da; cible.p = borne(cible.p); } placer({ ...pose, a: pose.a + da, p: borne(pose.p) });
+}
+const lisible = () => vue && (["journal", "feuille", "objet", "doc", "mur"].includes(vue.type));
 canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (doigts.size === 1) elan = null, depart = { x: e.clientX, y: e.clientY, t: performance.now(), bouge: false, r: rouleauSous(e.clientX, e.clientY), v: 0 }; else if (depart) depart.bouge = depart.deux = true; });
 canvas.addEventListener("pointermove", e => {
   const d = doigts.get(e.pointerId);
   if (!d) { if (e.pointerType === "mouse" && mode === "survol") { flotte.hx = e.clientX / W * 2 - 1; flotte.hy = e.clientY / H * 2 - 1; demander(); }
     if (e.pointerType === "mouse" && !vol) { const t = sous(e.clientX, e.clientY); canvas.classList.toggle("sur", !!t); } return; }
   const dx = e.clientX - d.x, dy = e.clientY - d.y; if (depart && Math.hypot(e.clientX - depart.x, e.clientY - depart.y) > 9) depart.bouge = true;
-  if (doigts.size === 2 && lisible() && !vol) { const [a, b] = [...doigts.values()], av = Math.hypot(a.x - b.x, a.y - b.y) || 1; d.x = e.clientX; d.y = e.clientY; zoomer((Math.hypot(a.x - b.x, a.y - b.y) || 1) / av, (a.x + b.x) / 2, (a.y + b.y) / 2); return; }
+  if (doigts.size === 2 && (lisible() || promene()) && !vol) { const [a, b] = [...doigts.values()], av = Math.hypot(a.x - b.x, a.y - b.y) || 1; d.x = e.clientX; d.y = e.clientY; (promene() ? louper : zoomer)((Math.hypot(a.x - b.x, a.y - b.y) || 1) / av, (a.x + b.x) / 2, (a.y + b.y) / 2); return; }
   d.x = e.clientX; d.y = e.clientY; if (!depart?.bouge || doigts.size > 1) return; canvas.classList.add("tire");
   if (depart.axe == null) depart.axe = Math.abs(e.clientY - depart.y) > Math.abs(e.clientX - depart.x) ? "y" : "x";
-  if (depart.r && depart.axe === "y") { const [r, k] = depart.r, pas = -dy * metreParPixel() * k, t = performance.now(); if (r.defiler(pas)) depart.lu = true; depart.v = .6 * depart.v + .4 * pas / Math.max(4, t - (depart.tp || t - 16)); depart.tp = t; return; }
-  if (mode === "survol") { if (!vol) { flotte.a += dx * .0042; flotte.p = Math.max(-.75, Math.min(1.8, flotte.p + dy * .0036)); demander(); } }
-  else if (mode === "libre") { if (vol) vol = null; const c = cible || pose; glisser({ ...pose, a: c.a + dx * .0042, p: Math.max(-1.25, Math.min(1.1, c.p + dy * .0036)) }); }
+  if (depart.r && depart.axe === "y" && !(mode === "mur" && vue.zoom > 1.02)) { const [r, k] = depart.r, pas = -dy * metreParPixel() * k, t = performance.now(); if (r.defiler(pas)) depart.lu = true; depart.v = .6 * depart.v + .4 * pas / Math.max(4, t - (depart.tp || t - 16)); depart.tp = t; return; }
+  if (mode === "survol") { if (!vol) { flotte.a += dx * .0042 / loupe; flotte.p = Math.max(-.75, Math.min(1.8, flotte.p + dy * .0036 / loupe)); demander(); } }
+  else if (mode === "libre") { if (vol) return presser(); const c = cible || pose; glisser({ ...pose, a: c.a + dx * .0042 / loupe, p: Math.max(-1.25, Math.min(1.1, c.p + dy * .0036 / loupe)) }); }
   else if (vol) return;
-  else if (mode === "mur") { const [a, b] = bordMur(); vue = vueMur(Math.max(a, Math.min(b, vue.c[2] + dx * 2 * (pose.x - PIECE.x0) * Math.tan(cam.fov * rad / 2) / H))); glisser(cadrer(vue)); majBoutons2(); }
+  else if (mode === "mur" && vue.zoom <= 1.02) { const [a, b] = bordMur(); vue = vueMur(Math.max(a, Math.min(b, vue.c[2] + dx * 2 * (pose.x - PIECE.x0) * Math.tan(cam.fov * rad / 2) / H))); glisser(cadrer(vue)); majBoutons2(); }
   else if (lisible() && vue.zoom > 1.02) { const k = parPixel(); vue.ox -= dx * k; vue.oy += dy * k; borneVue(); glisser(cadrer(vue)); }
 });
 /* Faire défiler le texte sous le doigt ou sous la souris ; il garde un peu d'élan quand on lâche */
@@ -383,7 +400,7 @@ let pageTournee = 0, molette = { t: 0, cumul: 0, bloque: false, texte: false };
 canvas.addEventListener("wheel", e => {
   e.preventDefault(); const t = performance.now(), repos = t - molette.t > 220, dy = e.deltaY * (e.deltaMode === 1 ? 32 : 1); if (repos) molette = { t, cumul: 0, bloque: false, texte: false }; molette.t = t;
   if (vol && !(mode === "doc" && doc.rouleau)) { molette.bloque = true; return; }
-  if (e.ctrlKey && lisible()) return zoomer(Math.exp(-dy * .01), e.clientX, e.clientY);
+  if (e.ctrlKey && (lisible() || promene())) return (promene() ? louper : zoomer)(Math.exp(-dy * .01), e.clientX, e.clientY);
   const r = rouleauSous(e.clientX, e.clientY);
   if (r && vue.type !== "objet" && !molette.bloque) { if (r[0].defiler(dy * metreParPixel() * r[1])) { molette.texte = true; return; } }
   if (molette.texte || molette.bloque) return;       // arrivé au bout du texte : il faut relancer la molette pour continuer
@@ -402,18 +419,27 @@ const libre = (x, z) => x > PIECE.x0 + .55 && x < PIECE.x1 - .4 && z > PIECE.z0 
 function marcher(droite, avant) {
   if (assis) return seLever();
   const s = Math.sin(pose.a), c = Math.cos(pose.a), dx = droite * c - avant * s, dz = -droite * s - avant * c;
-  let { x, z } = pose; if (libre(x + dx, z)) x += dx; if (libre(x, z + dz)) z += dz;
+  let { x, z } = pose;
+  if (!libre(x, z)) return degager();
+  if (libre(x + dx, z)) x += dx; if (libre(x, z + dz)) z += dz;
+  /* Arrêté net par un meuble : on le contourne, en glissant du côté qui s'ouvre */
+  if (Math.hypot(x - pose.x, z - pose.z) < .25 * Math.hypot(dx, dz)) { x = pose.x; z = pose.z; for (const o of [.8, -.8, 1.35, -1.35]) { const X = x + dx * Math.cos(o) - dz * Math.sin(o), Z = z + dx * Math.sin(o) + dz * Math.cos(o); if (libre(X, Z) && libre(X + (X - x) * 12, Z + (Z - z) * 12)) { x = X; z = Z; break; } } }
   if (x !== pose.x || z !== pose.z) placer({ ...pose, x, z });
 }
+/* Coincé dans un meuble : on rejoint la place libre la plus proche */
+function degager() { for (let d = .05; d < 3; d += .05) for (let k = 0; k < 24; k++) { const x = pose.x + d * Math.sin(k * Math.PI / 12), z = pose.z + d * Math.cos(k * Math.PI / 12); if (libre(x, z)) return voler({ ...pose, x, z, y: HAUT }, 350); } }
+/* On veut marcher alors que la caméra vole encore : elle finit son trajet tout de suite, sinon on resterait au milieu du bureau */
+function presser() { if (vol && !vol.presse) { const { a, fin } = vol; voler(a, 550, fin); if (vol) vol.presse = true; } }
 const touches = new Set(); let baton = { x: 0, y: 0 };
 const TOUCHES = { ArrowUp: "av", KeyW: "av", ArrowDown: "ar", KeyS: "ar", ArrowLeft: "tg", ArrowRight: "td", KeyA: "g", KeyD: "d" };
 const arreter = () => { touches.clear(); baton = { x: 0, y: 0 }; };
 {
   const m = $("manette"), r = m.firstElementChild; let id = null;
   const suivre = e => { const b = m.getBoundingClientRect(), R = b.width / 2; let x = (e.clientX - b.left - R) / R, y = (e.clientY - b.top - R) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } baton = { x, y }; r.style.transform = `translate(${x * R * .62}px, ${y * R * .62}px)`; };
-  m.addEventListener("pointerdown", e => { if (mode === "mur") entrer(); vol = null; id = e.pointerId; m.setPointerCapture(id); suivre(e); });
+  m.addEventListener("pointerdown", e => { e.preventDefault(); if (mode === "mur") entrer(); presser(); id = e.pointerId; suivre(e); try { m.setPointerCapture(id); } catch {} demander(); });
+  m.addEventListener("touchstart", e => e.preventDefault(), { passive: false });
   m.addEventListener("pointermove", e => { if (e.pointerId === id) suivre(e); });
-  const fin = e => { if (e.pointerId === id) { id = null; baton = { x: 0, y: 0 }; r.style.transform = ""; } }; m.addEventListener("pointerup", fin); m.addEventListener("pointercancel", fin);
+  const fin = e => { if (e.pointerId === id) { id = null; baton = { x: 0, y: 0 }; r.style.transform = ""; } }; m.addEventListener("pointerup", fin); m.addEventListener("pointercancel", fin); m.addEventListener("lostpointercapture", fin);
 }
 addEventListener("keydown", e => {
   if (!$("panneau").hidden) { if (e.key === "Escape") fermer(); else if (e.key === "Tab") { const f = [...$("panneau").querySelectorAll("button, a")], k = f.indexOf(document.activeElement); if (e.shiftKey ? k <= 0 : k === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0]?.focus(); } } return; }
@@ -421,7 +447,7 @@ addEventListener("keydown", e => {
   if (e.key === "Escape" && mode !== "survol") return occupe() ? undefined : mode === "journal" ? allerUne() : allerSurvol();
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (mode === "survol") { const d = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (d) { e.preventDefault(); flotte.x = Math.max(-1.2, Math.min(1.2, flotte.x + d[0] * .14)); flotte.y = Math.max(-.4, Math.min(.8, flotte.y + d[1] * .1)); demander(); } return; }
-  if (mode === "libre") { const t = TOUCHES[e.code]; if (t) { e.preventDefault(); vol = null; touches.add(t); demander(); } }
+  if (mode === "libre") { const t = TOUCHES[e.code]; if (t) { e.preventDefault(); presser(); touches.add(t); demander(); } }
   else if (e.key === "ArrowRight") mode === "une" ? tournerVers(1, etroit ? 0 : 1) : (mode === "journal" || mode === "mur") && feuilleter(1); else if (e.key === "ArrowLeft" && (mode === "journal" || mode === "mur")) feuilleter(-1);
 });
 addEventListener("keyup", e => touches.delete(TOUCHES[e.code])); addEventListener("blur", arreter);
@@ -458,17 +484,18 @@ function reperes() {
 /* ---------- Boucle : on ne dessine que lorsque quelque chose change ---------- */
 let avantT = 0, dernier = 0;
 function boucle(t) {
-  requestAnimationFrame(boucle); const dt = Math.min(.05, (t - avantT) / 1000); avantT = t;
+  requestAnimationFrame(boucle); const ecoule = t - avantT, dt = Math.min(.05, ecoule / 1000), pas = Math.min(.2, ecoule / 1000); avantT = t; if (vol || baton.x || baton.y || touches.size || doigts.size) mesurer(ecoule);
   if (vol) volSuite(t);
   if (cible && !vol) { const k = 1 - Math.exp(-dt * 6), q = { ...pose }; let reste = 0; for (const n of mode === "libre" ? ["a", "p"] : ["x", "y", "z", "a", "p"]) { q[n] += (cible[n] - q[n]) * k; reste += Math.abs(cible[n] - q[n]); } if (reste < 2e-5) cible = null; placer(q); }
+  if (loupe !== 1 && (vol || !promene() || baton.x || baton.y || touches.size)) { const v = 1 + (loupe - 1) * Math.exp(-dt * 5); grossir(v < 1.003 ? 1 : v); }
   fondre(dt); journal.vivre(dt, doux.matches);
   if (mode === "survol" && !vol) { const v = poseFlottante(t), k = doux.matches ? 1 : 1 - Math.exp(-dt * (doigts.size ? 5 : 2)), q = { ...pose }; let e = 0; for (const n of ["x", "y", "z", "a", "p"]) { const d = (v[n] - q[n]) * k; q[n] += d; e += Math.abs(d); } if (e > 1e-6) placer(q); }
   if (elan) { if (Math.abs(elan.v) < .03 || !elan.r.defiler(elan.v * dt * 1000)) elan = null; else elan.v *= Math.exp(-dt * 3.2); }
   if (mode === "libre" && !vol) {
     /* La marche a de l'inertie : elle prend doucement son allure et continue un peu sur sa lancée */
     const k = n => touches.has(n) ? 1 : 0, v = elanMarche, veut = { z: (k("av") - k("ar") - baton.y) * 1.8, x: (k("d") - k("g") + baton.x * .55) * 1.8, a: (k("tg") - k("td") - baton.x * .75) * 1.45 };
-    for (const n of ["x", "z", "a"]) { v[n] += (veut[n] - v[n]) * (doux.matches ? 1 : 1 - Math.exp(-dt * (veut[n] ? 2.6 : 2))); if (!veut[n] && Math.abs(v[n]) < .004) v[n] = 0; }
-    if (v.a) { placer({ ...pose, a: pose.a + v.a * dt }); if (cible) cible.a += v.a * dt; } if (assis && !veut.x && !veut.z) v.x = v.z = 0; else if (v.x || v.z) marcher(v.x * dt, v.z * dt);
+    for (const n of ["x", "z", "a"]) { v[n] += (veut[n] - v[n]) * (doux.matches ? 1 : 1 - Math.exp(-pas * (veut[n] ? 2.6 : 2))); if (!veut[n] && Math.abs(v[n]) < .004) v[n] = 0; }
+    if (v.a) { placer({ ...pose, a: pose.a + v.a * pas }); if (cible) cible.a += v.a * pas; } if (assis && !veut.x && !veut.z) v.x = v.z = 0; else if (v.x || v.z) marcher(v.x * pas, v.z * pas);
   }
   if ((mode === "libre" || mode === "survol" || vol) && !doux.matches && t - dernier > 32) { piece.animer(t / 1000); sale = true; }
   if (!sale || document.hidden) return; sale = false; dernier = t;
