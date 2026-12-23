@@ -124,6 +124,30 @@ export function poserNikon(scene, x, y, z, { boite, ajouter, poser }) {
   return { nom: "L'appareil photo Nikon", c: [x, y + .055, z], t: [.16, .13, .2], l: .3, h: .19, a: -Math.PI / 2, p: -.12 };
 }
 
+/* La canne verte de Paul, d'après les photos de Thierry Loustau : tube vert vif, poignée et bague grises.
+   Elle est appuyée au mur de droite, entre la bibliothèque et le fauteuil. Le bout n'est pas visible sur les photos. */
+export function poserCanne({ rond, ajouter, poser }) {
+  const L = .88, pied = V(3.76, .012, 1.92), haut = V(3.945, 0, 1.86), dx = haut.x - pied.x, dz = haut.z - pied.z; haut.y = pied.y + Math.sqrt(L * L - dx * dx - dz * dz);
+  const m = new T.Matrix4().compose(pied, new T.Quaternion().setFromUnitVectors(V(0, 1, 0), haut.clone().sub(pied).normalize()), V(1, 1, 1)), r = (mat, a, b, h, y, e = .002) => rond(mat, a, b, h, 0, y, 0, { parent: m, e });
+  r("noir", .0135, .018, .045, .0225); r("canne", .0115, .0115, L - .13, .045 + (L - .13) / 2, 0); r("etiquette", .0119, .0119, .026, L - .125, .0012);
+  r("gris", .0145, .0145, .075, L - .055); for (const y of [L - .09, L - .08]) r("gris", .0162, .0162, .005, y, .0012);
+  /* La poignée, perpendiculaire au tube, avec son gros bout rond */
+  const p = m.clone().multiply(poser(0, L - .012, 0, Math.PI / 2)); rond("gris", .0165, .0165, .125, 0, -.045, 0, { parent: p, e: 0 }); rond("gris", .0215, .0215, .014, 0, -.112, 0, { parent: p, e: .002 }); rond("gris", .0165, .0165, .003, 0, -.12, 0, { parent: p, e: .0014 }); ajouter("gris", new T.SphereGeometry(.0165, 18, 12), p.clone().multiply(poser(0, .017, 0)));
+  return { nom: "La canne verte", c: [3.85, .46, 1.88], t: [.3, .98, .26], l: .62, h: 1.06, a: -Math.PI / 2 - .35, p: -.12 };
+}
+
+/* Le petit drapeau européen, debout sur sa tige et son socle plat, au fond du bureau */
+export function poserDrapeau(scene, B, { rond, ajouter, poser }) {
+  const x = .57, z = -2.8, H = .33, l = .186, h = l * 2 / 3, y = B.y;
+  rond("noyer", .046, .05, .012, x, y + .006, z, { e: .002 }); rond("laiton", .01, .013, .012, x, y + .018, z, { e: .001 }); rond("laiton", .0032, .0032, H, x, y + H / 2, z, { e: 0 }); ajouter("laiton", new T.SphereGeometry(.0075, 16, 12), poser(x, y + H + .004, z));
+  const [c, g] = toile(960, 640); g.fillStyle = "#0b3ea8"; g.fillRect(0, 0, 960, 640); g.fillStyle = "#ffcc00";
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, X = 480 + Math.sin(a) * 213, Y = 320 - Math.cos(a) * 213; g.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 13.6 : 35.6, b = k * Math.PI / 5; g.lineTo(X + Math.sin(b) * r, Y - Math.cos(b) * r); } g.fill(); }
+  /* L'étoffe ondule un peu et retombe vers son bord libre */
+  const f = new T.PlaneGeometry(l, h, 40, 14), p = f.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / l + .5, v = p.getY(i) / h; p.setXYZ(i, u * l * .97, p.getY(i) - .02 * u * u, Math.sin(u * 7.2 + v * .7) * .0105 * Math.min(1, u * 2.5)); } f.computeVertexNormals();
+  const m = new T.Mesh(f, crayon(new T.MeshLambertMaterial({ map: texture(c), side: T.DoubleSide, emissive: 0x1c2c55 }), "couleur", { ech: [1.5, 1] })); m.applyMatrix4(poser(x + .003, y + H - h / 2 - .008, z, 0, .12)); m.castShadow = true; scene.add(m);
+  return { nom: "Le drapeau européen", c: [x + .075, y + .17, z], t: [.24, .35, .12], l: .42, h: .4, a: .1, p: -.14 };
+}
+
 /* Le Bouddha noir à la dorure usée, d'après celui de la famille, sur son petit meuble, dans l'angle entre le mur des mots et la porte.
    La statue est modelée à part (img/bouddha.bin) ; elle arrive un peu après le reste. */
 export const BOUDDHA = { x: -3.555, z: 3.155, a: 2.356, h: .7, k: .74 };

@@ -2,7 +2,7 @@
    x : gauche (-) → droite (+) ; z : fenêtre (-) → fond (+) ; y : hauteur. */
 import * as T from "./three.module.min.js";
 import { lavis, bois, texture, toile, alea, ombre } from "./dessin.js";
-import { poserObjets, poserNikon, poserCanape, poserBouddha, CANAPE } from "./objets.js";
+import { poserObjets, poserNikon, poserCanape, poserBouddha, poserCanne, poserDrapeau, CANAPE } from "./objets.js";
 import { crayon } from "./crayon.js";
 
 export const PIECE = { x0: -4, x1: 4, z0: -3, z1: 3.6, h: 3.1 };
@@ -105,7 +105,7 @@ export function construirePiece(scene, charger, demander) {
   rond("laiton", .075, .08, .02, -.6, b.y + .01, -2.8, { e: .003 }); rond("laiton", .008, .008, .4, -.6, b.y + .2, -2.8, { e: 0 });
   rond("vert", .05, .13, .12, -.6, b.y + .43, -2.8, { e: .004 });
 
-  const outils = { boite, rond, ajouter, poser }, objets = poserObjets(scene, b, outils); poserCanape(outils); objets.push(poserBouddha(scene, outils, () => { scene.userData.ombrer?.(); demander(); }));
+  const outils = { boite, rond, ajouter, poser }, objets = poserObjets(scene, b, outils); poserCanape(outils); objets.push(poserCanne(outils), poserDrapeau(scene, b, outils)); objets.push(poserBouddha(scene, outils, () => { scene.userData.ombrer?.(); demander(); }));
 
   /* Chaise, devant le bureau, un peu de biais */
   const ch = poser(0, 0, -1.42, 0, .42);
@@ -153,7 +153,7 @@ export function construirePiece(scene, charger, demander) {
   const mat = (map, color = 0xffffff, sorte = "face", o) => crayon(new T.MeshLambertMaterial({ map, color, ...o }), sorte), deux = { side: T.DoubleSide };
   const matieres = { sol: mat(so, 0xffffff, "fil"), plafond: mat(ti, 0xffffff), mur: mat(ti, 0xffffff), chene: mat(bo, 0xf4f4f4, "fil"), noyer: mat(bo, 0xb4b4b4, "fil"), plateau: mat(pl, 0xffffff, "fil"), creme: mat(ti, 0xdcdcdc), alu: mat(ti, 0xd8d8d8), aluclair: mat(ti, 0xececec), noir: mat(ti, 0x2e2e2e), gris: mat(ti, 0x6a6a6a), laiton: mat(ti, 0xbdbdbd), rouge: mat(ti, 0x585858), bleu: mat(ti, 0x444444), vert: mat(ti, 0x777777, "face", deux),
     tissu: mat(ti, 0xa8a8a8), cuir: mat(ti, 0x868686), abat: mat(ti, 0xffffff), tapis: mat(ti, 0x8c8c8c), tapisbord: mat(ti, 0xf0f0f0), terrecuite: mat(ti, 0xb0b0b0), feuille: mat(ti, 0x808080, "face", deux), feuille2: mat(ti, 0xb4b4b4, "face", deux),
-    livre1: mat(ti, 0x4c4c4c), livre2: mat(ti, 0x6e6e6e), livre3: mat(ti, 0xf2f2f2), livre4: mat(ti, 0x969696), livre5: mat(ti, 0xc6c6c6), livre6: mat(ti, 0x383838), encre: crayon(new T.MeshBasicMaterial(), "trait") };
+    livre1: mat(ti, 0x4c4c4c), livre2: mat(ti, 0x6e6e6e), livre3: mat(ti, 0xf2f2f2), livre4: mat(ti, 0x969696), livre5: mat(ti, 0xc6c6c6), livre6: mat(ti, 0x383838), canne: mat(ti, 0x74f04c, "couleur"), etiquette: mat(ti, 0x5567b8, "couleur"), encre: crayon(new T.MeshBasicMaterial(), "trait") };
   for (const [n, l] of Object.entries(lots)) {
     const g = new T.BufferGeometry();
     for (const [k, t] of [["position", 3], ["normal", 3], ["uv", 2]]) { const a = new Float32Array(l[k].reduce((s, q) => s + q.length, 0)); let o = 0; for (const q of l[k]) { a.set(q, o); o += q.length; } g.setAttribute(k, new T.BufferAttribute(a, t)); }
