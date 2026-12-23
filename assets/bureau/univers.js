@@ -3,7 +3,7 @@ import * as T from "./three.module.min.js";
 import { construirePiece, PIECE, OBSTACLES, BUREAU, ORDI } from "./piece.js";
 import { Rouleau, blocsDe } from "./rouleau.js";
 import { CANAPE } from "./objets.js";
-import { Journal, LP, HP, NB, pageChapitre } from "./journal.js";
+import { Journal, LP, HP, NB, pageChapitre, debordMarque } from "./journal.js";
 import { toile, texture, papier, ecrire, filet, police, alea, ENCRE, GRIS } from "./dessin.js";
 import { CHAPITRES, RECIT, DISCOURS } from "./contenu.js";
 import { MESSAGES } from "./messages.js";
@@ -125,6 +125,7 @@ function taille() {
   W = innerWidth; H = innerHeight; etroit = W / H < 1.05;
   rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); rendu.setSize(W, H, false); rendu.getDrawingBufferSize(ecran.uTaille.value); ecran.uTrait.value = 2.2 / Math.pow(rendu.getPixelRatio(), .5);
   cam.aspect = W / H; cam.fov = etroit ? 72 : 56; cam.updateProjectionMatrix();
+  if (journal.ouvert) journal.marquer(journal.ouvert, etroit, cote);
   if (vue) { vol = null; revoir(); placer(cadrer(vue)); poserSite(); } demander();
 }
 const placer = p => { pose = { ...p }; cam.position.set(p.x, p.y, p.z); cam.rotation.set(p.p, p.a, 0); demander(); };
@@ -172,7 +173,9 @@ let cote = 1, motVu = -1, minuterieAide;     // cote : page regardée sur télé
 function vueJournal(s = journal.ouvert) {
   const y = journal.yPage, z = journal.groupe.position.z, une = s === 0, fin = s === journal.maxS, double = !etroit && !une && !fin;
   const c = double ? 0 : une ? LP / 2 : fin ? -LP / 2 : (cote ? LP / 2 : -LP / 2);
-  return { type: "journal", c: [c, y, z], l: double ? LP * 2 : LP, h: HP, a: 0, p: -84 * rad, marges: une ? [70, 40] : [68, 92], zoom: 1, ox: 0, oy: 0 };
+  /* Le sommaire détaché dépasse à gauche : on lui fait de la place */
+  const place = s > 1 || (s === 1 && etroit && cote) ? debordMarque(etroit) + .008 : 0;
+  return { type: "journal", c: [c - place / 2, y, z], l: (double ? LP * 2 : LP) + place, h: HP, a: 0, p: -84 * rad, marges: une ? [70, 40] : [68, 92], zoom: 1, ox: 0, oy: 0 };
 }
 const vueFeuille = () => ({ type: "feuille", c: [FEUILLE.x, BUREAU.y, FEUILLE.z], l: FEUILLE.l * 1.12, h: FEUILLE.h * 1.04, a: FEUILLE.r, p: -84 * rad, marges: [70, 36], zoom: 1, ox: 0, oy: 0 });
 const vueMur = z => ({ type: "mur", c: [PIECE.x0, 1.66, z], l: etroit ? 1.25 : 3, h: 2.1, a: Math.PI / 2, p: 0, marges: etroit ? [40, 170] : [20, 20] });
@@ -218,12 +221,13 @@ function feuilleter(d) {
   if (etroit) { const n = pageActuelle() + d; if (n >= 1 && n <= NB) allerPage(n); } else tournerVers(journal.ouvert + d);
 }
 function majBoutons(s = journal.ouvert) {
+  if (mode === "journal" || mode === "une") journal.marquer(s, etroit, cote);
   $("accueil").textContent = mode === "journal" ? "← La une" : "← Le bureau";
   if (mode === "doc") { const n = doc.liste.length; $("prec").disabled = !doc.i; $("suiv").disabled = doc.i === n - 1; $("compte").textContent = `${doc.i + 1} sur ${n}`; $("zones").replaceChildren(); return; }
   if (mode === "mur") { const [a, b] = bordMur(); $("prec").disabled = vue.c[2] > b - .1; $("suiv").disabled = vue.c[2] < a + .1; $("compte").textContent = ""; }
   else { $("prec").disabled = false; $("suiv").disabled = s === journal.maxS; $("compte").textContent = etroit || s === journal.maxS ? `Page ${s === journal.maxS ? NB : 2 * s + cote}` : `Pages ${2 * s} et ${2 * s + 1}`; }
   /* Les mêmes zones, atteignables au clavier et par un lecteur d'écran */
-  const z = mode === "une" ? journal.page(1).zones : mode === "journal" ? [2 * s, 2 * s + 1].flatMap(n => journal.page(n)?.zones || []) : mode === "feuille" ? zonesFeuille : mode === "mur" ? mots.map((m, i) => ({ nom: m.m ? `Mot de ${nomDe(m.m)}` : "Laisser un message", act: "mot", i })) : [];
+  const z = mode === "une" ? journal.page(1).zones : mode === "journal" ? [...[2 * s, 2 * s + 1].flatMap(n => journal.page(n)?.zones || []), ...(s > 1 ? journal.page(2).zones : [])] : mode === "feuille" ? zonesFeuille : mode === "mur" ? mots.map((m, i) => ({ nom: m.m ? `Mot de ${nomDe(m.m)}` : "Laisser un message", act: "mot", i })) : [];
   $("zones").replaceChildren(...z.map(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q.nom; b.onclick = () => faire(q); return b; }));
 }
 
@@ -318,12 +322,13 @@ function faire(z, pt) {
   if (z.act === "histoire") { tournerVers(1, etroit ? 0 : 1); }
   else if (z.act === "discours") allerFeuille(); else if (z.act === "mur") allerMur(); else if (z.act === "accueil") tournerVers(0);
   else if (z.act === "contact") lire(`<h2>Contact</h2><p>Pour écrire à Sébastien, passez par la page Contact du site.</p><a class="grandlien" href="contact.html">Ouvrir la page Contact</a>`);
-  else if (z.act === "chapitre") allerPage(pageChapitre(z.i)); else if (z.act === "recit") { const r = journal.page(3).rouleau; ouvrirDoc([recitDoc(r)], 0, papierEntier(z)); }
+  else if (z.act === "chapitre") allerPage(pageChapitre(z.i)); else if (z.act === "sommaire") tournerVers(1, 0); else if (z.act === "recit") { const r = journal.page(3).rouleau; ouvrirDoc([recitDoc(r)], 0, papierEntier(z)); }
   else if (z.act === "photo") ouvrirDoc(CHAPITRES[z.i].photos.map(p => ({ src: p.src, titre: p.legende, note: [p.annee, p.credit].filter(Boolean).join(", ") })), z.k, place(z));
   else if (z.act === "archive") { const a = CHAPITRES[z.i].archives[z.k]; if (a.pages) ouvrirDoc(a.pages.map(src => ({ src, titre: a.titre, note: [a.source, a.date].filter(Boolean).join(", ") })), 0, { ...place(z), haut: true }); else if (a.texte) ouvrirDoc([recitDoc()], 0, papierEntier(z)); else lire(`<h2>${esc(a.titre)}</h2><p>${esc(a.source)}</p><a class="grandlien" href="${esc(a.lien)}" target="_blank" rel="noopener">Ouvrir le site</a>`); }
   else if (z.act === "lireDiscours") ouvrirDoc(DISCOURS.map(d => ({ texte: d.html, entete: titreDe(d.html), sous: `${d.nom}, ${d.lien}` })), z.i, papierEntier(z)); else if (z.act === "mot") lireMot(z.i);
 }
 for (const m of [journal.gauche, journal.droite]) cibles.push({ mesh: m, act: uv => mode === "journal" || mode === "une" ? toucherZone(m.userData.page.zones, uv, 1400, 2000) : allerJournal(), rouleau: () => mode === "journal" && m.userData.page?.rouleau ? [m.userData.page.rouleau, 2000 / HP] : null });
+cibles.push({ mesh: journal.marque.page, act: uv => mode === "journal" ? toucherZone(journal.marque.zones, uv, journal.marque.d.W, journal.marque.d.H) : allerJournal() });
 const titreDe = html => new DOMParser().parseFromString(html, "text/html").querySelector("h3")?.textContent || "";
 /* Le récit reprend là où on l'avait laissé dans la page, et la page suit au retour */
 const recitDoc = r => ({ texte: RECIT, entete: "L'histoire d'une vie", sous: "par Paul Trân lui-même, en 2013", part: r?.part, fini: p => { if (r && p != null) { r.pos = p * r.max; r.dessiner(); } } });
@@ -456,7 +461,7 @@ function boucle(t) {
   requestAnimationFrame(boucle); const dt = Math.min(.05, (t - avantT) / 1000); avantT = t;
   if (vol) volSuite(t);
   if (cible && !vol) { const k = 1 - Math.exp(-dt * 6), q = { ...pose }; let reste = 0; for (const n of mode === "libre" ? ["a", "p"] : ["x", "y", "z", "a", "p"]) { q[n] += (cible[n] - q[n]) * k; reste += Math.abs(cible[n] - q[n]); } if (reste < 2e-5) cible = null; placer(q); }
-  fondre(dt);
+  fondre(dt); journal.vivre(dt, doux.matches);
   if (mode === "survol" && !vol) { const v = poseFlottante(t), k = doux.matches ? 1 : 1 - Math.exp(-dt * (doigts.size ? 5 : 2)), q = { ...pose }; let e = 0; for (const n of ["x", "y", "z", "a", "p"]) { const d = (v[n] - q[n]) * k; q[n] += d; e += Math.abs(d); } if (e > 1e-6) placer(q); }
   if (elan) { if (Math.abs(elan.v) < .03 || !elan.r.defiler(elan.v * dt * 1000)) elan = null; else elan.v *= Math.exp(-dt * 3.2); }
   if (mode === "libre" && !vol) {

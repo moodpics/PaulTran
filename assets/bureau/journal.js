@@ -129,6 +129,26 @@ CHAPITRES.forEach((c, i) => { DEBUT_CHAPITRE[i] = PAGES.length; const gros = c.p
 PAGES.push(dos);
 export const NB = PAGES.length - 1, pageChapitre = i => DEBUT_CHAPITRE[i];
 
+/* ---------- Le sommaire détaché ----------
+   Dès qu'on dépasse le sommaire, sa page se détache, rapetisse et reste à cheval sur le bord gauche du journal :
+   on change de chapitre en la touchant. Sur téléphone, elle se resserre en un marque-page (chiffre et année). */
+const chapitreDe = s => 2 * s >= NB ? -1 : DEBUT_CHAPITRE.findLastIndex(n => n <= 2 * s);
+const MARQUE = { large: { k: .62, l: .62 * LP, h: .62 * HP, bord: .028, W: 980, H: 1400 }, etroit: { l: .085, h: .42, bord: .016, W: 300, H: 1482 } };
+export const debordMarque = etroit => { const m = etroit ? MARQUE.etroit : MARQUE.large; return m.l - m.bord; };
+function dessinerMarque(x, etroit, ici) {
+  const { W: w, H: h } = etroit ? MARQUE.etroit : MARQUE.large; let z; x.save(); papier(x, w, h);
+  const fond = (X, Y, l, e, b) => { x.fillStyle = "rgba(35,34,34,.1)"; x.fillRect(X, Y, l, e); x.fillStyle = ENCRE; x.fillRect(X, Y, b, e); };
+  if (etroit) {
+    const c = (h - 132) / CHAPITRES.length; ecrire(x, "Sommaire", w / 2, 34, { taille: 62, style: "italic", align: "center", largeur: w }); filet(x, 24, 128, w - 48, 5);
+    z = CHAPITRES.map((q, i) => { const y = 132 + i * c; if (i === ici) fond(0, y, w, c, 14); ecrire(x, ROMAIN[i], w / 2, y + 34, { taille: 124, graisse: 500, align: "center", largeur: w }); ecrire(x, q.annees.match(/\d{4}/)?.[0] || "", w / 2, y + 172, { taille: 60, align: "center", largeur: w, couleur: GRIS }); if (i) filet(x, 24, y, w - 48, 2); return { r: [0, y, w, c], act: "chapitre", i }; });
+    z.push({ r: [0, 0, w, 132], act: "sommaire" });
+  } else {
+    const k = w / W; x.scale(k, k); if (ici >= 0) fond(0, 346 + ici * 306, W, 298, 22);
+    z = [...sommaire(x).map(q => ({ ...q, r: q.r.map(v => v * k) })), { r: [0, 0, w, 340 * k], act: "sommaire" }];
+  }
+  x.restore(); x.strokeStyle = "rgba(35,34,34,.55)"; x.lineWidth = 4; x.strokeRect(2, 2, w - 4, h - 4); return z;
+}
+
 /* ---------- Le journal en volume ---------- */
 export class Journal {
   constructor(scene, ombre, demander) {
@@ -151,7 +171,41 @@ export class Journal {
     g.setIndex(ix); g.setAttribute("uv", new T.BufferAttribute(uvA, 2)); const g2 = this.geo2 = new T.BufferGeometry(); g2.setIndex(ix); g2.setAttribute("position", g.attributes.position); g2.setAttribute("color", g.attributes.color); g2.setAttribute("uv", new T.BufferAttribute(uvB, 2));
     this.recto = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true })); this.verso = new T.Mesh(g2, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide }));
     for (const m of [this.recto, this.verso]) { m.visible = false; m.frustumCulled = false; this.groupe.add(m); }
+    /* Le sommaire détaché : p = 0 posé à sa place dans le journal, 1 rangé sur le côté ; op = présence */
+    const mq = this.marque = { g: new T.Group(), p: 0, butP: 0, op: 0, butOp: 0, x: 0, butX: 0, cle: "", zones: [], surPlace: false }, bas = () => new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    mq.page = new T.Mesh(bas(), new T.MeshBasicMaterial({ transparent: true })); mq.page.visible = false; mq.page.renderOrder = 21;
+    mq.ombre = new T.Mesh(bas(), new T.MeshBasicMaterial({ map: ombre, transparent: true, depthWrite: false })); mq.ombre.scale.set(1.42, 1, 1.42); mq.ombre.position.set(.02, -.0008, .014); mq.ombre.renderOrder = 20;
+    mq.g.add(mq.ombre, mq.page); mq.g.visible = false; this.groupe.add(mq.g);
+    { const [c, x] = toile(70, 100); papier(x, 70, 100); this.blanc = texture(c); }
     this.montrer(0);
+  }
+  /* Où doit être le sommaire quand on regarde la double page s (cote : page vue sur téléphone) */
+  marquer(s, etroit, cote) {
+    const m = this.marque, surPlace = s === 1 && (!etroit || !cote), voulu = s > 1 || (s === 1 && !surPlace), d = etroit ? MARQUE.etroit : MARQUE.large;
+    m.d = d; m.butX = (etroit && cote && s < this.maxS ? 0 : -LP) + d.bord - d.l / 2;
+    if (voulu) {
+      const ici = chapitreDe(s), cle = `${etroit} ${ici}`;
+      if (cle !== m.cle) { m.cle = cle; const [c, x] = toile(d.W, d.H); m.zones = dessinerMarque(x, etroit, ici); m.page.material.map?.dispose(); m.page.material.map = texture(c); m.page.material.needsUpdate = true; }
+      if (!m.op) { m.x = m.butX; m.p = m.surPlace ? 0 : 1; m.op = m.surPlace ? 1 : 0; }
+      m.butP = 1; m.butOp = 1;
+    } else if (m.op) { if (surPlace) m.butP = 0; else m.butOp = 0; }
+    m.surPlace = surPlace; this.placerMarque();
+  }
+  vivre(dt, net) {
+    const m = this.marque; if (!m.op && !m.butOp) return; const vers = (v, b, k) => net ? b : v < b ? Math.min(b, v + dt * k) : Math.max(b, v - dt * k);
+    const avant = m.p + m.op * 2 + m.x; m.p = vers(m.p, m.butP, .95); m.op = vers(m.op, m.butOp, 1.8); m.x = net || Math.abs(m.butX - m.x) < .0005 ? m.butX : m.x + (m.butX - m.x) * (1 - Math.exp(-dt * 5));
+    if (!m.butP && !m.p) m.op = m.butOp = 0;
+    if (avant !== m.p + m.op * 2 + m.x || m.tourne !== this.recto.visible) this.placerMarque();
+  }
+  placerMarque() {
+    const m = this.marque, { p, op, d } = m, e = p * p * p * (p * (6 * p - 15) + 10), mix = (a, b) => a + (b - a) * e; m.tourne = this.recto.visible;
+    m.g.visible = m.page.visible = op > 0; const g = this.gauche; if (g.userData.page?.n === 2) g.material.map = op > 0 ? this.blanc : g.userData.page.tex;
+    if (op > 0) {
+      m.g.position.set(mix(-LP / 2, m.x), .0165 + .05 * Math.sin(Math.PI * e), mix(0, -.012)); m.g.rotation.y = .035 * e; m.g.scale.set(mix(LP, d.l), 1, mix(HP, d.h));
+      m.page.material.opacity = op; m.ombre.material.opacity = .85 * op * Math.min(1, e * 3);
+      m.page.material.depthTest = m.ombre.material.depthTest = !m.tourne;      // la feuille qui tourne passe dessous
+    }
+    this.demander();
   }
   /* Texture d'une page ; dessinée tout de suite, puis complétée quand ses images arrivent */
   page(n) {
@@ -168,7 +222,7 @@ export class Journal {
     for (const [k, v] of this.memoire) { if (this.memoire.size <= 7) break; if (k === n || this.utilisees?.has(k)) continue; v.tex.dispose(); v.tex.image.width = 0; this.memoire.delete(k); }
     return p;
   }
-  poser(m, n) { const p = this.page(n); m.visible = !!p; if (p) { m.material.map = p.tex; m.material.needsUpdate = true; } m.userData.page = p; }
+  poser(m, n) { const p = this.page(n); m.visible = !!p; if (p) { m.material.map = p.tex; m.material.needsUpdate = true; } m.userData.page = p; if (m === this.gauche && this.marque) this.placerMarque(); }
   epaisseurs(s) { const t = .013, d = Math.max(.0004, t * (1 - s / this.maxS)), g = Math.max(.0004, t * s / this.maxS); return [g, d]; }
   montrer(s) {
     this.ouvert = s; this.utilisees = new Set([2 * s, 2 * s + 1]);
