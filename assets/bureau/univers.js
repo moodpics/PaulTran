@@ -86,7 +86,6 @@ const cadre = (src, l, h, x, y, z, ry, titre, toileNue) => {
   /* Thinh le dragon et Brigitte : au mur du fond, au-dessus du fauteuil, à la hauteur du triptyque */
   cadre("assets/bureau/img/dragon.jpg", 1.08, 1.08 * 1359 / 2048, 2.72, 1.76, PIECE.z1, Math.PI, "Thinh le dragon et Brigitte");
   /* Ses décorations, remises à Paris le 3 juillet 1992 : au mur du fond, entre la porte et le triptyque */
-  { const l = .46; cadre("assets/bureau/img/decorations.webp", l, l * 1720 / 1500, -1.75, 1.7, PIECE.z1, Math.PI, "Légion d'honneur et Mérite agricole"); }
   /* Les deux portraits, au mur de droite, juste à droite de l'étagère */
   cadre("assets/bureau/img/portrait-double.jpg", 1.5, 1.5 * 1025 / 2400, PIECE.x1, 1.75, 2.55, -Math.PI / 2, "Portraits dessinés de Paul Trân Van Thinh");
   /* La photo de famille, au mur de droite, à côté de la fenêtre et au-dessus de l'imprimante */
