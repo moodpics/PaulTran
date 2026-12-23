@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title data-en="Paul's office · Paul Trân Van Thinh">Le bureau de Paul · Paul Trân Van Thinh</title>
+<meta name="description" content="Site en hommage à Paul Trân Van Thinh : discours de la cérémonie et témoignages de ses proches.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/bureau/univers.css?v=1">
+<script src="assets/code.js?v=11"></script>
+<script src="assets/langue.js?v=1"></script>
+<script src="assets/contenu.js"></script>
+<!-- Augmenter ces numéros à chaque changement d'un fichier de assets/bureau/ -->
+<script type="importmap">
+{ "imports": {
+  "./assets/bureau/contenu.js": "./assets/bureau/contenu.js?v=1",
+  "./assets/bureau/crayon.js": "./assets/bureau/crayon.js?v=1",
+  "./assets/bureau/dessin.js": "./assets/bureau/dessin.js?v=1",
+  "./assets/bureau/journal.js": "./assets/bureau/journal.js?v=1",
+  "./assets/bureau/messages.js": "./assets/bureau/messages.js?v=1",
+  "./assets/bureau/objets.js": "./assets/bureau/objets.js?v=1",
+  "./assets/bureau/piece.js": "./assets/bureau/piece.js?v=1",
+  "./assets/bureau/rouleau.js": "./assets/bureau/rouleau.js?v=1",
+  "./assets/bureau/univers.js": "./assets/bureau/univers.js?v=1",
+  "./assets/bureau/three.module.min.js": "./assets/bureau/three.module.min.js?v=1"
+} }
+</script>
+<noscript><style>body>*{display:none!important}body::before{content:"Ce site nécessite JavaScript.";display:block;padding:40px;text-align:center}</style></noscript>
+</head>
+<body data-mode="attente">
+<h1 class="cache">Paul Trân Van Thinh, 5.02.1929 – 14.12.2026</h1>
+<canvas id="scene" role="img" aria-label="Le bureau de Paul : un journal posé sur la table, devant une fenêtre ouverte sur les étoiles"></canvas>
+<div id="reperes"></div>
+<nav id="zones" aria-label="Ce que l'on peut ouvrir ici"></nav>
+
+<button type="button" id="accueil">← Le bureau</button>
+<button type="button" id="promener">Se promener</button>
+
+<button type="button" id="refermer">✕ Fermer</button>
+<div id="document"><p id="titre" aria-live="polite"></p><a id="lien" rel="noopener"></a></div>
+<div id="lecture" class="cache" role="document" aria-label="Texte du document ouvert"></div>
+
+<div id="tourner">
+  <button type="button" id="prec" aria-label="Précédent">‹</button>
+  <span id="compte" aria-live="polite"></span>
+  <button type="button" id="suiv" aria-label="Suivant">›</button>
+</div>
+<div id="entree">
+  <button type="button" id="entrer">Se promener dans la pièce</button>
+  <a href="index.html" data-en="Classic version">Version classique</a>
+</div>
+<div id="manette" role="application" aria-label="Avancer dans la pièce"><i></i></div>
+<p id="aide"></p>
+
+<div id="panneau" role="dialog" aria-modal="true" aria-label="Lecture" hidden>
+  <button type="button" id="fermer">✕ Fermer</button>
+  <div id="contenu"></div>
+</div>
+<div id="attente">
+  <p data-en="The office is on its way…">Le bureau arrive…</p>
+  <a href="index.html" data-en="Go to the classic version">Aller à la version classique</a>
+</div>
+<script type="module">
+/* Le bureau ne se charge qu'une fois le code d'accès donné (assets/code.js retire alors « verrouille ») */
+const h = document.documentElement, ferme = () => h.classList.contains("verrouille");
+if (ferme()) await new Promise(ok => new MutationObserver((_, o) => { if (!ferme()) { o.disconnect(); ok(); } }).observe(h, { attributes: true, attributeFilter: ["class"] }));
+/* crayon.js et messages.js attendent chacun quelque chose avant d'être prêts : on les charge d'abord, car
+   Safari gère mal un tel module quand plusieurs autres l'importent en même temps */
+Promise.all([import("./assets/bureau/crayon.js"), import("./assets/bureau/messages.js")]).then(() => import("./assets/bureau/univers.js")).catch(e => { console.error(e); bureauImpossible(); });
+</script>
+<script>
+function bureauImpossible() { document.querySelector("#attente p").textContent = tr("Le bureau en 3D ne peut pas s'ouvrir sur cet appareil.", "The 3D office cannot open on this device."); }
+</script>
+<script nomodule>bureauImpossible();</script>
+</body>
+</html>

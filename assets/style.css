@@ -1090,3 +1090,18 @@ body.livre-europe .postit,body.livre-europe .vignette{box-shadow:0 2px 4px rgba(
 /* Post-its à peine transparents ici : les étoiles ne doivent pas gêner la lecture */
 body.livre-europe .postit:not(.postit-grand){background-color:rgba(255,255,255,.9)}
 @media (max-width:700px){body.livre-europe::after{width:86vmin}}
+
+/* Accueil : choix entre version classique et version interactive (bureau en 3D), en arrivant sur le site */
+.choix{display:none}
+html.au-choix .choix{display:flex;justify-content:center;gap:48px;max-width:800px;margin:18px auto 40px;padding:0 24px}
+html.au-choix .portes,html.au-choix .vers-bureau,html.au-choix .pied-nav{display:none}
+@media (min-width:761px){html.au-choix .hero-fond{max-width:min(980px,96vh)}}
+.vers-bureau{font-size:.95rem;border:1px solid var(--filet);border-radius:14px;padding:3px 12px;background:#fff}
+.vers-bureau:hover{border-color:var(--encre)}
+.portes:focus{outline:none}
+.choix-version{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;text-decoration:none;color:var(--encre)}
+.choix-version img{display:block;width:100%;height:auto;border:8px solid #fff;box-shadow:0 2px 14px rgba(0,0,0,.18);box-sizing:border-box;margin-bottom:10px;transition:box-shadow .25s}
+.choix-version:hover img,.choix-version:focus-visible img{box-shadow:0 6px 26px rgba(0,0,0,.32)}
+.choix-version:hover .porte-titre,.choix-version:focus-visible .porte-titre{background-size:100% 1px}
+.choix-version:focus-visible{outline:3px solid var(--encre);outline-offset:6px}
+@media (max-width:760px){html.au-choix .choix{gap:16px;margin:14px auto 34px;padding:0 16px}.choix-version img{border-width:4px;margin-bottom:6px}.choix-version .porte-titre{font-size:1.25rem;white-space:nowrap}.choix-version .porte-texte{font-size:1.05rem;white-space:normal;max-width:100%}.vers-bureau{font-size:.8rem;padding:2px 10px}}
