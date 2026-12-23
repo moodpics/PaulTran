@@ -1091,44 +1091,45 @@ body.livre-europe .postit,body.livre-europe .vignette{box-shadow:0 2px 4px rgba(
 body.livre-europe .postit:not(.postit-grand){background-color:rgba(255,255,255,.9)}
 @media (max-width:700px){body.livre-europe::after{width:86vmin}}
 
-/* Accueil : une page de journal (portrait et rubriques = version classique), puis son bureau en miniature
-   sur toute la largeur (= version interactive) */
-body:has(.une) header.site{position:absolute;top:0;right:0;left:0;z-index:2}
-.une{position:relative;z-index:1;box-sizing:border-box;width:min(94vw,860px,max(620px,96vh));margin:26px auto 0;padding:22px 40px 20px;text-align:center;font-family:var(--serif);background:linear-gradient(#fbfaf7,#fbfaf7 48%,#f4f2ed 50%,#faf9f5 53%,#fbfaf7);box-shadow:0 0 0 1px rgba(0,0,0,.05),5px 5px 0 -1px #eceae4,5px 5px 0 0 rgba(0,0,0,.14),0 14px 44px rgba(40,36,30,.24)}
-.une h1{margin:0;font-weight:500;line-height:1;font-size:clamp(2.5rem,min(8.6vw,9.4vh),4.6rem);white-space:nowrap}
-.une h1::after{display:none}
-.une h1 span{display:block}
-.une h1 .prenom{font-size:.5em;letter-spacing:.06em;font-weight:400;margin-bottom:.12em}
-.une-dates{display:flex;justify-content:space-between;gap:16px;margin:14px 0 0;padding:5px 0;border-top:7px double var(--encre);border-bottom:1px solid var(--encre);font-size:1.1rem;line-height:1.3}
-.une-portrait{aspect-ratio:2400/1000;margin-top:8px;background:url(portrait-double.jpg?v=13) center top/100% auto no-repeat;mix-blend-mode:multiply}
-.une-devise{margin:4px 0 0;font-style:italic;font-size:clamp(1rem,3.5vw,1.45rem);line-height:1.35}
-html.en .une-devise:not(.trad){font-size:1.05rem;color:var(--doux)}
-.une-rubriques{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,1fr);margin-top:12px;border-top:7px double var(--encre);padding-top:8px}
-.une nav.une-rubriques a.porte{margin:0}
-.une .porte{padding:8px 10px;min-width:0}
-.une .porte-titre{font-size:1.5rem;white-space:nowrap}
-.une .porte-texte{font-size:1.08rem;white-space:normal;max-width:100%}
-.vers-bureau{display:block;position:relative;margin-top:-70px;color:var(--encre);text-decoration:none;overflow:hidden}
-.vers-bureau img{display:block;width:100%;height:auto;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 90%,transparent);transition:transform 1.6s cubic-bezier(.3,0,.2,1);transform-origin:50% 55%}
-.vers-bureau-bouton{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);display:grid;gap:1px;padding:13px 38px 14px;border-radius:40px;text-align:center;white-space:nowrap;background:var(--encre);color:#fff;font-family:var(--serif);box-shadow:0 6px 26px rgba(0,0,0,.35)}
-.vers-bureau-bouton strong{font-weight:500;font-size:1.6rem;line-height:1.2}
-.vers-bureau-bouton span{font-style:italic;font-size:1.1rem;line-height:1.25}
-.vers-bureau:hover img,.vers-bureau:focus-visible img{transform:scale(1.035)}
-.vers-bureau:focus-visible{outline:none}.vers-bureau:focus-visible .vers-bureau-bouton{outline:3px solid var(--encre);outline-offset:4px}
-@media (prefers-reduced-motion:reduce){.vers-bureau img{transition:none}}
+/* Accueil. En arrivant de l'extérieur (html.au-choix) : la page d'origine en petit au milieu, son bureau dessous,
+   qui se fond dans la page vers les bords ; on choisit l'un ou l'autre. Ensuite, la page d'origine seule. */
+.vers-interactif{font-size:.95rem;border:1px solid var(--filet);border-radius:14px;padding:3px 12px;background:#fff}
+.vers-interactif:hover{border-color:var(--encre)}
+.portes:focus{outline:none}
+.univers,.choisir{display:none}
+.classique{view-transition-name:classique}
+.choisir-bouton{display:grid;gap:1px;padding:10px 32px 11px;border-radius:40px;text-align:center;white-space:nowrap;background:var(--encre);color:#fff;font-family:var(--serif);box-shadow:0 4px 18px rgba(0,0,0,.28);transition:box-shadow .3s}
+.choisir-bouton strong{font-weight:500;font-size:1.45rem;line-height:1.2}
+.choisir-bouton span{font-style:italic;font-size:1.05rem;line-height:1.25}
+  html.au-choix .vers-interactif,html.au-choix .pied-nav{display:none}
+  html.au-choix header.site{position:absolute;top:0;left:0;right:0}
+  html.au-choix .classique{position:relative;z-index:1;box-sizing:border-box;width:min(620px,70vh);margin:22px auto 0;padding:10px 12px 62px;background:#f7f6f2;border:1px solid rgba(0,0,0,.1);border-radius:4px;box-shadow:0 10px 40px rgba(40,36,30,.2);transition:transform .5s,box-shadow .5s}
+  html.au-choix .classique:hover{transform:translateY(-3px);box-shadow:0 16px 54px rgba(40,36,30,.28)}
+  html.au-choix .hero-fond{margin:0!important;padding:0;max-width:none}
+  html.au-choix .hero-fond .fond{background-color:transparent}
+  html.au-choix .hero-fond .citation{margin:-4px 0 0;font-size:min(1.08rem,3vw);padding:0}
+  html.au-choix .portes{flex-direction:row;margin:10px 0 0;padding:0;max-width:none}
+  html.au-choix .porte{padding:2px 6px;margin:0;min-width:0}
+  html.au-choix .porte+.porte{border-top:0;border-left:1px solid rgba(0,0,0,.14)}
+  html.au-choix .porte-titre{font-size:min(1.08rem,2.95vw);white-space:nowrap}
+  html.au-choix .citation-trad{font-size:min(1.05rem,3.2vw);line-height:1.3;margin:2px 0 0;white-space:nowrap}
+  html.au-choix .porte-texte{display:none}
+  html.au-choix .choisir{display:block;position:absolute;inset:0;text-decoration:none}
+  html.au-choix .choisir .choisir-bouton{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%)}
+  html.au-choix .univers{display:block;position:relative;max-width:min(1500px,150vh);margin:-6px auto 0;color:var(--encre);text-decoration:none}
+  html.au-choix .univers img{display:block;width:100%;height:auto;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 50% 52% at 50% 50%,#000 42%,transparent 98%);mask-image:radial-gradient(ellipse 50% 52% at 50% 50%,#000 42%,transparent 98%);transition:transform 1.6s cubic-bezier(.3,0,.2,1);transform-origin:50% 50%}
+  html.au-choix .univers:hover img,html.au-choix .univers:focus-visible img{transform:scale(1.035)}
+  html.au-choix .univers .choisir-bouton{position:absolute;left:50%;bottom:6%;transform:translateX(-50%)}
+  html.au-choix a:hover .choisir-bouton{box-shadow:0 6px 28px rgba(0,0,0,.5)}
+  html.au-choix .univers:focus-visible,html.au-choix .choisir:focus-visible{outline:none}
+  html.au-choix a:focus-visible .choisir-bouton{outline:3px solid var(--encre);outline-offset:4px}
 @media (max-width:760px){
-  .une{width:calc(100vw - 24px);margin-top:54px;padding:16px 16px 10px}
-  .une-dates{font-size:min(.86rem,3.45vw);white-space:nowrap;gap:8px;margin-top:10px}
-  .une-portrait{aspect-ratio:1600/1085;background-image:url(portrait-double-mobile.jpg?v=1)}
-  .une-devise{font-size:min(1.2rem,3.9vw);white-space:nowrap}
-  html.en .une-devise:not(.trad){font-size:min(1rem,3.5vw)}
-  .une-rubriques{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:8px;padding-top:4px}
-  .une .porte{padding:9px 4px}
-  .une .porte:first-child{grid-column:1/-1;border-bottom:1px solid rgba(0,0,0,.3)}
-  .une .porte+.porte{border-top:0}
-  .une .porte:last-child{border-left:1px solid rgba(0,0,0,.3)}
-  .une .porte-titre{font-size:min(1.4rem,5.5vw)}.une .porte:first-child .porte-titre{font-size:1.75rem}
-  .une .porte-texte{font-size:1rem}
-  .vers-bureau{margin-top:-22px}
-  .vers-bureau-bouton{bottom:5%;padding:11px 28px 12px}.vers-bureau-bouton strong{font-size:1.45rem}
+  .vers-interactif{font-size:.8rem;padding:2px 10px}
+  html.au-choix .classique{width:min(330px,82vw);margin-top:56px;padding:6px 8px 46px}
+  html.au-choix .univers{margin-top:2px;overflow:hidden}
+  html.au-choix .univers img{width:112%;margin-left:-6%}
+  html.au-choix .choisir-bouton{padding:8px 26px 9px}
+  html.au-choix .choisir-bouton strong{font-size:1.3rem}
+  html.au-choix .choisir-bouton span{font-size:1rem}
 }
+@media (prefers-reduced-motion:reduce){html.au-choix .classique,html.au-choix .univers img{transition:none}}
