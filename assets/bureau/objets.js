@@ -142,19 +142,19 @@ export function poserBequille({ rond, ajouter, poser }) {
   return { nom: "La béquille verte", c: [3.85, .5, 1.88], t: [.3, 1.05, .28], l: .66, h: 1.14, a: -Math.PI / 2 - .35, p: -.12 };
 }
 
-/* Les médailles, sur un présentoir de bois posé sur une petite table au bout du canapé. Le panneau de velours porte le dessin
-   (img/decorations.webp : couronnes, feuillages, légendes) ; croix, médaillons et rubans sont en volume par-dessus. */
-export const BOUT_DE_TABLE = { x: -1.72, z: 1.86, l: .5, p: .5, h: .58 };
-export function poserMedailles(scene, { boite, rond, ajouter, poser }, charger) {
-  const { x, z, l, p: prof, h } = BOUT_DE_TABLE, b = (mat, ...q) => boite(mat, ...q); b("noyer", l, .03, prof, x, h - .015, z, { e: .005 }); b("noyer", l - .08, .07, prof - .08, x, h - .065, z, { e: .004 }); b("noyer", l - .08, .02, prof - .08, x, .17, z, { e: .004 });
-  for (const X of [-1, 1]) for (const Z of [-1, 1]) b("noyer", .036, h - .03, .036, x + X * (l / 2 - .045), (h - .03) / 2, z + Z * (prof / 2 - .045), { e: .004 });
-  /* Le présentoir, incliné, tourné vers la fenêtre : k = un pixel du dessin en mètres */
-  const k = .00021, W = 1500, H = 1720, pw = W * k, ph = H * k, a = Math.PI, pen = -.3, m = poser(x, h, z + .02, 0, a).multiply(poser(0, .03, .06, pen)), B = (mat, w, hh, d, X, Y, Z, e = .003) => boite(mat, w, hh, d, X, Y, Z, { parent: m, e });
-  B("noyer", pw + .05, ph + .05, .014, 0, ph / 2, -.012); for (const s of [-1, 1]) { B("noyer", .02, ph + .05, .022, s * (pw / 2 + .012), ph / 2, 0); B("noyer", pw + .044, .02, .022, 0, ph / 2 + s * (ph / 2 + .012), 0); } boite("noyer", pw + .06, .024, .19, x, h + .012, z - .02, { e: .004 }); boite("noyer", .03, .3, .012, x, h + .15, z + .115, { r: [.12, 0, 0], e: .003 });
-  const carte = charger("assets/bureau/img/decorations.webp"), couleur = (o = {}) => crayon(new T.MeshLambertMaterial({ map: carte, emissive: 0x3a3a3a, side: T.DoubleSide, ...o }), "couleur", { ech: [1.5, 1.7] });
-  const pose = (g, mt, z0 = 0) => { const q = new T.Mesh(g, mt); q.applyMatrix4(m.clone().multiply(poser(0, 0, z0))); q.castShadow = true; scene.add(q); return q; }, px = (X, Y) => [(X - W / 2) * k, (H - Y) * k];
+/* Les médailles, au mur à gauche de la fenêtre, dans un cadre de bois. Le fond de velours porte le dessin
+   (img/decorations.webp : couronnes, feuillages, légendes) ; croix, médaillons et rubans sont en relief par-dessus. */
+export function poserMedailles(scene, { boite, ajouter, poser }, charger) {
+  /* k = un pixel du dessin en mètres ; RELIEF grossit l'épaisseur des pièces */
+  const x = -3.2, y = 1.68, z = -3 + .03, k = .00034, W = 1500, H = 1720, pw = W * k, ph = H * k, RELIEF = 2.6, m0 = poser(x, y - ph / 2, z), m = m0.clone().multiply(new T.Matrix4().makeScale(1, 1, RELIEF));
+  const B = (w, hh, d, X, Y, Z) => boite("noyer", w, hh, d, X, Y, Z, { parent: m0, e: .003 });
+  B(pw + .05, ph + .05, .02, 0, ph / 2, -.014); for (const s of [-1, 1]) { B(.028, ph + .072, .05, s * (pw / 2 + .018), ph / 2, .004); B(pw + .064, .028, .05, 0, ph / 2 + s * (ph / 2 + .018), .004); }
+  const carte = charger("assets/bureau/img/decorations.webp"), couleur = (o = {}) => crayon(new T.MeshLambertMaterial({ map: carte, emissiveMap: carte, emissive: 0x808080, side: T.DoubleSide, ...o }), "couleur", { ech: [1.5, 1.7] });
+  /* Sous chaque pièce, son ombre portée sur le velours, à plat et décalée */
+  const ombre = new T.MeshBasicMaterial({ color: 0x14151a, transparent: true, opacity: .42, depthFunc: T.LessDepth, side: T.DoubleSide });
+  const pose = (g, mt, z0 = 0) => { const q = new T.Mesh(g, mt); q.applyMatrix4(m.clone().multiply(poser(0, 0, z0))); q.castShadow = true; scene.add(q); if (z0 || g.type !== "PlaneGeometry") { const o = new T.Mesh(g, ombre); o.applyMatrix4(m0.clone().multiply(new T.Matrix4().makeTranslation(.0045, -.006, .0012)).multiply(new T.Matrix4().makeScale(1, 1, 1e-6))); scene.add(o); } return q; }, px = (X, Y) => [(X - W / 2) * k, (H - Y) * k];
   const uvImage = g => { const q = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < q.count; i++) u.setXY(i, q.getX(i) / (W * k) + .5, q.getY(i) / (H * k)); return g; };
-  pose(new T.PlaneGeometry(pw, ph).translate(0, ph / 2, 0), couleur({ emissive: 0x555555 }));
+  pose(new T.PlaneGeometry(pw, ph).translate(0, ph / 2, 0), couleur({ emissive: 0xa8a8a8 }));
   const forme = pts => new T.Shape(pts.map(([X, Y]) => new T.Vector2(...px(X, Y))));
   /* Rubans : l'étoffe, un peu bombée */
   const bombe = (g, f) => { const q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, q.getZ(i) + f(q.getX(i) / k + W / 2, H - q.getY(i) / k)); g.computeVertexNormals(); return g; };
@@ -162,19 +162,19 @@ export function poserMedailles(scene, { boite, rond, ajouter, poser }, charger) 
   pose(etoffe([[254, 94], [577, 94], [577, 470], [440, 562], [392, 562], [254, 470]]), couleur(), .0025);
   pose(etoffe([[612, 162], [702, 95], [812, 95], [900, 212], [985, 390], [1036, 535], [972, 562], [840, 445], [715, 312]]), couleur(), .002); pose(etoffe([[1042, 545], [1028, 480], [1075, 360], [1150, 212], [1232, 95], [1336, 95], [1405, 142], [1405, 208], [1330, 310], [1205, 440], [1072, 562]]), couleur(), .0048);
   const uni = (c, e = 0x222222) => crayon(new T.MeshLambertMaterial({ map: carteUnie(), color: c, emissive: e }), "couleur", { ech: [1, 1] });
-  const email = uni(0xf6f4ee, 0x4a4a48), or = uni(0xd9a93a, 0x4a3408), argent = uni(0xb9bcc2, 0x3a3b3e), vert = uni(0x2f8a4c, 0x0c3018);
+  const email = uni(0xf6f4ee, 0x7c7b76), or = uni(0xd9a93a, 0x6e4f12), argent = uni(0xb9bcc2, 0x5a5c60), vert = uni(0x2f8a4c, 0x174a28);
   /* Une croix à n branches doubles, bordée de métal, avec ses boules et son médaillon */
   const croix = (cx, cy, n, R, da, creux, r0, demi, metal, couronne, feuille) => {
     const [X, Y] = px(cx, cy), branche = (marge, ep, z0, mt) => { for (let i = 0; i < n; i++) { const t = i * 2 * Math.PI / n, f = (r, w) => { const A = t + w; return new T.Vector2(X + Math.sin(A) * r * k, Y + Math.cos(A) * r * k); }, s = new T.Shape([f(r0, demi / r0), f(R - marge * 1.9, da - marge / R * .9), f(creux - marge, 0), f(R - marge * 1.9, -da + marge / R * .9), f(r0, -demi / r0)]); pose(new T.ExtrudeGeometry(s, { depth: ep, bevelEnabled: true, bevelSize: .0008, bevelThickness: .0011, bevelSegments: 3 }), mt, z0); } };
     branche(0, .0022, .004, metal); branche(9, .0012, .0072, email);
     for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const A = i * 2 * Math.PI / n + s * da, g = new T.SphereGeometry(13 * k, 16, 12); g.translate(X + Math.sin(A) * R * k, Y + Math.cos(A) * R * k, .006); pose(g, metal); }
-    const rm = r0 * 1.02 * k, d = new T.CylinderGeometry(rm, rm * 1.04, .004, 48); d.rotateX(Math.PI / 2); d.translate(X, Y, .0095); pose(d, or); const c = new T.CircleGeometry(rm * .98, 48); c.translate(X, Y, .0117); pose(uvImage(c), couleur({ emissive: 0x555555 })); const an = new T.TorusGeometry(rm * .99, .0009, 8, 48); an.translate(X, Y, .0115); pose(an, or);
+    const rm = r0 * 1.02 * k, d = new T.CylinderGeometry(rm, rm * 1.04, .004, 48); d.rotateX(Math.PI / 2); d.translate(X, Y, .0095); pose(d, or); const c = new T.CircleGeometry(rm * .98, 48); c.translate(X, Y, .0117); pose(uvImage(c), couleur({ emissive: 0xa8a8a8 })); const an = new T.TorusGeometry(rm * .99, .0009, 8, 48); an.translate(X, Y, .0115); pose(an, or);
     /* La couronne de la bélière */
     const [cX, cY] = px(couronne[0], couronne[1]); for (let i = 0; i < 22; i++) { const A = i * Math.PI / 11, g = new T.SphereGeometry(1, 10, 8); g.scale(6.5 * k, 15 * k, .0013); g.rotateZ(i % 2 ? .5 : -.5); g.translate(0, (couronne[2] + (i % 2 ? 6 : -6)) * k, 0); g.rotateZ(-A); g.translate(cX, cY, .0062); pose(g, feuille); }
     const an2 = new T.TorusGeometry(17 * k, .0011, 8, 26); an2.rotateY(.5); an2.translate(cX, cY + couronne[2] * k + .003, .007); pose(an2, metal);
   };
   croix(415, 898, 5, 203, .361, 161, 66, 26, argent, [418, 637, 58], vert); croix(1020, 925, 6, 293, .302, 230, 88, 32, or, [1020, 597, 52], or);
-  return { nom: "Légion d'honneur et Mérite agricole", c: [x, h + .2, z - .02], t: [.4, .44, .26], l: .46, h: .44, a, p: pen + .06 };
+  return { nom: "Légion d'honneur et Mérite agricole", c: [x, y, z + .04], t: [pw + .16, ph + .16, .16], l: pw + .12, h: ph + .12, a: 0, p: 0 };
 }
 let unie; const carteUnie = () => unie ||= (() => { const [c, g] = toile(64, 64); g.fillStyle = "#fff"; g.fillRect(0, 0, 64, 64); return texture(c, true); })();
 

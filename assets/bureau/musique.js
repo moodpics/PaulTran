@@ -2,6 +2,6 @@
    Spotify (dans Spotify : Partager, Copier le lien), puis augmenter les ?v= dans bureau.html.
    La même adresse peut servir aux deux radios. Vide : la radio dit que la musique arrive bientôt. */
 export const RADIOS = {
-  bureau: "",
-  cuisine: ""
+  bureau: "https://open.spotify.com/playlist/4YZqZSnvcMQXurufb6rVmG",
+  cuisine: "https://open.spotify.com/playlist/4YZqZSnvcMQXurufb6rVmG"
 };
