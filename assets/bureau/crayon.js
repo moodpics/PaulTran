@@ -23,10 +23,15 @@ float mine(float d, vec2 q, float a) {
 /* Le dessin s'efface vers les bords de l'écran, comme sur la feuille de l'album */
 float bords() { vec2 p = gl_FragCoord.xy / uTaille * 2. - 1.; p *= p; return 1. - .8 * smoothstep(.75, 1.9, p.x + p.y * .8); }
 vec2 surFace() { vec3 n = abs(vFace); return n.y > n.x && n.y > n.z ? vLieu.xz : n.x > n.z ? vLieu.zy : vLieu.xy; }
+/* Dorure usée : des plaques irrégulières, de 0 à 1 */
+float hasard(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float nuage(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 e = vec2(0., 1.);
+  return mix(mix(mix(hasard(i), hasard(i + e.yxx), f.x), mix(hasard(i + e.xyx), hasard(i + e.yyx), f.x), f.y), mix(mix(hasard(i + e.xxy), hasard(i + e.yxy), f.x), mix(hasard(i + e.xyy), hasard(i + e.yyy), f.x), f.y), f.z); }
+float usure(vec3 p) { float v = .5 * nuage(p) + .25 * nuage(p * 2.1 + 3.) + .15 * nuage(p * 4.3 + 5.) + .1 * nuage(p * 9.1 + 9.); return clamp((v - .5) * 1.9 + .5, .02, .98); }
 const vec3 PAPIER = vec3(.984, .980, .973), MINE = vec3(.125, .122, .122);
 `;
 /* sorte : "face" (hachures en biais), "fil" (dans le sens du bois), "image" (ciel, planètes), "trait" (contours), "ombre",
-   "laque" (le Bouddha : graphite noir et crayon doré),
+   "laque" (le Bouddha : graphite noir, dorure usée au crayon doré),
    "couleur" (dehors : le crayon de couleur, qui garde les teintes de l'image).
    net : part de l'image gardée lisse sous les hachures, pour que les détails restent lisibles */
 export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1], net = 0 } = {}) {
@@ -36,7 +41,7 @@ export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1
     : sorte === "ombre" ? `gl_FragColor = vec4(MINE, mine(gl_FragColor.a * .95 * ${f}, ${q}, ${a}) * bords());`
     : sorte === "laque" ? `vec3 n = normalize(vFace); float b = bords(), creux = vColor.g * vColor.g, jour = clamp(dot(n, normalize(vec3(.25, .62, -.75))), 0., 1.), reflet = pow(clamp(dot(n, normalize(vec3(.42, .5, -.76))), 0., 1.), 14.);
       float g = (.12 + .88 * jour) * mix(.35, 1., creux), dn = clamp(1.02 - .3 * g - .5 * reflet * creux, 0., 1.) * b, dd = clamp(1.12 - 1.15 * g, 0., 1.) * b;
-      vec3 noir = mix(PAPIER, MINE, mix(mine(dn, ${q}, ${a}), dn, .5)), dore = mix(mix(PAPIER, vec3(.95, .79, .42), b * (1. - .5 * reflet)), vec3(.27, .165, .04), mix(mine(dd, ${q}, ${a}), dd, .5)); gl_FragColor.rgb = mix(noir, dore, smoothstep(.35, .65, vColor.r));`
+      vec3 noir = mix(PAPIER, MINE, mix(mine(dn, ${q}, ${a}), dn, .5)), dore = mix(mix(PAPIER, mix(vec3(.96, .78, .36), vec3(.70, .60, .45), smoothstep(.5, .62, usure(vLieu * 13. + 7.)) * .75), b * (1. - .5 * reflet)), vec3(.27, .165, .04), mix(mine(dd, ${q}, ${a}), dd, .5)); gl_FragColor.rgb = mix(noir, dore, smoothstep(-.035, .035, vColor.r - usure(vLieu * 21.)));`
     : `float d = clamp((1. - dot(gl_FragColor.rgb, vec3(.3, .59, .11))) * ${f}, 0., 1.); d = max(0., d * 1.1 - .1) * bords(); gl_FragColor.rgb = mix(PAPIER, MINE, mix(mine(d, ${q}, ${a}), d * .85, ${net.toFixed(2)}));`;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, ecran);

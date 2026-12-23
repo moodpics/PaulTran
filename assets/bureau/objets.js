@@ -124,14 +124,14 @@ export function poserNikon(scene, x, y, z, { boite, ajouter, poser }) {
   return { nom: "L'appareil photo Nikon", c: [x, y + .055, z], t: [.16, .13, .2], l: .3, h: .19, a: -Math.PI / 2, p: -.12 };
 }
 
-/* Le Bouddha noir et doré, sur son petit meuble, dans l'angle entre le mur des mots et la porte.
+/* Le Bouddha noir à la dorure usée, d'après celui de la famille, sur son petit meuble, dans l'angle entre le mur des mots et la porte.
    La statue est modelée à part (img/bouddha.bin) ; elle arrive un peu après le reste. */
-export const BOUDDHA = { x: -3.64, z: 3.24, a: 2.356, h: .74, k: .46 };
+export const BOUDDHA = { x: -3.64, z: 3.24, a: 2.356, h: .74, k: .53 };
 export function poserBouddha(scene, { boite, rond, poser }, pret) {
   const { x, z, a, h, k } = BOUDDHA, m = poser(x, 0, z, 0, a), b = (mat, l, H, p, X, Y, Z, e = .004) => boite(mat, l, H, p, X, Y, Z, { parent: m, e });
   b("noyer", .52, .035, .42, 0, h - .0175, 0); b("noyer", .46, .15, .36, 0, h - .11, 0); b("chene", .38, .1, .015, 0, h - .11, .183); rond("laiton", .011, .011, .02, 0, h - .11, .2, { r: [Math.PI / 2, 0, 0], parent: m, e: .0015 });
   for (const X of [-1, 1]) for (const Z of [-1, 1]) b("noyer", .042, h - .18, .042, X * .208, (h - .18) / 2, Z * .158); b("noyer", .44, .022, .34, 0, .17, 0);
-  fetch("assets/bureau/img/bouddha.bin").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(d => {
+  fetch("assets/bureau/img/bouddha.bin?v=2").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(d => {
     const [n, t] = new Uint32Array(d, 0, 2), g = new T.BufferGeometry(); let o = 8; const lire = (Type, q) => { const v = new Type(d, o, q); o += v.byteLength; return v; };
     g.setAttribute("position", new T.BufferAttribute(Float32Array.from(lire(Int16Array, n * 3), v => v / 25000), 3)); g.setIndex(new T.BufferAttribute(lire(Uint16Array, t * 3), 1)); g.setAttribute("normal", new T.BufferAttribute(lire(Int8Array, n * 3), 3, true));
     const or = lire(Uint8Array, n), creux = lire(Uint8Array, n), c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c[i * 3] = or[i] / 255; c[i * 3 + 1] = creux[i] / 255; } g.setAttribute("color", new T.BufferAttribute(c, 3));
