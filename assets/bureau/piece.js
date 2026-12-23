@@ -2,7 +2,7 @@
    x : gauche (-) → droite (+) ; z : fenêtre (-) → fond (+) ; y : hauteur. */
 import * as T from "./three.module.min.js";
 import { lavis, bois, texture, toile, alea, ombre } from "./dessin.js";
-import { poserObjets, poserNikon, poserCanape, CANAPE } from "./objets.js";
+import { poserObjets, poserNikon, poserCanape, poserBouddha, CANAPE } from "./objets.js";
 import { crayon } from "./crayon.js";
 
 export const PIECE = { x0: -4, x1: 4, z0: -3, z1: 3.6, h: 3.1 };
@@ -10,7 +10,7 @@ export const PIECE = { x0: -4, x1: 4, z0: -3, z1: 3.6, h: 3.1 };
 export const ORDI = { x: -1.09, z: -2.6, r: .3, k: 1.34 };
 export const BUREAU = { y: .76, x0: -1.5, x1: 1.5, z0: -2.96, z1: -1.92 };
 /* Meubles qu'on ne traverse pas : [x0, x1, z0, z1] */
-export const OBSTACLES = [[-1.5, 1.5, -3, -1.92], [3.35, 4, -1.5, 1.5], [2.1, 3.5, 1.95, 3.35], [-.3, .3, -1.75, -1.1], [3.4, 4, -2.72, -1.88], [-3.75, -2.95, -2.9, -2.2], [CANAPE.x - CANAPE.l / 2, CANAPE.x + CANAPE.l / 2, CANAPE.z - CANAPE.p / 2, CANAPE.z + CANAPE.p / 2]];
+export const OBSTACLES = [[-1.5, 1.5, -3, -1.92], [3.35, 4, -1.5, 1.5], [2.1, 3.5, 1.95, 3.35], [-.3, .3, -1.75, -1.1], [3.4, 4, -2.72, -1.88], [-3.75, -2.95, -2.9, -2.2], [-4, -3.29, 2.89, 3.6], [CANAPE.x - CANAPE.l / 2, CANAPE.x + CANAPE.l / 2, CANAPE.z - CANAPE.p / 2, CANAPE.z + CANAPE.p / 2]];
 
 const lots = {}, M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler();
 function ajouter(mat, geo, m) {
@@ -105,7 +105,7 @@ export function construirePiece(scene, charger, demander) {
   rond("laiton", .075, .08, .02, -.6, b.y + .01, -2.8, { e: .003 }); rond("laiton", .008, .008, .4, -.6, b.y + .2, -2.8, { e: 0 });
   rond("vert", .05, .13, .12, -.6, b.y + .43, -2.8, { e: .004 });
 
-  const outils = { boite, rond, ajouter, poser }, objets = poserObjets(scene, b, outils); poserCanape(outils);
+  const outils = { boite, rond, ajouter, poser }, objets = poserObjets(scene, b, outils); poserCanape(outils); objets.push(poserBouddha(scene, outils, () => { scene.userData.ombrer?.(); demander(); }));
 
   /* Chaise, devant le bureau, un peu de biais */
   const ch = poser(0, 0, -1.42, 0, .42);

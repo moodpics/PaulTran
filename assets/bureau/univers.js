@@ -19,7 +19,7 @@ const ECRIRE = { texte: "Écrire un message", href: "mots-souvenirs.html" };
 const canvas = $("scene");
 const rendu = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
 rendu.shadowMap.enabled = true; rendu.shadowMap.type = T.PCFSoftShadowMap; rendu.shadowMap.autoUpdate = false; rendu.shadowMap.needsUpdate = true;
-const scene = new T.Scene(); scene.background = new T.Color("#fbfaf8");
+const scene = new T.Scene(); scene.background = new T.Color("#fbfaf8"); scene.userData.ombrer = () => { rendu.shadowMap.needsUpdate = true; };
 const cam = new T.PerspectiveCamera(60, 1, .03, 130); cam.rotation.order = "YXZ";
 let mode = "attente", sale = true;
 const demander = () => { sale = true; };
@@ -449,7 +449,7 @@ function reperes() {
     const p = mode === "survol" && devant || p0; tmp.copy(p).project(cam); const vu = tmp.z < 1 && Math.abs(tmp.x) < 1, ecart = Math.atan2(-(p.x - pose.x), -(p.z - pose.z)) - pose.a, gauche = Math.sin(ecart) > 0, haut = mode === "survol";
     /* Hors champ : l'étiquette attend au bord de l'écran, du côté où il faut se tourner */
     const nom = vu ? b.dataset.nom : gauche ? `‹ ${b.dataset.nom}` : `${b.dataset.nom} ›`; if (b.textContent !== nom) b.textContent = nom;
-    const l = b.offsetWidth, x = vu ? Math.max(l / 2 + 8, Math.min(W - l / 2 - 8, (tmp.x + 1) / 2 * W)) : gauche ? l / 2 + 8 : W - l / 2 - 8; let y = vu ? Math.max(100, Math.min(H - 180, (1 - tmp.y) / 2 * H - (haut && devant ? -30 : 24))) : H * (haut && etroit ? .2 : .42);
+    const l = b.offsetWidth, x = vu ? Math.max(l / 2 + 8, Math.min(W - l / 2 - 8, (tmp.x + 1) / 2 * W)) : gauche ? l / 2 + 8 : W - l / 2 - 8; let y = vu ? Math.max(100, Math.min(H - 180, (1 - tmp.y) / 2 * H - (haut && devant ? -30 : 24))) : H * (etroit ? haut ? .2 : .17 : .42);
     for (const q of places) if (Math.abs(q.x - x) < (q.l + l) / 2 + 6 && Math.abs(q.y - y) < 50) y = q.y + 52; places.push({ x, y, l });
     b.style.transform = `translate(${x - l / 2}px, ${y - 22}px)`;
   }
