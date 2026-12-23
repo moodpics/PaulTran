@@ -1,6 +1,7 @@
 /* Se déplacer dans le bureau de Paul : caméra, doigts, clavier, et ce qui s'ouvre quand on touche. */
 import * as T from "./three.module.min.js";
-import { construirePiece, PIECE, OBSTACLES, BUREAU, ORDI } from "./piece.js";
+import { construirePiece, PIECE, OBSTACLES, BUREAU, ORDI, CUISINE, PORTE, OBSTACLES_CUISINE } from "./piece.js";
+import { RADIOS } from "./musique.js";
 import { Rouleau, blocsDe } from "./rouleau.js";
 import { CANAPE } from "./objets.js";
 import { Journal, LP, HP, NB, pageChapitre, debordMarque } from "./journal.js";
@@ -52,8 +53,9 @@ const zonesFeuille = []; let feuilleDiscours;
 }
 /* Les objets de Paul : on les touche pour s'en approcher ; le canapé, pour s'y asseoir */
 const invisible = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-const toucheur = ([l, h, p], c, a, act) => { const m = new T.Mesh(new T.BoxGeometry(l, h, p), invisible); m.position.set(...c); m.rotation.y = a; scene.add(m); cibles.push({ mesh: m, act }); };
-for (const o of piece.objets) toucheur(o.t, o.c, o.p < -.5 ? o.a : 0, () => mode === "objet" && vue.o === o ? entrer() : allerObjet(o));
+const toucheur = ([l, h, p], c, a, act, cuisine) => { const m = new T.Mesh(new T.BoxGeometry(l, h, p), invisible); m.position.set(...c); m.rotation.y = a; scene.add(m); cibles.push({ mesh: m, act, cuisine }); };
+for (const o of piece.objets) toucheur(o.t, o.c, o.p < -.5 ? o.a : 0, () => mode === "objet" && vue.o === o ? entrer() : allerObjet(o), o.cuisine);
+toucheur([PORTE.x1 - PORTE.x0, PORTE.h, .1], [(PORTE.x0 + PORTE.x1) / 2, PORTE.h / 2, PORTE.z - .06], 0, () => dansCuisine() ? sortirCuisine() : allerCuisine());
 toucheur([CANAPE.l, .8, CANAPE.p], [CANAPE.x, .42, CANAPE.z], 0, asseoir);
 const nomDe = m => [m.prenom, m.nom].filter(Boolean).join(" ").trim();
 const dateFr = d => d ? new Date(d + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
@@ -204,16 +206,43 @@ function poseFlottante(t) {
   const lat = f.x + f.hx * .5 + k * .018 * Math.sin(s * .43), av = f.r, haut = f.y - f.hy * .3 + k * .02 * Math.sin(s * .61);
   return { x: Math.max(-1.6, Math.min(1.8, b.x + Math.cos(a) * lat - Math.sin(a) * av * Math.cos(p))), y: Math.max(1.12, Math.min(2.6, b.y + haut + Math.sin(p) * av)), z: Math.max(-1.95, Math.min(.2, b.z - Math.sin(a) * lat - Math.cos(a) * av * Math.cos(p))), a: a + k * .006 * Math.sin(s * .37), p: p + k * .006 * Math.sin(s * .52 + 1) };
 }
-function allerSurvol(duree = 1900) { Object.assign(flotte, { a: 0, p: 0, hx: 0, hy: 0, x: 0, y: 0, r: 0, t0: Infinity }); vue = null; changer("survol"); voler(survol(), duree, () => { flotte.t0 = performance.now(); demander(); }); }
+function allerSurvol(duree = 1900) { if (dansCuisine()) return sortirCuisine(() => allerSurvol(duree)); if (!poste) eteindre(); Object.assign(flotte, { a: 0, p: 0, hx: 0, hy: 0, x: 0, y: 0, r: 0, t0: Infinity }); vue = null; changer("survol"); voler(survol(), duree, () => { flotte.t0 = performance.now(); demander(); }); }
 function allerJournal() { vue = vueJournal(); changer(journal.ouvert ? "journal" : "une"); voler(cadrer(vue)); }
 function allerFeuille() { vue = vueFeuille(); changer("feuille"); voler(cadrer(vue), mode === "libre" ? 1700 : 1200); }
-function allerObjet(o) { vue = vueObjet(o); changer("objet"); voler(cadrer(vue), 1400, () => aider(o.nom)); }
+function allerObjet(o) { vue = vueObjet(o); changer("objet"); voler(cadrer(vue), 1400, () => { if (o.radio) ecouter(o.radio); else aider(o.nom); }); if (!o.radio && !poste) eteindre(); }
 let assis = false;
 function asseoir() { if (assis) return; vue = null; if (mode !== "libre") changer("libre"); voler({ x: CANAPE.x, y: 1.12, z: CANAPE.z - .12, a: 0, p: .06 }, 1900, () => { assis = true; aider("Avancez pour vous relever"); }); }
 function seLever() { assis = false; voler({ ...pose, y: HAUT, z: CANAPE.z - CANAPE.p / 2 - .4 }, 900); }
 const bordMur = () => { const z = mots.map(m => m.z); return [Math.min(...z), Math.max(...z)]; };
 function allerMur(z) { const [a, b] = bordMur(); vue = vueMur(z ?? (etroit ? b : (a + b) / 2)); motVu = -1; changer("mur"); voler(cadrer(vue), 2600, () => aider(etroit ? "Glissez de côté pour longer le mur, de haut en bas pour lire un mot" : "Glissez de côté pour longer le mur, touchez un mot pour y entrer")); }
-function entrer() { const depuis = mode; vue = null; changer("libre"); const mur = depuis === "mur"; voler(mur ? { ...pose, y: HAUT, p: 0 } : { x: .1, y: HAUT, z: etroit ? 1.1 : .5, a: 0, p: -.13 }, mur ? 500 : 2200, () => aider(matchMedia("(pointer: coarse)").matches ? "Poussez le rond pour avancer, glissez ailleurs pour regarder" : "Flèches pour avancer, souris pour regarder")); }
+/* ---------- La cuisine secrète ---------- */
+const xPorte = (PORTE.x0 + PORTE.x1) / 2, dansCuisine = (p = pose) => p.z > PORTE.z, SEUIL = { x: xPorte, y: HAUT, z: 2.85, a: Math.PI, p: -.02 }, ENTREE = { x: xPorte + .03, y: HAUT, z: 4.2, a: Math.PI + .42, p: -.12 };
+const entree = () => ({ ...ENTREE, a: ENTREE.a + (etroit ? .3 : 0) });      // sur un écran étroit, on se tourne davantage vers le dragon
+/* On se place devant la porte, elle s'ouvre, puis on entre */
+function allerCuisine() {
+  vue = null; if (mode !== "libre") changer("libre"); piece.porte.approcher(); const loin = Math.hypot(pose.x - SEUIL.x, pose.z - SEUIL.z);
+  voler(SEUIL, loin < .5 ? 500 : 900 + loin * 260, () => { piece.porte.ouvrir(true); voler({ ...SEUIL, z: SEUIL.z + .05 }, 700, () => voler(entree(), 2100, () => aider("La cuisine secrète"))); });
+}
+/* Ressortir par la porte, puis continuer (suite) */
+function sortirCuisine(suite = () => {}) {
+  vue = null; if (mode !== "libre") changer("libre"); const dehors = () => voler({ ...SEUIL, a: 0, z: 2.75 }, 1300, suite);
+  if (pose.x > xPorte + .35 || pose.z > 5) voler({ ...ENTREE, a: 0, p: -.05 }, 1000, dehors); else dehors();
+}
+/* La porte s'ouvre quand on arrive devant en marchant, et se referme derrière soi */
+function veillerPorte() { const d = Math.hypot(pose.x - xPorte, pose.z - PORTE.z); if (dansCuisine() || (mode === "libre" && d < 1.35 && !vol)) piece.porte.ouvrir(true); else if (d > 2.1 || mode === "survol") { if (piece.porte.but) piece.porte.ouvrir(false); } if (mode === "libre" && d < 3.2) piece.porte.approcher(); }
+
+/* ---------- Les radios ---------- */
+/* Le lecteur de Spotify n'est chargé que lorsqu'on touche une radio ; il continue de jouer pendant qu'on se promène */
+let poste = null;
+function ecouter(nom) {
+  const q = (RADIOS[nom] || "").match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|track|artist|episode|show)\/(\w+)/), r = $("radio"), src = q && `https://open.spotify.com/embed/${q[1]}/${q[2]}?utm_source=generator&theme=0`; r.hidden = false;
+  if (src && poste === src) return; poste = src || null; $("lecteur").replaceChildren();
+  if (!src) { const p = document.createElement("p"); p.textContent = "La musique arrive bientôt."; $("lecteur").append(p); return; }
+  const f = document.createElement("iframe"); f.title = "Lecteur Spotify"; f.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"; f.src = src; $("lecteur").append(f);
+}
+function eteindre() { poste = null; $("radio").hidden = true; $("lecteur").replaceChildren(); }
+$("eteindre").onclick = eteindre;
+function entrer() { const depuis = mode; if (dansCuisine()) { vue = null; changer("libre"); return voler(entree(), 1500); } vue = null; changer("libre"); const mur = depuis === "mur"; voler(mur ? { ...pose, y: HAUT, p: 0 } : { x: .1, y: HAUT, z: etroit ? 1.1 : .5, a: 0, p: -.13 }, mur ? 500 : 2200, () => aider(matchMedia("(pointer: coarse)").matches ? "Poussez le rond pour avancer, glissez ailleurs pour regarder" : "Flèches pour avancer, souris pour regarder")); }
 function aider(t) { $("aide").textContent = t; $("aide").classList.add("vu"); clearTimeout(minuterieAide); minuterieAide = setTimeout(() => $("aide").classList.remove("vu"), 6000); }
 
 function tournerVers(s, c = 1) {
@@ -344,11 +373,11 @@ const titreDe = html => new DOMParser().parseFromString(html, "text/html").query
 const recitDoc = r => ({ texte: RECIT, entete: "L'histoire d'une vie", sous: "par Paul Trân lui-même, en 2013", part: r?.part, fini: p => { if (r && p != null) { r.pos = p * r.max; r.dessiner(); } } });
 const rayon = new T.Raycaster(), solPlan = new T.Plane(new T.Vector3(0, 1, 0), 0);
 const viserEcran = (x, y) => rayon.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), cam);
-function sous(x, y) { viserEcran(x, y); const t = rayon.intersectObjects(cibles.filter(c => c.mesh.visible).map(c => c.mesh), false)[0]; return t && { ...t, cible: cibles.find(c => c.mesh === t.object) }; }
+function sous(x, y) { viserEcran(x, y); const ici = dansCuisine(), t = rayon.intersectObjects(cibles.filter(c => c.mesh.visible && (ici ? c.cuisine || c.mesh.position.z === PORTE.z - .06 : !c.cuisine)).map(c => c.mesh), false)[0]; return t && { ...t, cible: cibles.find(c => c.mesh === t.object) }; }
 function toucher(x, y) {
   if (occupe()) return; if (mode === "doc") return toucherDoc(x, y); const t = sous(x, y);
   if (t && !(mode === "libre" && t.distance > 7)) return t.cible.act(t.uv);
-  if (mode === "libre") { const p = rayon.ray.intersectPlane(solPlan, new T.Vector3()); if (p && rayon.ray.origin.distanceTo(p) < 8 && libre(p.x, p.z)) assis = false, voler({ ...pose, y: HAUT, x: p.x, z: p.z }, 600 + 480 * Math.hypot(p.x - pose.x, p.z - pose.z)); }
+  if (mode === "libre") { const p = rayon.ray.intersectPlane(solPlan, new T.Vector3()); if (p && rayon.ray.origin.distanceTo(p) < 8 && libre(p.x, p.z) && dansCuisine(p) === dansCuisine()) assis = false, voler({ ...pose, y: HAUT, x: p.x, z: p.z }, 600 + 480 * Math.hypot(p.x - pose.x, p.z - pose.z)); }
 }
 
 /* ---------- Doigts et souris ---------- */
@@ -417,7 +446,8 @@ for (const g of ["gesturestart", "gesturechange"]) document.addEventListener(g, 
 
 /* ---------- Marcher ---------- */
 const CORPS = .28;
-const libre = (x, z) => x > PIECE.x0 + .55 && x < PIECE.x1 - .4 && z > PIECE.z0 + .5 && z < PIECE.z1 - .5 && !OBSTACLES.some(([a, b, c, d]) => x > a - CORPS && x < b + CORPS && z > c - CORPS && z < d + CORPS);
+const hors = (l, x, z) => !l.some(([a, b, c, d]) => x > a - CORPS && x < b + CORPS && z > c - CORPS && z < d + CORPS);
+const libre = (x, z) => z > PIECE.z1 - .5 ? x > PORTE.x0 + .24 && x < PORTE.x1 - .24 && z < CUISINE.z0 + .3 ? piece.porte.v > .6 && z < CUISINE.z0 + .4 : z > CUISINE.z0 + .25 && x > CUISINE.x0 + .4 && x < CUISINE.x1 - .4 && z < CUISINE.z1 - .45 && hors(OBSTACLES_CUISINE, x, z) : x > PIECE.x0 + .55 && x < PIECE.x1 - .4 && z > PIECE.z0 + .5 && hors(OBSTACLES, x, z);
 function marcher(droite, avant) {
   if (assis) return seLever();
   const s = Math.sin(pose.a), c = Math.cos(pose.a), dx = droite * c - avant * s, dz = -droite * s - avant * c;
@@ -473,6 +503,7 @@ const REPERES = [["Le journal", [LP / 2, .98, -2.43], allerJournal, [LP / 2, BUR
 const tmp = new T.Vector3();
 function reperes() {
   const places = [];
+  $("reperes").classList.toggle("loin", pose.z > PORTE.z - .3); if (pose.z > PORTE.z - .3) return;
   for (const { b, p: p0, devant } of REPERES) {
     const p = mode === "survol" && devant || p0; tmp.copy(p).project(cam); const vu = tmp.z < 1 && Math.abs(tmp.x) < 1, ecart = Math.atan2(-(p.x - pose.x), -(p.z - pose.z)) - pose.a, gauche = Math.sin(ecart) > 0, haut = mode === "survol";
     /* Hors champ : l'étiquette attend au bord de l'écran, du côté où il faut se tourner */
@@ -490,7 +521,7 @@ function boucle(t) {
   if (vol) volSuite(t);
   if (cible && !vol) { const k = 1 - Math.exp(-dt * 6), q = { ...pose }; let reste = 0; for (const n of mode === "libre" ? ["a", "p"] : ["x", "y", "z", "a", "p"]) { q[n] += (cible[n] - q[n]) * k; reste += Math.abs(cible[n] - q[n]); } if (reste < 2e-5) cible = null; placer(q); }
   if (loupe !== 1 && (vol || !promene() || baton.x || baton.y || touches.size)) { const v = 1 + (loupe - 1) * Math.exp(-dt * 5); grossir(v < 1.003 ? 1 : v); }
-  fondre(dt); journal.vivre(dt, doux.matches);
+  veillerPorte(); piece.porte.vivre(dt, doux.matches); fondre(dt); journal.vivre(dt, doux.matches);
   if (mode === "survol" && !vol) { const v = poseFlottante(t), k = doux.matches ? 1 : 1 - Math.exp(-dt * (doigts.size ? 5 : 2)), q = { ...pose }; let e = 0; for (const n of ["x", "y", "z", "a", "p"]) { const d = (v[n] - q[n]) * k; q[n] += d; e += Math.abs(d); } if (e > 1e-6) placer(q); }
   if (elan) { if (Math.abs(elan.v) < .03 || !elan.r.defiler(elan.v * dt * 1000)) elan = null; else elan.v *= Math.exp(-dt * 3.2); }
   if (mode === "libre" && !vol) {
@@ -499,7 +530,7 @@ function boucle(t) {
     for (const n of ["x", "z", "a"]) { v[n] += (veut[n] - v[n]) * (doux.matches ? 1 : 1 - Math.exp(-pas * (veut[n] ? 2.6 : 2))); if (!veut[n] && Math.abs(v[n]) < .004) v[n] = 0; }
     if (v.a) { placer({ ...pose, a: pose.a + v.a * pas }); if (cible) cible.a += v.a * pas; } if (assis && !veut.x && !veut.z) v.x = v.z = 0; else if (v.x || v.z) marcher(v.x * pas, v.z * pas);
   }
-  if ((mode === "libre" || mode === "survol" || vol) && !doux.matches && t - dernier > 32) { piece.animer(t / 1000); sale = true; }
+  if ((mode === "libre" || mode === "survol" || vol) && !doux.matches && t - dernier > 32) { piece.animer(t / 1000, pose); sale = true; }
   if (!sale || document.hidden) return; sale = false; dernier = t;
   rendu.render(scene, cam); if (mode === "libre" || mode === "survol") reperes();
 }

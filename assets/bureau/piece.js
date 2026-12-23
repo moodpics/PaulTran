@@ -3,8 +3,10 @@
 import * as T from "./three.module.min.js";
 import { lavis, bois, texture, toile, alea, ombre } from "./dessin.js";
 import { poserObjets, poserNikon, poserCanape, poserBouddha, poserCanne, poserDrapeau, CANAPE } from "./objets.js";
+import { CUISINE, PORTE, OBSTACLES_CUISINE, construireCuisine, construireBattant, animerCuisine, poserRadio } from "./cuisine.js";
 import { crayon } from "./crayon.js";
 
+export { CUISINE, PORTE, OBSTACLES_CUISINE };
 export const PIECE = { x0: -4, x1: 4, z0: -3, z1: 3.6, h: 3.1 };
 /* Le MacBook Pro : k agrandit tout, écran compris */
 export const ORDI = { x: -1.09, z: -2.6, r: .3, k: 1.34 };
@@ -17,6 +19,14 @@ function ajouter(mat, geo, m) {
   const g = geo.index ? geo.toNonIndexed() : geo; g.applyMatrix4(m);
   const l = lots[mat] ||= { position: [], normal: [], uv: [] };
   for (const k in l) l[k].push(g.attributes[k].array);
+}
+/* Réunit les volumes posés jusqu'ici, un seul par matière, dans « parent » */
+function reunir(matieres, parent, ombres = true) {
+  for (const [n, l] of Object.entries(lots)) {
+    const g = new T.BufferGeometry();
+    for (const [k, t] of [["position", 3], ["normal", 3], ["uv", 2]]) { const a = new Float32Array(l[k].reduce((s, q) => s + q.length, 0)); let o = 0; for (const q of l[k]) { a.set(q, o); o += q.length; } g.setAttribute(k, new T.BufferAttribute(a, t)); }
+    const m = new T.Mesh(g, matieres[n]); m.castShadow = m.receiveShadow = ombres && n !== "encre"; m.matrixAutoUpdate = false; parent.add(m); delete lots[n];
+  }
 }
 const poser = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, "YXZ")), new T.Vector3(1, 1, 1));
 /* Trait d'encre : une baguette très fine, un peu tremblée, comme un contour au crayon */
@@ -46,7 +56,8 @@ export function construirePiece(scene, charger, demander) {
   boite("plafond", L + .4, .1, P + .4, 0, h + .05, zc, { e: 0, ech: 4 });
   boite("mur", .2, h, P + .4, x0 - .1, h / 2, zc, { e: 0, ech: 4 });
   boite("mur", .2, h, P + .4, x1 + .1, h / 2, zc, { e: 0, ech: 4 });
-  boite("mur", L, h, .2, 0, h / 2, z1 + .1, { e: 0, ech: 4 });
+  /* Le mur du fond, percé d'une porte */
+  boite("mur", PORTE.x0 - x0, h, .2, (x0 + PORTE.x0) / 2, h / 2, PORTE.z, { e: 0, ech: 4 }); boite("mur", x1 - PORTE.x1, h, .2, (x1 + PORTE.x1) / 2, h / 2, PORTE.z, { e: 0, ech: 4 }); boite("mur", PORTE.x1 - PORTE.x0, h - PORTE.h, .2, (PORTE.x0 + PORTE.x1) / 2, (h + PORTE.h) / 2, PORTE.z, { e: 0, ech: 4 });
   const f = { x0: -2.6, x1: 3.1, y0: .93, y1: 2.78 }, zf = z0 - .1, fl = f.x1 - f.x0, fh = f.y1 - f.y0;
   boite("mur", f.x0 - x0, h, .2, (x0 + f.x0) / 2, h / 2, zf, { e: 0, ech: 4 });
   boite("mur", x1 - f.x1, h, .2, (x1 + f.x1) / 2, h / 2, zf, { e: 0, ech: 4 });
@@ -64,7 +75,7 @@ export function construirePiece(scene, charger, demander) {
   boite("chene", c, fh, .3, f.x1 + c / 2 - .02, (f.y0 + f.y1) / 2, zf + .02);
   boite("creme", fl, .025, .05, (f.x0 + f.x1) / 2, f.y0 + .022, zf - .06, { e: .004 });
   /* Plinthes, poutres */
-  boite("chene", .03, .12, P, x0 + .015, .06, zc, { e: .005 }); boite("chene", .03, .12, P, x1 - .015, .06, zc, { e: .005 }); boite("chene", L, .12, .03, 0, .06, z1 - .015, { e: .005 });
+  boite("chene", .03, .12, P, x0 + .015, .06, zc, { e: .005 }); boite("chene", .03, .12, P, x1 - .015, .06, zc, { e: .005 }); for (const [a, b] of [[x0, PORTE.x0 - .06], [PORTE.x1 + .06, x1]]) boite("chene", b - a, .12, .03, (a + b) / 2, .06, z1 - .015, { e: .005 });
   for (const z of [-1.5, .3, 2.1]) boite("noyer", L, .16, .16, 0, h - .08, z, { e: .008 });
 
   /* Bureau */
@@ -144,21 +155,20 @@ export function construirePiece(scene, charger, demander) {
   rond("terrecuite", .2, .15, .34, -3.35, .17, -2.55); rond("noir", .185, .185, .01, -3.35, .338, -2.55, { e: 0 });
   for (let i = 0; i < 17; i++) { const s = new T.Shape(), l = alea(.45, .85), w = alea(.05, .085); s.moveTo(0, 0); s.quadraticCurveTo(w, l * .45, 0, l); s.quadraticCurveTo(-w, l * .45, 0, 0);
     const g = new T.ShapeGeometry(s, 8), p = g.attributes.position, pen = alea(.15, .9); for (let k = 0; k < p.count; k++) { const v = p.getY(k); p.setZ(k, pen * v * v * .9); p.setY(k, v * (1 - pen * .35 * v)); } g.computeVertexNormals(); ajouter(i % 3 ? "feuille" : "feuille2", g, poser(-3.35, .33, -2.55, 0, i * 2.4)); }
-  /* Porte, au fond à gauche */
-  boite("noyer", 1.02, 2.16, .05, -2.6, 1.08, z1 - .025); boite("chene", .88, 2.05, .05, -2.6, 1.03, z1 - .04, { ech: 2 });
-  for (const y of [.55, 1.5]) boite("chene", .64, .78, .02, -2.6, y, z1 - .07, { e: .005, ech: 2 }); rond("laiton", .028, .028, .05, -2.24, 1.02, z1 - .09, { r: [Math.PI / 2, 0, 0], e: .003 });
+  /* L'encadrement de la porte, au fond à gauche */
+  for (const x of [PORTE.x0 - .03, PORTE.x1 + .03]) boite("noyer", .06, PORTE.h + .06, .24, x, (PORTE.h + .06) / 2, PORTE.z); boite("noyer", PORTE.x1 - PORTE.x0 + .12, .06, .24, (PORTE.x0 + PORTE.x1) / 2, PORTE.h + .03, PORTE.z);
+  objets.push({ ...poserRadio(outils, .3, b.y, -2.8, -.06), nom: "La radio", radio: "bureau" });
 
   /* Matières : des gris seulement, que le crayon transforme en hachures */
   const veine = "#8a8886", bo = texture(bois("#dcdad7", veine), true), pl = texture(bois("#efedea", "#a19f9c"), true), so = texture(bois("#eceae7", "#a5a3a0", 8), true), ti = texture(lavis(512, 512, "#ffffff", ["#c4c4c4", "#ffffff", "#d8d8d8"], { nombre: 26, force: .22, rayon: .3, grain: 0 }), true);
   const mat = (map, color = 0xffffff, sorte = "face", o) => crayon(new T.MeshLambertMaterial({ map, color, ...o }), sorte), deux = { side: T.DoubleSide };
   const matieres = { sol: mat(so, 0xffffff, "fil"), plafond: mat(ti, 0xffffff), mur: mat(ti, 0xffffff), chene: mat(bo, 0xf4f4f4, "fil"), noyer: mat(bo, 0xb4b4b4, "fil"), plateau: mat(pl, 0xffffff, "fil"), creme: mat(ti, 0xdcdcdc), alu: mat(ti, 0xd8d8d8), aluclair: mat(ti, 0xececec), noir: mat(ti, 0x2e2e2e), gris: mat(ti, 0x6a6a6a), laiton: mat(ti, 0xbdbdbd), rouge: mat(ti, 0x585858), bleu: mat(ti, 0x444444), vert: mat(ti, 0x777777, "face", deux),
     tissu: mat(ti, 0xa8a8a8), cuir: mat(ti, 0x868686), abat: mat(ti, 0xffffff), tapis: mat(ti, 0x8c8c8c), tapisbord: mat(ti, 0xf0f0f0), terrecuite: mat(ti, 0xb0b0b0), feuille: mat(ti, 0x808080, "face", deux), feuille2: mat(ti, 0xb4b4b4, "face", deux),
-    livre1: mat(ti, 0x4c4c4c), livre2: mat(ti, 0x6e6e6e), livre3: mat(ti, 0xf2f2f2), livre4: mat(ti, 0x969696), livre5: mat(ti, 0xc6c6c6), livre6: mat(ti, 0x383838), canne: mat(ti, 0x74f04c, "couleur"), etiquette: mat(ti, 0x5567b8, "couleur"), encre: crayon(new T.MeshBasicMaterial(), "trait") };
-  for (const [n, l] of Object.entries(lots)) {
-    const g = new T.BufferGeometry();
-    for (const [k, t] of [["position", 3], ["normal", 3], ["uv", 2]]) { const a = new Float32Array(l[k].reduce((s, q) => s + q.length, 0)); let o = 0; for (const q of l[k]) { a.set(q, o); o += q.length; } g.setAttribute(k, new T.BufferAttribute(a, t)); }
-    const m = new T.Mesh(g, matieres[n]); m.castShadow = n !== "encre"; m.receiveShadow = n !== "encre"; m.matrixAutoUpdate = false; scene.add(m); delete lots[n];
-  }
+    livre1: mat(ti, 0x4c4c4c), livre2: mat(ti, 0x6e6e6e), livre3: mat(ti, 0xf2f2f2), livre4: mat(ti, 0x969696), livre5: mat(ti, 0xc6c6c6), livre6: mat(ti, 0x383838), canne: mat(ti, 0x74f04c, "couleur"), etiquette: mat(ti, 0x5567b8, "couleur"), bol: mat(ti, 0xf6f6f6, "face", deux), bouillon: mat(ti, 0x9a9a9a), nouille: mat(ti, 0xffffff), nouille2: mat(ti, 0xd4d4d4), encre: crayon(new T.MeshBasicMaterial(), "trait") };
+  reunir(matieres, scene);
+  /* Le battant de la porte, puis la cuisine secrète, chacun dans son groupe */
+  const battant = new T.Group(), cuisine = new T.Group(); battant.position.set(PORTE.x0, 0, PORTE.z + .02); cuisine.visible = false; scene.add(battant, cuisine);
+  construireBattant(outils); reunir(matieres, battant, false); objets.push(construireCuisine({ ...outils, trait })); reunir(matieres, cuisine, false);
 
   /* Lumière : le soleil entre par la fenêtre, comme dans le dessin */
   scene.add(new T.HemisphereLight(0xffffff, 0xc4c4c4, 2.5));
@@ -171,10 +181,15 @@ export function construirePiece(scene, charger, demander) {
   const basic = (map, o) => new T.MeshBasicMaterial({ map, ...o });
   const ciel = new T.Mesh(new T.CylinderGeometry(42, 42, 98, 40, 1, true, Math.PI - 1.75, 3.5), crayon(basic(charger("assets/bureau/img/ciel.jpg"), { side: T.BackSide }), "couleur", { ech: [1.5, 1], angle: -.7 })); ciel.position.y = 4; scene.add(ciel);
   const planetes = [];
-  const astre = (nom, az, el, dist, taille, rapport = 1) => { const a = az * Math.PI / 180, e = el * Math.PI / 180, m = new T.Mesh(new T.PlaneGeometry(taille * rapport, taille), crayon(basic(charger(`assets/bureau/img/${nom}.webp`), { transparent: true, depthWrite: false }), "couleur", { ech: [rapport, 1], angle: -.9 }));
-    m.position.set(Math.sin(a) * Math.cos(e) * dist, 1.6 + Math.sin(e) * dist, -Math.cos(a) * Math.cos(e) * dist); m.lookAt(0, 1.6, 0); m.renderOrder = -dist; m.userData = { y: m.position.y, p: alea(0, 6), a: taille * .025 }; planetes.push(m); scene.add(m); return m; };
+  const astre = (nom, az, el, dist, taille, rapport = 1, parent = scene) => { const a = az * Math.PI / 180, e = el * Math.PI / 180, m = new T.Mesh(new T.PlaneGeometry(taille * rapport, taille), crayon(basic(charger(`assets/bureau/img/${nom}.webp`), { transparent: true, depthWrite: false }), "couleur", { ech: [rapport, 1], angle: -.9 }));
+    m.position.set(Math.sin(a) * Math.cos(e) * dist, 1.6 + Math.sin(e) * dist, -Math.cos(a) * Math.cos(e) * dist); m.lookAt(0, 1.6, 0); m.renderOrder = -dist; m.userData = { y: m.position.y, p: alea(0, 6), a: taille * .025 }; planetes.push(m); parent.add(m); return m; };
   astre("saturne", 33, -1, 34, 7.2, 512 / 271); astre("terre", -34, 13, 30, 4.6); astre("prince", -16.5, 5.5, 20, 5.4, 512 / 596); astre("lune", 27, 15, 26, 2.8); astre("rose", 43, 8, 24, 2.2); astre("renard", 5, 5, 15, 5.6, 778 / 816);
   for (const [az, el, t] of [[-29, 3, .9], [-9, 17, .7], [16, 16, .6], [-25, -3, .8], [21, -4, .55], [38, 18, .8], [-45, 14, .8]]) astre("etoile", az, el, 36, t);
 
-  return { objets, matieres, planetes, animer(t) { for (const m of planetes) m.position.y = m.userData.y + Math.sin(t * .35 + m.userData.p) * m.userData.a; }, ombre: ombre() };
+  const vie = animerCuisine(cuisine, { charger, basic, astre: (nom, az, el, dist, taille, a, b) => astre(nom, az, el, dist, taille, b ? a : 1, b || a), pret: demander });
+
+  /* La porte : v va de 0 (fermée) à 1 (ouverte) */
+  const porte = { v: 0, but: 0, approcher: vie.charger, ouvrir(o) { porte.but = o ? 1 : 0; if (o) vie.charger(); demander(); },
+    vivre(dt, net) { if (porte.v === porte.but) return; porte.v = net ? porte.but : porte.but > porte.v ? Math.min(1, porte.v + dt / 1.3) : Math.max(0, porte.v - dt / 1.3); battant.rotation.y = -1.62 * porte.v * porte.v * (3 - 2 * porte.v); cuisine.visible = porte.v > 0; demander(); } };
+  return { objets, matieres, planetes, porte, animer(t, cam) { for (const m of planetes) m.position.y = m.userData.y + Math.sin(t * .35 + m.userData.p) * m.userData.a; if (cuisine.visible) vie.animer(t, cam); }, ombre: ombre() };
 }
