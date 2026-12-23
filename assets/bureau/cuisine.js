@@ -91,11 +91,12 @@ export function construireBattant({ boite, rond, poser }) {
 }
 
 /* Ce qui bouge dans la cuisine ou se voit par ses fenêtres : le ciel, le dragon, la vapeur */
-export function animerCuisine(groupe, { charger, basic, pret }) {
-  /* Côté cuisine, plus de planètes : le cosmos, bien plus sombre, et sa grande galaxie. Ce ciel passe devant celui du bureau.
+export function animerCuisine(groupe, { charger, basic, astre, pret }) {
+  /* Côté cuisine, un autre ciel, plus sombre : une galaxie au loin, dessinée au même crayon, et trois planètes qu'on ne voit pas du bureau.
      Vu du bureau, on n'en garde que le fond (on saute les premières colonnes), pour qu'il ne déborde pas dans la grande fenêtre. */
-  const ciel = new T.Mesh(new T.CylinderGeometry(41, 41, 98, 50, 1, true, -170 * Math.PI / 180, 250 * Math.PI / 180), crayon(basic(charger("assets/bureau/img/galaxie.jpg?v=1"), { side: T.BackSide }), "couleur", { ech: [1.83, 1], angle: -.7 })); ciel.position.y = 4; groupe.add(ciel);
+  const ciel = new T.Mesh(new T.CylinderGeometry(41, 41, 98, 50, 1, true, -170 * Math.PI / 180, 250 * Math.PI / 180), crayon(basic(charger("assets/bureau/img/galaxie.jpg?v=2"), { side: T.BackSide }), "couleur", { ech: [1.83, 1], angle: -.7 })); ciel.position.y = 4; groupe.add(ciel);
   ciel.onBeforeRender = (r, s, cam) => ciel.geometry.setDrawRange(cam.position.z > CUISINE.z0 - .2 ? 0 : 20 * 6, Infinity);
+  for (const q of [["jupiter", 195, -3, 27, 5.4], ["mars", 156, 9, 25, 2], ["jade", 238, 5, 24, 4]]) astre(...q, groupe);
   /* L'ombre au sol, sous le dragon et sous l'îlot */
   for (const [x, z, l, p, o] of [[DRAGON.x, DRAGON.z, 1.5, 1.3, .6], [(ILOT.x0 + ILOT.x1) / 2, (ILOT.z0 + ILOT.z1) / 2 - .04, 2.75, 1.05, .7], [-1.22, 4.98, .62, .62, .5]]) { const m = new T.Mesh(new T.PlaneGeometry(l, p), crayon(new T.MeshBasicMaterial({ map: ombre(), transparent: true, depthWrite: false, opacity: o }), "ombre")); m.rotation.x = -Math.PI / 2; m.position.set(x, .004, z); groupe.add(m); }
   /* La vapeur : quelques volutes au crayon */
