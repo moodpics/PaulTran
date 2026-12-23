@@ -126,18 +126,18 @@ export function poserNikon(scene, x, y, z, { boite, ajouter, poser }) {
 
 /* Le Bouddha noir à la dorure usée, d'après celui de la famille, sur son petit meuble, dans l'angle entre le mur des mots et la porte.
    La statue est modelée à part (img/bouddha.bin) ; elle arrive un peu après le reste. */
-export const BOUDDHA = { x: -3.64, z: 3.24, a: 2.356, h: .74, k: .53 };
+export const BOUDDHA = { x: -3.555, z: 3.155, a: 2.356, h: .7, k: .74 };
 export function poserBouddha(scene, { boite, rond, poser }, pret) {
   const { x, z, a, h, k } = BOUDDHA, m = poser(x, 0, z, 0, a), b = (mat, l, H, p, X, Y, Z, e = .004) => boite(mat, l, H, p, X, Y, Z, { parent: m, e });
-  b("noyer", .52, .035, .42, 0, h - .0175, 0); b("noyer", .46, .15, .36, 0, h - .11, 0); b("chene", .38, .1, .015, 0, h - .11, .183); rond("laiton", .011, .011, .02, 0, h - .11, .2, { r: [Math.PI / 2, 0, 0], parent: m, e: .0015 });
-  for (const X of [-1, 1]) for (const Z of [-1, 1]) b("noyer", .042, h - .18, .042, X * .208, (h - .18) / 2, Z * .158); b("noyer", .44, .022, .34, 0, .17, 0);
-  fetch("assets/bureau/img/bouddha.bin?v=2").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(d => {
+  b("noyer", .66, .035, .5, 0, h - .0175, 0); b("noyer", .6, .15, .44, 0, h - .11, 0); b("chene", .52, .1, .015, 0, h - .11, .223); rond("laiton", .011, .011, .02, 0, h - .11, .24, { r: [Math.PI / 2, 0, 0], parent: m, e: .0015 });
+  for (const X of [-1, 1]) for (const Z of [-1, 1]) b("noyer", .045, h - .18, .045, X * .275, (h - .18) / 2, Z * .195); b("noyer", .58, .022, .42, 0, .17, 0);
+  fetch("assets/bureau/img/bouddha.bin?v=3").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(d => {
     const [n, t] = new Uint32Array(d, 0, 2), g = new T.BufferGeometry(); let o = 8; const lire = (Type, q) => { const v = new Type(d, o, q); o += v.byteLength; return v; };
     g.setAttribute("position", new T.BufferAttribute(Float32Array.from(lire(Int16Array, n * 3), v => v / 25000), 3)); g.setIndex(new T.BufferAttribute(lire(Uint16Array, t * 3), 1)); g.setAttribute("normal", new T.BufferAttribute(lire(Int8Array, n * 3), 3, true));
     const or = lire(Uint8Array, n), creux = lire(Uint8Array, n), c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c[i * 3] = or[i] / 255; c[i * 3 + 1] = creux[i] / 255; } g.setAttribute("color", new T.BufferAttribute(c, 3));
     const s = new T.Mesh(g, crayon(new T.MeshBasicMaterial({ vertexColors: true }), "laque")); s.applyMatrix4(poser(x, h, z, 0, a)); s.scale.setScalar(k); s.castShadow = true; scene.add(s); pret();
   }).catch(e => console.warn("Bouddha", e));
-  return { nom: "Le Bouddha", c: [x, h + .22, z], t: [.5, .58, .5], l: .62, h: .66, a, p: -.1 };
+  return { nom: "Le Bouddha", c: [x, h + .37, z], t: [.66, .86, .6], l: .9, h: .98, a, p: -.1 };
 }
 
 /* Le canapé, face à la fenêtre, avec de la place pour passer derrière */
