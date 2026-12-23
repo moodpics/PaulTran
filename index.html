@@ -8,63 +8,49 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=142">
+<link rel="stylesheet" href="assets/style.css?v=143">
 <script src="assets/code.js?v=11"></script>
 <script src="assets/langue.js?v=1"></script>
-<script>
-/* En arrivant de l'extérieur, on choisit d'abord entre les deux univers ; d'une page à l'autre du site, non. */
-if (location.hash === "#choix" || !document.referrer.startsWith(location.origin + "/")) document.documentElement.classList.add("au-choix");
-</script>
 <noscript><style>body>*{display:none!important}body::before{content:"Ce site nécessite JavaScript.";display:block;padding:40px;text-align:center}</style></noscript>
 </head>
 <body class="papier">
-<header class="site leger"><div class="inner">
-  <a class="retour-accueil vers-interactif" href="bureau.html" data-en="Interactive version →">Version interactive →</a>
-</div></header>
-<!-- La page d'origine. En arrivant (html.au-choix), elle est montrée en petit, comme une image à toucher. -->
-<div class="classique">
-<section class="hero hero-fond">
-    <div class="scene">
-      <div class="fond" role="img" aria-label="Portraits dessinés de Paul Trân Van Thinh, jeune à gauche, âgé à droite" data-en-aria="Drawn portraits of Paul Trân Van Thinh, young on the left, old on the right"></div>
-      <div class="centre">
-        <h1><span class="prenom">Paul</span> <span class="patronyme">Trân Van Thinh</span></h1>
-        <p class="dates"><span class="date"><span class="d1">5.02.1929<span class="tiret"> –</span></span> <span class="d2">14.12.2026</span></span><span class="lieu"><span class="l1"><span data-en="Binh Duc, Vietnam">Binh Duc, Viêt Nam</span><span class="tiret"> –</span></span> <span class="l2" data-en="Paris, France">Paris, France</span></span></p>
-      </div>
+<header class="site leger"><div class="inner"></div></header>
+<!-- Une seule page : le double portrait et les trois chapitres, puis son univers et son bureau, où l'on entre. -->
+<main class="arrivee">
+<section class="arrivee-haut">
+  <div class="arrivee-dessin">
+    <picture><source media="(max-width:900px)" srcset="assets/accueil-portraits-etroit.jpg?v=1" width="1600" height="1198"><img src="assets/accueil-portraits.jpg?v=1" width="2660" height="1025" alt="Portraits dessinés de Paul Trân Van Thinh, jeune à gauche, âgé à droite"></picture>
+    <div class="arrivee-nom">
+      <h1><span class="prenom">Paul</span> <span class="patronyme">Trân Van Thinh</span></h1>
+      <p class="arrivee-dates"><span>5.02.1929 – 14.12.2026</span><span class="lieux" data-en="Binh Duc, Vietnam – Paris, France">Binh Duc, Viêt Nam – Paris, France</span></p>
     </div>
-    <p class="citation">« Privilégier le cœur en complément de l'intelligence »</p>
-    <p class="citation-trad trad" lang="en">“Favour the heart, as a complement to the intellect”</p>
-  </section>
-<nav class="portes" tabindex="-1" aria-label="Les trois parties du site" data-en-aria="The three parts of the website">
+  </div>
+  <p class="citation">« Privilégier le cœur en complément de l'intelligence »</p>
+  <p class="citation-trad trad" lang="en">“Favour the heart, as a complement to the intellect”</p>
+</section>
+<nav class="portes" aria-label="Les trois parties du site" data-en-aria="The three parts of the website">
   <a class="porte" href="histoire.html"><span class="porte-titre" data-en="The story of a life">L'histoire d'une vie</span><span class="porte-texte" data-en="His own words, his photos, his archives">Son récit, ses photos, ses archives</span></a>
   <a class="porte" href="discours.html"><span class="porte-titre" data-en="Farewell speeches">Discours d'adieu</span><span class="porte-texte" data-en="The words spoken at the ceremony">Les mots prononcés à la cérémonie</span></a>
   <a class="porte" href="mots-souvenirs.html"><span class="porte-titre" data-en="Guestbook">Livre d'or</span><span class="porte-texte" data-en="Leave a message or photos">Laisser un message ou des photos</span></a>
 </nav>
-<a class="choisir" id="choisir-classique" href="index.html"><span class="choisir-bouton"><strong data-en="Classic version">Version classique</strong><span data-en="Read the website, page by page">Lire le site, page par page</span></span></a>
-</div>
-<!-- Son bureau en miniature, seulement en arrivant -->
 <a class="univers" href="bureau.html">
-  <picture><source media="(max-width:760px)" srcset="assets/accueil-bureau-etroit.jpg?v=1" width="1280" height="1056"><img src="assets/accueil-bureau-large.jpg?v=1" width="2400" height="970" alt="Le bureau de Paul, dessiné au crayon : sa table et son ordinateur devant une fenêtre ouverte sur les planètes"></picture>
-  <span class="choisir-bouton"><strong data-en="Interactive version">Version interactive</strong><span data-en="Step into his office, in 3D (in French)">Entrer dans son bureau, en 3D</span></span>
+  <picture><source media="(max-width:760px)" srcset="assets/accueil-univers-etroit.jpg?v=1" width="1280" height="1800"><img src="assets/accueil-univers-large.jpg?v=1" width="2600" height="1900" alt="Le bureau de Paul, dessiné au crayon, devant un ciel de nuit et ses planètes"></picture>
+  <span class="univers-entrer"><strong data-en="Step into his office">Entrer dans son bureau</strong><span data-en="Walk around it in 3D (in French)">S'y promener, en 3D</span></span>
 </a>
+</main>
 <footer>
   <nav class="pied-nav"><a href="histoire.html" data-en="Story of a life">Histoire d'une vie</a> <span aria-hidden="true">·</span> <a href="discours.html" data-en="Farewell speeches">Discours d'adieu</a> <span aria-hidden="true">·</span> <a href="mots-souvenirs.html" data-en="Guestbook">Livre d'or</a> <span aria-hidden="true">·</span> <a href="contact.html">Contact</a> <span aria-hidden="true">·</span> <a href="bureau.html" data-en="Interactive version">Version interactive</a></nav>
   <p data-en="In memory of Paul Trân Van Thinh · 1929 – 2026">En mémoire de Paul Trân Van Thinh · 1929 – 2026</p>
 </footer>
 <script>
-/* Choisir la version classique : la petite page reprend sa taille */
-document.getElementById("choisir-classique").addEventListener("click", e => {
-  e.preventDefault();
-  const ouvrir = () => { document.documentElement.classList.remove("au-choix"); scrollTo(0, 0); };
-  if (location.hash) history.replaceState(null, "", location.pathname);
-  if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(ouvrir); else ouvrir();
-  document.querySelector(".portes").focus({ preventScroll: true });
-});
-/* Changer de langue pendant le choix ne fait pas perdre le choix */
-document.addEventListener("DOMContentLoaded", () => {
-  if (!document.documentElement.classList.contains("au-choix")) return;
-  document.querySelector(".choix-langue").hash = "choix"; document.querySelectorAll(".portes a").forEach(a => { a.tabIndex = -1; });
-  document.getElementById("choisir-classique").addEventListener("click", () => document.querySelectorAll(".portes a").forEach(a => a.removeAttribute("tabindex")));
-});
+/* Le ciel passe derrière la page : il monte un peu moins vite qu'elle */
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const univers = document.querySelector(".univers"), image = univers.querySelector("img");
+  let attente = 0;
+  const glisser = () => { attente = 0; const reste = univers.getBoundingClientRect().bottom - innerHeight; image.style.transform = `translateY(${-Math.max(0, Math.min(1, reste / univers.offsetHeight)) * 14}%)`; };
+  addEventListener("scroll", () => { attente ||= requestAnimationFrame(glisser); }, { passive: true });
+  addEventListener("resize", glisser); glisser();
+}
 </script>
 </body>
 </html>

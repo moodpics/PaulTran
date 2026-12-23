@@ -1091,45 +1091,59 @@ body.livre-europe .postit,body.livre-europe .vignette{box-shadow:0 2px 4px rgba(
 body.livre-europe .postit:not(.postit-grand){background-color:rgba(255,255,255,.9)}
 @media (max-width:700px){body.livre-europe::after{width:86vmin}}
 
-/* Accueil. En arrivant de l'extérieur (html.au-choix) : la page d'origine en petit au milieu, son bureau dessous,
-   qui se fond dans la page vers les bords ; on choisit l'un ou l'autre. Ensuite, la page d'origine seule. */
-.vers-interactif{font-size:.95rem;border:1px solid var(--filet);border-radius:14px;padding:3px 12px;background:#fff}
-.vers-interactif:hover{border-color:var(--encre)}
-.portes:focus{outline:none}
-.univers,.choisir{display:none}
-.classique{view-transition-name:classique}
-.choisir-bouton{display:grid;gap:1px;padding:10px 32px 11px;border-radius:40px;text-align:center;white-space:nowrap;background:var(--encre);color:#fff;font-family:var(--serif);box-shadow:0 4px 18px rgba(0,0,0,.28);transition:box-shadow .3s}
-.choisir-bouton strong{font-weight:500;font-size:1.45rem;line-height:1.2}
-.choisir-bouton span{font-style:italic;font-size:1.05rem;line-height:1.25}
-  html.au-choix .vers-interactif,html.au-choix .pied-nav{display:none}
-  html.au-choix header.site{position:absolute;top:0;left:0;right:0}
-  html.au-choix .classique{position:relative;z-index:1;box-sizing:border-box;width:min(620px,70vh);margin:22px auto 0;padding:10px 12px 62px;background:#f7f6f2;border:1px solid rgba(0,0,0,.1);border-radius:4px;box-shadow:0 10px 40px rgba(40,36,30,.2);transition:transform .5s,box-shadow .5s}
-  html.au-choix .classique:hover{transform:translateY(-3px);box-shadow:0 16px 54px rgba(40,36,30,.28)}
-  html.au-choix .hero-fond{margin:0!important;padding:0;max-width:none}
-  html.au-choix .hero-fond .fond{background-color:transparent}
-  html.au-choix .hero-fond .citation{margin:-4px 0 0;font-size:min(1.08rem,3vw);padding:0}
-  html.au-choix .portes{flex-direction:row;margin:10px 0 0;padding:0;max-width:none}
-  html.au-choix .porte{padding:2px 6px;margin:0;min-width:0}
-  html.au-choix .porte+.porte{border-top:0;border-left:1px solid rgba(0,0,0,.14)}
-  html.au-choix .porte-titre{font-size:min(1.08rem,2.95vw);white-space:nowrap}
-  html.au-choix .citation-trad{font-size:min(1.05rem,3.2vw);line-height:1.3;margin:2px 0 0;white-space:nowrap}
-  html.au-choix .porte-texte{display:none}
-  html.au-choix .choisir{display:block;position:absolute;inset:0;text-decoration:none}
-  html.au-choix .choisir .choisir-bouton{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%)}
-  html.au-choix .univers{display:block;position:relative;max-width:min(1500px,150vh);margin:-6px auto 0;color:var(--encre);text-decoration:none}
-  html.au-choix .univers img{display:block;width:100%;height:auto;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 50% 52% at 50% 50%,#000 42%,transparent 98%);mask-image:radial-gradient(ellipse 50% 52% at 50% 50%,#000 42%,transparent 98%);transition:transform 1.6s cubic-bezier(.3,0,.2,1);transform-origin:50% 50%}
-  html.au-choix .univers:hover img,html.au-choix .univers:focus-visible img{transform:scale(1.035)}
-  html.au-choix .univers .choisir-bouton{position:absolute;left:50%;bottom:6%;transform:translateX(-50%)}
-  html.au-choix a:hover .choisir-bouton{box-shadow:0 6px 28px rgba(0,0,0,.5)}
-  html.au-choix .univers:focus-visible,html.au-choix .choisir:focus-visible{outline:none}
-  html.au-choix a:focus-visible .choisir-bouton{outline:3px solid var(--encre);outline-offset:4px}
-@media (max-width:760px){
-  .vers-interactif{font-size:.8rem;padding:2px 10px}
-  html.au-choix .classique{width:min(330px,82vw);margin-top:56px;padding:6px 8px 46px}
-  html.au-choix .univers{margin-top:2px;overflow:hidden}
-  html.au-choix .univers img{width:112%;margin-left:-6%}
-  html.au-choix .choisir-bouton{padding:8px 26px 9px}
-  html.au-choix .choisir-bouton strong{font-size:1.3rem}
-  html.au-choix .choisir-bouton span{font-size:1rem}
+/* Accueil (Seb, 23/12) : double portrait, nom, dates et trois chapitres avec beaucoup d'air ; dessous, le ciel de nuit
+   sort du papier et passe derrière la page ; tout en bas, son bureau, où l'on entre. */
+main.arrivee{max-width:none;margin:0;padding:0;overflow:hidden}
+body:has(.arrivee) header.site{position:absolute;top:0;left:0;right:0;background:none;border:0;box-shadow:none}
+body:has(.arrivee) header.site .inner{max-width:none;justify-content:flex-end}
+.arrivee-haut{padding:clamp(28px,5vh,60px) 24px 0;text-align:center}
+.arrivee-dessin{position:relative;container-type:inline-size;width:min(1420px,92vw,140vh);margin:0 auto}
+.arrivee-dessin img{display:block;width:100%;height:auto;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 56% 62% at 50% 46%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 56% 62% at 50% 46%,#000 78%,transparent 100%)}
+.arrivee-nom{position:absolute;left:36%;width:29%;top:45%;transform:translateY(-50%)}
+.arrivee h1{margin:0;font-weight:500;line-height:1.12;font-size:3.9cqw;white-space:nowrap}
+.arrivee h1::after{display:none}
+.arrivee h1 span{display:block}
+.arrivee h1 .prenom{font-size:1.15em;letter-spacing:.05em}
+.arrivee-dates{margin:1.5cqw 0 0;font-family:var(--serif);font-size:2cqw;line-height:1.35;white-space:nowrap}
+.arrivee-dates span{display:block}
+.arrivee-dates .lieux{font-size:max(1.45cqw,15px);color:var(--doux)}
+.arrivee .citation{max-width:none;margin:clamp(10px,2vh,24px) auto 0;font-size:1.75rem;line-height:1.35}
+.arrivee .portes{position:relative;z-index:1;max-width:1180px;margin:clamp(44px,7vh,84px) auto 0}
+.arrivee .porte-titre{font-size:2.05rem}
+.arrivee .porte-texte{font-size:1.25rem;text-wrap:balance}
+.univers{display:block;position:relative;margin-top:24px;text-decoration:none;overflow:hidden;
+  -webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.12) 9%,rgba(0,0,0,.55) 21%,#000 36%,#000 93%,transparent);mask-image:linear-gradient(transparent,rgba(0,0,0,.12) 9%,rgba(0,0,0,.55) 21%,#000 36%,#000 93%,transparent)}
+.univers img{display:block;width:100%;height:auto;max-height:max(105vh,56vw);object-fit:cover;object-position:50% 100%;will-change:transform}
+.univers-entrer{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);display:grid;gap:2px;padding:15px 46px 17px;border-radius:50px;text-align:center;white-space:nowrap;background:var(--encre);color:#fff;font-family:var(--serif);box-shadow:0 6px 30px rgba(0,0,0,.35);transition:box-shadow .3s,padding .3s}
+.univers-entrer strong{font-weight:500;font-size:1.8rem;line-height:1.2}
+.univers-entrer span{font-style:italic;font-size:1.2rem;line-height:1.25}
+.univers:hover .univers-entrer{box-shadow:0 8px 40px rgba(0,0,0,.6);padding-inline:54px}
+.univers:focus-visible{outline:none}
+.univers:focus-visible .univers-entrer{outline:3px solid var(--encre);outline-offset:4px}
+body:has(.arrivee) footer{border-top:0}
+/* Téléphone et tablette debout : le nom et les dates sous le dessin, assez grands pour être lus */
+@media (max-width:900px){
+  .arrivee-haut{padding:52px 0 0}
+  .arrivee-dessin{width:min(100%,680px)}
+  .arrivee-dessin img{-webkit-mask-image:radial-gradient(ellipse 75% 72% at 50% 48%,#000 82%,transparent 100%);mask-image:radial-gradient(ellipse 75% 72% at 50% 48%,#000 82%,transparent 100%)}
+  .arrivee-nom{position:static;width:auto;transform:none;margin-top:14px}
+  .arrivee h1{font-size:clamp(2.3rem,9.4vw,4rem)}
+  .arrivee-dates{margin-top:12px;font-size:clamp(1.4rem,4vw,2rem)}
+  .arrivee-dates .lieux{font-size:clamp(1.12rem,3vw,1.5rem)}
+  .arrivee .citation{font-size:clamp(1.4rem,3.4vw,1.75rem);padding:0 32px;margin-top:30px;text-wrap:balance}
+  .arrivee .portes{margin-top:46px}
 }
-@media (prefers-reduced-motion:reduce){html.au-choix .classique,html.au-choix .univers img{transition:none}}
+@media (min-width:681px) and (max-width:900px){
+  .arrivee-dessin img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
+}
+@media (max-width:760px){
+  .arrivee .porte{padding:22px 8px}
+  .arrivee .porte-titre{font-size:1.95rem}
+  .univers{margin-top:24px}
+  .univers img{max-height:none}
+  .univers-entrer{padding:12px 32px 14px;bottom:8%}
+  .univers-entrer strong{font-size:1.5rem}
+  .univers-entrer span{font-size:1.1rem}
+}
+@media (max-width:360px){.univers-entrer{padding:11px 22px 13px}.univers-entrer span{font-size:1rem}.arrivee .porte-texte{font-size:1.12rem}}
+@media (prefers-reduced-motion:reduce){.univers-entrer{transition:none}}
