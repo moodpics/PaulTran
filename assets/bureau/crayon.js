@@ -55,7 +55,7 @@ export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1
         gl_FragColor.rgb = mix(mix(gl_FragColor.rgb, mix(PAPIER, MINE, t.y), k.y), mix(PAPIER, MINE, t.x), k.x); }
       /* Le visage : quelques hachures par-dessus les tons de la peau, et un trait de contour là où la forme tourne */
       if (uTete > .5) { float d = clamp((.984 - gl_FragColor.r) / .859, 0., 1.), v = abs(dot(normalize(vFace), normalize(cameraPosition - vLieu)));
-        d = max(mix(d, mine(clamp(d * 1.05 + .05, 0., 1.), surFace() * 1.6, -.85), .42), (1. - smoothstep(1., 3.5, v / max(fwidth(v), 1e-4) / uTrait)) * (1. - smoothstep(.2, .4, v)) * .72 * bords()); gl_FragColor.rgb = mix(PAPIER, MINE, d); }` : ""));
+        d = max(mix(d, mine(clamp(d * 1.05 + .05, 0., 1.), surFace() * 1.6, -.85), .32), (1. - smoothstep(1., 3.5, v / max(fwidth(v), 1e-4) / uTrait)) * (1. - smoothstep(.2, .4, v)) * .72 * bords()); gl_FragColor.rgb = mix(PAPIER, MINE, d); }` : ""));
     if (portrait) { s.vertexShader = "attribute vec4 pu; attribute vec2 part;\n" + deb + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvPu = pu; vPart = part;"); s.fragmentShader = "uniform sampler2D uPortrait, uCorps; uniform float uCote, uTete, uLoin, uVoile; uniform sampler2D uTour;\n" + deb + s.fragmentShader; }
   };
   m.customProgramCacheKey = () => sorte + a + f + ech + net; return m;

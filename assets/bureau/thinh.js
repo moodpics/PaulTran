@@ -2,15 +2,15 @@
    des dessins au crayon : chaque sommet connaît sa place dans le portrait et dans le dessin du corps (pu), et la part qu'il en reçoit (part). */
 import * as T from "./three.module.min.js";
 import { crayon } from "./crayon.js";
-const I = "assets/bureau/img/", V = "?v=8";
+const I = "assets/bureau/img/", V = "?v=9";
 /* Près du mur des mots, le tapis libre devant lui, tourné vers l'étagère */
 export const THINH = { x: -2.75, z: .35, a: Math.PI / 2 + .12, k: .67 };
 /* L'angle d'où chaque dessin voit la tête, par rapport au fauteuil */
-const FACE = -.21, TROIS_QUARTS = .4;
-/* Les quatre coins des deux cartes de cheveux dressés, une par dessin */
-const MECHES = [[[0.0311, 0.97634, -0.19125], [0.22948, 0.95156, -0.14572], [0.01326, 0.84371, -0.18571], [0.21164, 0.81893, -0.14018]], [[-0.01394, 0.9788, -0.1133], [0.22398, 0.97639, -0.2341], [0.00508, 0.80062, -0.07227], [0.24301, 0.79821, -0.19307]]];
+const FACE = -.14, TROIS_QUARTS = .4;
+/* La boîte qui contient ses cheveux (coin, étendue) ; les mèches sont dans thinh-cheveux.bin */
+const CHEVEUX = [[0.02574,0.78733,-0.25249],[0.17638,0.16262,0.16225]];
 /* Ses lunettes, relevées sur son portrait : deux cercles, le pont, puis les deux branches jusque derrière les oreilles */
-const LUNETTES = [[[0.1007,0.8534,-0.0647],[0.0997,0.8498,-0.0641],[0.0979,0.8464,-0.0636],[0.0954,0.8434,-0.0632],[0.0923,0.8409,-0.063],[0.0887,0.8389,-0.0629],[0.0847,0.8376,-0.0629],[0.0806,0.8371,-0.0631],[0.0764,0.8372,-0.0635],[0.0723,0.8381,-0.064],[0.0685,0.8397,-0.0646],[0.0651,0.8419,-0.0652],[0.0623,0.8446,-0.066],[0.0602,0.8478,-0.0668],[0.0587,0.8513,-0.0676],[0.0581,0.855,-0.0683],[0.0583,0.8587,-0.069],[0.0593,0.8623,-0.0696],[0.0611,0.8657,-0.0701],[0.0635,0.8687,-0.0705],[0.0666,0.8712,-0.0708],[0.0702,0.8732,-0.0709],[0.0742,0.8745,-0.0708],[0.0783,0.875,-0.0706],[0.0825,0.8749,-0.0703],[0.0866,0.874,-0.0698],[0.0904,0.8725,-0.0692],[0.0938,0.8703,-0.0685],[0.0966,0.8675,-0.0678],[0.0988,0.8643,-0.067],[0.1002,0.8608,-0.0662],[0.1009,0.8571,-0.0654]],[[0.1617,0.8498,-0.0594],[0.1607,0.8462,-0.0587],[0.159,0.8427,-0.0582],[0.1566,0.8397,-0.0578],[0.1537,0.8371,-0.0575],[0.1503,0.8352,-0.0574],[0.1466,0.8339,-0.0574],[0.1428,0.8332,-0.0576],[0.1389,0.8334,-0.0579],[0.1351,0.8342,-0.0584],[0.1316,0.8357,-0.059],[0.1285,0.8379,-0.0596],[0.1259,0.8406,-0.0603],[0.124,0.8438,-0.0611],[0.1227,0.8473,-0.0619],[0.1222,0.851,-0.0626],[0.1224,0.8547,-0.0633],[0.1234,0.8583,-0.0639],[0.1251,0.8617,-0.0645],[0.1275,0.8648,-0.0649],[0.1304,0.8673,-0.0651],[0.1338,0.8693,-0.0653],[0.1375,0.8707,-0.0652],[0.1413,0.8713,-0.0651],[0.1452,0.8712,-0.0647],[0.149,0.8703,-0.0643],[0.1525,0.8688,-0.0637],[0.1556,0.8666,-0.0631],[0.1582,0.8639,-0.0623],[0.1602,0.8607,-0.0616],[0.1615,0.8572,-0.0608],[0.162,0.8535,-0.0601]],[[0.1011,0.8581,-0.0656],[0.1049,0.8621,-0.0633],[0.1129,0.8634,-0.0606],[0.1199,0.861,-0.0619],[0.1233,0.8576,-0.0638]],[[0.0591,0.8612,-0.0694],[0.0565,0.8609,-0.0724],[0.0496,0.8589,-0.0867],[0.0463,0.8568,-0.1001],[0.0445,0.8546,-0.1134],[0.0439,0.8523,-0.1266],[0.0439,0.85,-0.1397],[0.0444,0.8476,-0.1528],[0.045,0.8452,-0.1658],[0.0475,0.8363,-0.1763],[0.0489,0.8166,-0.1815]],[[0.1624,0.8528,-0.0599],[0.1654,0.8521,-0.0623],[0.1735,0.8499,-0.0754],[0.1785,0.848,-0.0877],[0.1822,0.8463,-0.1001],[0.1852,0.8446,-0.1125],[0.1876,0.8429,-0.125],[0.1897,0.8412,-0.1376],[0.1917,0.8396,-0.1501],[0.1899,0.831,-0.161],[0.1868,0.8115,-0.1665]]];
+const LUNETTES = [[[0.0942,0.846,-0.0445],[0.0938,0.8495,-0.0444],[0.0928,0.8528,-0.0445],[0.0912,0.8559,-0.0446],[0.089,0.8586,-0.0449],[0.0863,0.8608,-0.0454],[0.0833,0.8625,-0.0459],[0.08,0.8635,-0.0466],[0.0766,0.8638,-0.0473],[0.0733,0.8634,-0.0481],[0.07,0.8624,-0.0489],[0.067,0.8607,-0.0498],[0.0644,0.8584,-0.0505],[0.0623,0.8557,-0.0512],[0.0607,0.8526,-0.0518],[0.0597,0.8492,-0.0522],[0.0594,0.8457,-0.0524],[0.0598,0.8423,-0.0524],[0.0608,0.8389,-0.0522],[0.0624,0.8358,-0.0519],[0.0645,0.8332,-0.0513],[0.0672,0.831,-0.0507],[0.0702,0.8294,-0.05],[0.0734,0.8284,-0.0492],[0.0768,0.828,-0.0484],[0.0802,0.8284,-0.0477],[0.0835,0.8295,-0.047],[0.0865,0.8311,-0.0463],[0.0891,0.8334,-0.0458],[0.0913,0.8361,-0.0453],[0.0929,0.8392,-0.0449],[0.0939,0.8425,-0.0446]],[[0.1413,0.8457,-0.0408],[0.1409,0.8492,-0.0407],[0.1399,0.8526,-0.0406],[0.1382,0.8557,-0.0405],[0.136,0.8584,-0.0405],[0.1333,0.8607,-0.0404],[0.1302,0.8624,-0.0405],[0.1268,0.8634,-0.0406],[0.1233,0.8638,-0.0407],[0.1199,0.8635,-0.0409],[0.1166,0.8625,-0.0412],[0.1135,0.8608,-0.0415],[0.1108,0.8586,-0.0419],[0.1086,0.8559,-0.0422],[0.107,0.8528,-0.0425],[0.106,0.8495,-0.0427],[0.1057,0.846,-0.0428],[0.1061,0.8425,-0.0429],[0.1071,0.8392,-0.0429],[0.1087,0.8361,-0.0428],[0.1109,0.8334,-0.0427],[0.1136,0.8311,-0.0425],[0.1167,0.8295,-0.0423],[0.12,0.8284,-0.0421],[0.1235,0.828,-0.0419],[0.127,0.8284,-0.0417],[0.1303,0.8294,-0.0415],[0.1334,0.831,-0.0414],[0.1361,0.8332,-0.0413],[0.1383,0.8358,-0.0412],[0.14,0.8389,-0.0411],[0.141,0.8423,-0.041]],[[0.0935,0.851,-0.0444],[0.0968,0.8545,-0.0424],[0.0997,0.8555,-0.0422],[0.1026,0.8545,-0.0416],[0.1064,0.851,-0.0426]],[[0.0599,0.8502,-0.0521],[0.0561,0.8501,-0.054],[0.0536,0.8497,-0.0584],[0.0468,0.8497,-0.0755],[0.0415,0.8497,-0.0925],[0.0384,0.8497,-0.1091],[0.0376,0.8497,-0.1254],[0.0388,0.8497,-0.1415],[0.0436,0.8496,-0.157],[0.0463,0.8448,-0.1664],[0.0497,0.8348,-0.1718]],[[0.1407,0.8502,-0.0407],[0.1449,0.8501,-0.0415],[0.1458,0.8498,-0.0454],[0.1538,0.8497,-0.0605],[0.1616,0.8497,-0.0756],[0.1693,0.8497,-0.0907],[0.1767,0.8497,-0.1059],[0.184,0.8497,-0.1211],[0.1909,0.8496,-0.1363],[0.1909,0.8448,-0.146],[0.1891,0.8348,-0.1522]]];
 export function poserThinh(scene, { poser }, charger, pret) {
   const { x, z, a, k } = THINH, g0 = new T.Group(); g0.applyMatrix4(poser(x, 0, z, 0, a)); g0.scale.setScalar(k); scene.add(g0);
   const image = n => { const t = charger(I + n + V); t.flipY = false; t.anisotropy = 8; return t; }, brut = n => { const t = image(n); t.colorSpace = T.NoColorSpace; return t; };
@@ -19,7 +19,7 @@ export function poserThinh(scene, { poser }, charger, pret) {
      Pour la veste et le col, le portrait mène de face, le dessin assis de trois quarts */
   const tete = new T.Vector3(.111, 1.2, -.252).applyAxisAngle(new T.Vector3(0, 1, 0), a).add(new T.Vector3(x, 0, z)), tour = v => Math.atan2(Math.sin(v), Math.cos(v));
   const angle = cam => tour(Math.atan2(cam.position.x - tete.x, cam.position.z - tete.z) - a), cote = cam => dessins[2].value = T.MathUtils.smoothstep((angle(cam) - FACE) / (TROIS_QUARTS - FACE), .4, .58);
-  fetch(I + "thinh.bin" + V).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(d => {
+  Promise.all(["thinh.bin", "thinh-cheveux.bin"].map(n => fetch(I + n + V).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)))).then(([d, meches]) => {
     let o = 0; const lire = (Type, q) => { const v = new Type(d, o, q); o += Math.ceil(v.byteLength / 4) * 4; return v; };
     for (const nom of ["visage", "corps"]) {
       const [n, t] = lire(Uint32Array, 2), g = new T.BufferGeometry(), at = (c, v, s, norme) => g.setAttribute(c, new T.BufferAttribute(v, s, norme));
@@ -29,14 +29,32 @@ export function poserThinh(scene, { poser }, charger, pret) {
     }
     const lunettes = g0.userData.lunettes = new T.Group(); g0.add(lunettes);
     for (const [i, points] of LUNETTES.entries()) {
-      const cercle = i < 2, c = new T.CatmullRomCurve3(points.map(p => new T.Vector3(...p).multiplyScalar(2)), cercle, "centripetal"), l = new T.Mesh(new T.TubeGeometry(c, cercle ? 72 : 40, cercle ? .0011 : i === 2 ? .0013 : .0018, 7, cercle), crayon(new T.MeshBasicMaterial(), "trait"));
+      const cercle = i < 2, c = new T.CatmullRomCurve3(points.map(p => new T.Vector3(...p).multiplyScalar(2)), cercle, "centripetal"), l = new T.Mesh(new T.TubeGeometry(c, cercle ? 72 : 40, cercle ? .0014 : i === 2 ? .0015 : .0023, 7, cercle), crayon(new T.MeshBasicMaterial(), "trait"));
       lunettes.add(l);
     }
-    MECHES.forEach((coins, i) => {
-      const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(coins.flat().map(v => v * 2), 3)); g.setAttribute("uv", new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2)); g.setIndex([0, 2, 1, 1, 2, 3]);
-      const c = new T.Mesh(g, new T.MeshBasicMaterial({ map: image(i ? "thinh-meche-2.webp" : "thinh-meche.webp"), transparent: true, depthWrite: false, side: T.DoubleSide })); c.renderOrder = 5; g0.add(c);
-      c.onBeforeRender = (r, s, cam) => { const v = cote(cam), e = Math.abs(tour(angle(cam) - (i ? TROIS_QUARTS : FACE))); c.material.opacity = (i ? v : 1 - v) * (1 - T.MathUtils.smoothstep(e, .55, .95)) * (1 - voile.value); };
-    }); pret();
+    cheveux(meches, voile, g0); pret();
   }).catch(e => console.warn("Thinh", e));
   return { nom: "Paul Trân Van Thinh", c: [x, .72, z], t: [.8, 1.25, .8], l: 1.3, h: 1.5, a: a + .3, p: -.2, voile };
+}
+
+// Cheveux : cinq points par mèche (x, y, z, gris), en rubans toujours tournés vers l'œil.
+function cheveux(octets, voile, groupe) {
+  const q = new Uint16Array(octets), n = q.length / 20, [coin, etendue] = CHEVEUX, p = [], sens = [], trait = [], faces = [];
+  const lire = (m, i) => [0, 1, 2].map(k => 2 * (coin[k] + q[(m * 5 + i) * 4 + k] / 65535 * etendue[k]));
+  for (let m = 0; m < n; m++) for (let i = 0; i < 5; i++) {
+    const a = lire(m, Math.max(i - 1, 0)), b = lire(m, Math.min(i + 1, 4)), c = lire(m, i), s = (m * 5 + i) * 2;
+    for (const bord of [-1, 1]) { p.push(...c); sens.push(b[0] - a[0], b[1] - a[1], b[2] - a[2]); trait.push(bord, i / 4, q[m * 20 + 3] / 65535); }
+    if (i < 4) faces.push(s, s + 1, s + 2, s + 2, s + 1, s + 3);
+  }
+  const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("sens", new T.Float32BufferAttribute(sens, 3)); g.setAttribute("trait", new T.Float32BufferAttribute(trait, 3)); g.setIndex(faces);
+  const m = new T.Mesh(g, new T.ShaderMaterial({
+    uniforms: { voile }, transparent: true, side: T.DoubleSide,
+    vertexShader: `attribute vec3 sens, trait; varying vec2 vT;
+      void main() { vec4 o = modelViewMatrix * vec4(position, 1.); vec3 d = (modelViewMatrix * vec4(sens, 0.)).xyz, c = cross(d, o.xyz); vT = trait.yz;
+        o.xyz += c / max(length(c), 1e-6) * trait.x * (trait.z > .7 ? .0008 : .00055) * (1.05 - trait.y * .85); gl_Position = projectionMatrix * o; }`,
+    fragmentShader: `uniform float voile; varying vec2 vT;
+      void main() { gl_FragColor = vec4(vec3(vT.y * vT.y), (1. - smoothstep(.55, 1., vT.x) * .75) * (vT.y > .7 ? .85 : .7) * (1. - voile));
+        #include <colorspace_fragment>
+      }` }));
+  m.renderOrder = 5; m.raycast = () => {}; groupe.add(m);
 }
