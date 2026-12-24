@@ -190,8 +190,16 @@ function vueJournal(s = journal.ouvert) {
 }
 const vueFeuille = () => ({ type: "feuille", c: [FEUILLE.x, BUREAU.y, FEUILLE.z], l: FEUILLE.l * 1.12, h: FEUILLE.h * 1.04, a: FEUILLE.r, p: -84 * rad, marges: [70, 36], zoom: 1, ox: 0, oy: 0 });
 const vueMur = z => ({ type: "mur", c: [PIECE.x0, 1.66, z], l: etroit ? 1.25 : 3, h: 2.1, a: Math.PI / 2, p: 0, marges: etroit ? [40, 170] : [20, 20], zoom: 1, ox: 0, oy: 0 });
-const vueObjet = o => ({ type: "objet", o, c: o.c, l: o.l, h: o.h, a: o.a, p: o.p, marges: [70, 30], zoom: 1, ox: 0, oy: 0 });
-function revoir() { const { zoom, ox, oy } = vue; if (vue.type === "journal") vue = vueJournal(); else if (vue.type === "feuille") vue = vueFeuille(); else if (vue.type === "objet") vue = vueObjet(vue.o); else if (vue.type === "mur") vue = vueMur(vue.c[2]); else if (vue.type === "doc") { if (doc.liste[doc.i].texte) montrer(doc.i, true); else vue = vueDoc(); return; } }
+const vueObjet = o => ({ type: "objet", o, ...(({ c, l, h, a, p }) => ({ c, l, h, a, p }))(o.tour || o), marges: [70, 30], zoom: 1, ox: 0, oy: 0 });
+/* Autour de Thinh : la vue va et vient lentement d'un profil à l'autre ; en glissant, on la mène soi-même, puis elle reprend */
+const ronde = { u: 0, v: 0, main: 0, repos: 0 };
+function tournerAutour(dt) {
+  const { a, bras } = vue.o.tour, r = ronde;
+  if (depart?.bouge) r.repos = 2.5; else if ((r.repos -= dt) < 0 && !doux.matches) { r.v += (1 - r.v) * (1 - Math.exp(-dt * .9)); r.u += dt * r.v * .26; r.main *= Math.exp(-dt * .5); } else r.v = 0;
+  const but = a + Math.max(-bras, Math.min(bras, Math.sin(r.u) * bras * .86 + r.main)), ecart = (but - vue.a) * (doux.matches ? 1 : 1 - Math.exp(-dt * 5));
+  if (Math.abs(ecart) > 1e-6) { vue.a += ecart; cible = null; placer(cadrer(vue)); }
+}
+function revoir() { const { zoom, ox, oy } = vue; if (vue.type === "journal") vue = vueJournal(); else if (vue.type === "feuille") vue = vueFeuille(); else if (vue.type === "objet") { const { a } = vue; vue = vueObjet(vue.o); if (vue.o.tour) vue.a = a; } else if (vue.type === "mur") vue = vueMur(vue.c[2]); else if (vue.type === "doc") { if (doc.liste[doc.i].texte) montrer(doc.i, true); else vue = vueDoc(); return; } }
 
 function allerUne() { if (journal.ouvert && (mode === "journal")) return tournerVers(0); cote = 1; journal.montrer(0); vue = vueJournal(0); changer("une"); voler(cadrer(vue)); }
 /* L'arrivée : on flotte au-dessus du bureau, comme assis avec du recul. Le journal est au centre, les discours à droite,
@@ -208,7 +216,7 @@ function poseFlottante(t) {
 function allerSurvol(duree = 1900) { if (dansCuisine()) return sortirCuisine(() => allerSurvol(duree)); if (!poste) eteindre(); Object.assign(flotte, { a: 0, p: 0, hx: 0, hy: 0, x: 0, y: 0, r: 0, t0: Infinity }); vue = null; changer("survol"); voler(survol(), duree, () => { flotte.t0 = performance.now(); demander(); }); }
 function allerJournal() { vue = vueJournal(); changer(journal.ouvert ? "journal" : "une"); voler(cadrer(vue)); }
 function allerFeuille() { vue = vueFeuille(); changer("feuille"); voler(cadrer(vue), mode === "libre" ? 1700 : 1200); }
-function allerObjet(o) { vue = vueObjet(o); changer("objet"); voler(cadrer(vue), 1400, () => { if (o.radio) ecouter(o.radio); else aider(o.nom); }); if (!o.radio && !poste) eteindre(); }
+function allerObjet(o) { vue = vueObjet(o); Object.assign(ronde, { u: 0, v: 0, main: 0, repos: .6 }); changer("objet"); voler(cadrer(vue), 1400, () => { if (o.radio) ecouter(o.radio); else aider(o.tour ? "Glissez pour tourner autour de lui" : o.nom); }); if (!o.radio && !poste) eteindre(); }
 let assis = false;
 function asseoir() { if (assis) return; vue = null; if (mode !== "libre") changer("libre"); voler({ x: CANAPE.x, y: 1.12, z: CANAPE.z - .12, a: 0, p: .06 }, 1900, () => { assis = true; aider("Avancez pour vous relever"); }); }
 function seLever() { assis = false; voler({ ...pose, y: HAUT, z: CANAPE.z - CANAPE.p / 2 - .4 }, 900); }
@@ -414,6 +422,7 @@ canvas.addEventListener("pointermove", e => {
   else if (mode === "libre") { if (vol) return presser(); const c = cible || pose; glisser({ ...pose, a: c.a + dx * .0042 / loupe, p: Math.max(-1.25, Math.min(1.1, c.p + dy * .0036 / loupe)) }); }
   else if (vol) return;
   else if (mode === "mur" && vue.zoom <= 1.02) { const [a, b] = bordMur(); vue = vueMur(Math.max(a, Math.min(b, vue.c[2] + dx * 2 * (pose.x - PIECE.x0) * Math.tan(cam.fov * rad / 2) / H))); glisser(cadrer(vue)); majBoutons2(); }
+  else if (mode === "objet" && vue.o.tour && vue.zoom <= 1.02) { ronde.main = Math.max(-2 * vue.o.tour.bras, Math.min(2 * vue.o.tour.bras, ronde.main - dx * .006)); demander(); }
   else if (lisible() && vue.zoom > 1.02) { const k = parPixel(); vue.ox -= dx * k; vue.oy += dy * k; borneVue(); glisser(cadrer(vue)); }
 });
 /* Faire défiler le texte sous le doigt ou sous la souris ; il garde un peu d'élan quand on lâche */
@@ -526,6 +535,7 @@ function boucle(t) {
   if (vol) volSuite(t);
   if (cible && !vol) { const k = 1 - Math.exp(-dt * 6), q = { ...pose }; let reste = 0; for (const n of mode === "libre" ? ["a", "p"] : ["x", "y", "z", "a", "p"]) { q[n] += (cible[n] - q[n]) * k; reste += Math.abs(cible[n] - q[n]); } if (reste < 2e-5) cible = null; placer(q); }
   if (loupe !== 1 && (vol || !promene() || baton.x || baton.y || touches.size)) { const v = 1 + (loupe - 1) * Math.exp(-dt * 5); grossir(v < 1.003 ? 1 : v); }
+  if (mode === "objet" && vue?.o.tour && vue.zoom <= 1.02 && !vol) tournerAutour(dt);
   veillerPorte(); piece.porte.vivre(dt, doux.matches); fondre(dt); effacerThinh(dt); journal.vivre(dt, doux.matches);
   if (mode === "survol" && !vol) { const v = poseFlottante(t), k = doux.matches ? 1 : 1 - Math.exp(-dt * (doigts.size ? 5 : 2)), q = { ...pose }; let e = 0; for (const n of ["x", "y", "z", "a", "p"]) { const d = (v[n] - q[n]) * k; q[n] += d; e += Math.abs(d); } if (e > 1e-6) placer(q); }
   if (elan) { if (Math.abs(elan.v) < .03 || !elan.r.defiler(elan.v * dt * 1000)) elan = null; else elan.v *= Math.exp(-dt * 3.2); }
