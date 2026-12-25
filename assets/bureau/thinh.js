@@ -3,8 +3,8 @@
 import * as T from "./three.module.min.js";
 import { crayon } from "./crayon.js";
 const I = "assets/bureau/img/", V = "?v=12";
-/* Près du mur des mots, le tapis libre devant lui, tourné vers l'étagère */
-export const THINH = { x: -2.75, z: .35, a: Math.PI / 2 + .12, k: .67 };
+/* Sur la gauche du tapis, tourné vers la fenêtre */
+export const THINH = { x: -1.05, z: .45, a: Math.PI / 2 + .8, k: .67 };
 /* La boîte qui contient ses cheveux (coin, étendue) ; les mèches sont dans thinh-cheveux.bin */
 const CHEVEUX = [[0.0235,0.7562,-0.25399],[0.19103,0.18877,0.14474]];
 /* Ses lunettes, relevées sur son portrait : deux cercles, le pont, puis les deux branches jusque derrière les oreilles */
@@ -32,7 +32,7 @@ export function poserThinh(scene, { poser }, charger, pret) {
   }).catch(e => console.warn("Thinh", e));
   return { nom: "Paul Trân Van Thinh", c: [x, .72, z], t: [.8, 1.25, .8], l: 1.3, h: 1.5, a: a + .3, p: -.2, voile,
     /* De près : le buste, et la vue tourne doucement autour de lui (angles de part et d'autre de la face, en radians) */
-    tour: { c: [tete.x + .05, 1.04, tete.z], l: .82, h: .86, a: a - .14, p: -.13, bras: 1.05 } };
+    tour: { c: [tete.x + .05 * Math.sin(a), 1.04, tete.z + .05 * Math.cos(a)], l: .82, h: .86, a: a - .14, p: -.13, bras: 1.05 } };
 }
 
 // Les branches en écaille : un ruban haut de quatre millimètres, marbré de clair et de sombre.
