@@ -76,7 +76,7 @@ export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1
     Object.assign(s.uniforms, ecran, nuit, portrait ? { uPortrait: { value: dessins[0] }, uCorps: { value: dessins[1] }, uVoile: dessins[2], uTour: { value: tour }, uTete: { value: tour ? 1 : 0 }, ...vie } : {});
     s.vertexShader = s.vertexShader.replace("void main() {", "varying vec3 vLieu, vFace;\nvoid main() {").replace("#include <begin_vertex>", "#include <begin_vertex>\nvLieu = (modelMatrix * vec4(position, 1.)).xyz; vFace = mat3(modelMatrix) * normal;");
     s.fragmentShader = s.fragmentShader.replace("void main() {", FONCTIONS + "void main() {").replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n" + fin + (portrait ? `
-      { float v = max(uVoile, uMoi * (uTete > .5 ? 1. : max(smoothstep(.02, .08, vBras), max(smoothstep(1.24, 1.32, vHaut), smoothstep(.86, .9, vHaut) * smoothstep(.2, .23, vLarge))))); if (v > 0. && seuil(tourner(surFace(), .7)) < v * 1.02) discard; }
+      { float v = max(uVoile, uMoi * (uTete > .5 ? 1. : max(smoothstep(.02, .08, vBras), max(smoothstep(1.24, 1.32, vHaut), smoothstep(.86, .9, vHaut) * smoothstep(.185, .21, vLarge))))); if (v > 0. && seuil(tourner(surFace(), .7)) < v * 1.02) discard; }
       if (uTete > .5) gl_FragColor.rgb = mix(PAPIER, MINE, clamp((1. - texture2D(uTour, vMapUv).r) * 1.06, 0., 1.) * bords());
       { vec2 t = clamp((1. - vec2(texture2D(uPortrait, vPu.xy).r, texture2D(uCorps, vPu.zw).r)) * 1.06, 0., 1.) * bords(), k = smoothstep(.2, .8, vPart);
         gl_FragColor.rgb = mix(mix(gl_FragColor.rgb, mix(PAPIER, MINE, t.y), k.y), mix(PAPIER, MINE, t.x), k.x); }
@@ -88,7 +88,7 @@ export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1
       if (uNuit > 0. && dedans(vLieu)) gl_FragColor.rgb *= mix(vec3(1.), ${brille ? "vec3(1., .94, .8)" : "lueur(vLieu, normalize(vFace) * (gl_FrontFacing ? 1. : -1.), seuil(tourner(surFace(), -.85)))"}, uNuit);`);
     if (portrait) { /* Il bouge : la tête tourne sur le cou, chaque bras suit sa main (part.z, part.w), la poitrine se soulève */
       s.vertexShader = "attribute vec4 pu; attribute vec4 part; uniform float uTete, uSouffle; uniform mat4 uTourne; uniform vec3 uBrasD, uBrasG;\n" + deb + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
-        vPu = pu; vPart = part.xy; vBras = max(part.z, part.w); vHaut = position.y; vLarge = abs(position.x - .06) * step(position.z, .32);
+        vPu = pu; vPart = part.xy; vBras = max(part.z, part.w); vHaut = position.y; vLarge = abs(position.x - .1) * step(position.z, .32);
         float cou = uTete * smoothstep(1.47, 1.565, position.y); transformed = mix(position, (uTourne * vec4(position, 1.)).xyz, cou) + uBrasD * part.z + uBrasG * part.w;
         transformed += vec3(0., .35, 1.) * uSouffle * (1. - uTete) * smoothstep(.95, 1.2, position.y) * (1. - smoothstep(1.32, 1.46, position.y)) * smoothstep(-.35, -.1, position.z) * (1. - vBras);`).replace("mat3(modelMatrix) * normal;", "mat3(modelMatrix) * mix(normal, mat3(uTourne) * normal, uTete * smoothstep(1.47, 1.565, position.y));").replace("vLieu = (modelMatrix * vec4(position, 1.)).xyz;", "").replace("#include <project_vertex>", "vLieu = (modelMatrix * vec4(transformed, 1.)).xyz;\n#include <project_vertex>"); s.fragmentShader = "uniform sampler2D uPortrait, uCorps; uniform float uTete, uVoile, uMoi; uniform sampler2D uTour;\n" + deb + s.fragmentShader; }
   };

@@ -63,6 +63,6 @@ export class Lecture {
     const b = this.quoi === "dehors" ? DEHORS : this.quoi === "salue" ? ACCUEIL : LIRE, lit = b === LIRE ? 1 : 0, s = performance.now() / 1000;
     const but = [b[0] + lit * .07 * Math.sin(s * .9) + .012 * Math.sin(s * .37), b[1] + lit * .025 * Math.sin(s * .23) + .008 * Math.sin(s * .51)];
     for (const i of [0, 1]) { this.elan[i] += ((but[i] - this.tete[i]) * 7 - this.elan[i] * 5.3) * dt; this.tete[i] += this.elan[i] * dt; }
-    uSouffle.value = .004 * Math.sin(s * 1.45); this.pencher(); this.demander();
+    uSouffle.value = .004 * Math.sin(s * 1.45); this.pencher(); if (accueil) this.demander();      // ailleurs, la pièce se redessine déjà d'elle-même, à son rythme
   }
 }
