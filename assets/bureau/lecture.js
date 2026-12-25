@@ -7,7 +7,7 @@ import { THINH } from "./thinh.js";
 /* Dans le repère de son corps (celui de thinh.bin) : le milieu du journal, le sens où ses pages regardent, sa taille ; et le pivot du cou */
 const MILIEU = new T.Vector3(.046, 1.184, .28), REGARD = new T.Vector3(.193, .651, -.734).normalize(), TAILLE = .919, COU = new T.Vector3(.2, 1.5, -.33);
 /* Où il regarde : [lacet, tangage] ; [0, 0] est son portrait, menton haut : on reste toujours un peu en dessous */
-const LIRE = [0, .34], DEHORS = [.34, .2], ACCUEIL = [0, .17];
+const LIRE = [0, .34], DEHORS = [-.22, .17], ACCUEIL = [0, .17];
 const entre = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, hasard = (a, b) => a + Math.random() * (b - a);
 
 /* Le geste de la main qui tourne, vu de la pièce : instant, puis écart vers le dehors, vers le haut du journal, vers lui.

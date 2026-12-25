@@ -14,7 +14,7 @@ export const PIECE = { x0: -4, x1: 4, z0: -3, z1: 3.6, h: 3.1 };
 export const ORDI = { x: -1.09, z: -2.6, r: .3, k: 1.34 };
 export const BUREAU = { y: .76, x0: -1.5, x1: 1.5, z0: -2.96, z1: -1.92 };
 /* Meubles qu'on ne traverse pas : [x0, x1, z0, z1] */
-export const OBSTACLES = [[-1.5, 1.5, -3, -1.92], [3.35, 4, -1.5, 1.5], [THINH.x - .6, THINH.x + .66, THINH.z - .7, THINH.z + .56], [1.55, 1.9, 3, 3.4], [LISEUSE.x - .12, LISEUSE.x + .2, LISEUSE.z - .2, LISEUSE.z + .12], [-.3, .3, -1.75, -1.1], [3.4, 4, -2.72, -1.88], [-3.75, -2.95, -2.9, -2.2], [-4, -3.14, 2.74, 3.6], [CANAPE.x - CANAPE.l / 2, CANAPE.x + CANAPE.l / 2, CANAPE.z - CANAPE.p / 2, CANAPE.z + CANAPE.p / 2]];
+export const OBSTACLES = [[-1.5, 1.5, -3, -1.92], [3.35, 4, -1.5, 1.5], [THINH.x - .6, THINH.x + .6, THINH.z - .72, THINH.z + .56], [1.55, 1.9, 3, 3.4], [LISEUSE.x - .14, LISEUSE.x + .16, LISEUSE.z - .16, LISEUSE.z + .14], [-.3, .3, -1.75, -1.1], [3.4, 4, -2.72, -1.88], [-3.75, -2.95, -2.9, -2.2], [-4, -3.14, 2.74, 3.6], [CANAPE.x - CANAPE.l / 2, CANAPE.x + CANAPE.l / 2, CANAPE.z - CANAPE.p / 2, CANAPE.z + CANAPE.p / 2]];
 
 const lots = {}, M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler();
 function ajouter(mat, geo, m) {
