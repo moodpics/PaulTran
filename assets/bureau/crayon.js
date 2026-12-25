@@ -33,32 +33,30 @@ const vec3 PAPIER = vec3(.984, .980, .973), MINE = vec3(.125, .122, .122);
 /* sorte : "face" (hachures en biais), "fil" (dans le sens du bois), "image" (ciel, planètes), "trait" (contours), "ombre",
    "laque" (le Bouddha : graphite noir, dorure usée au crayon doré),
    "couleur" (dehors : le crayon de couleur, qui garde les teintes de l'image).
-   "portrait" (Thinh) : là où le dessin d'origine voit le volume, ses propres traits (uPortrait, ou uCorps quand on se tient de son côté : uCote ; uTour : profils et dos de la tête ; uVoile : de 0 à 1, il s'efface trait par trait) ; ailleurs, les hachures.
-   face : la tête de Thinh change d'état selon le côté d'où on la voit (part : 1 de face, 0 de profil ; traits : son dessin de face).
+   "portrait" (Thinh) : ses traits viennent des dessins eux-mêmes, reportés une fois pour toutes sur le volume, donc les mêmes sous tous les angles.
+   Le visage les lit dans uTour ; le corps dans uCorps, là où le dessin assis le voit (part), et en hachures ailleurs. uVoile : de 0 à 1, il s'efface trait par trait.
    net : part de l'image gardée lisse sous les hachures, pour que les détails restent lisibles */
-export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1], net = 0, dessins = null, tour = null, face = null } = {}) {
+export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1], net = 0, dessin = null, voile = null, tour = null } = {}) {
   const uv = `vMapUv * vec2(${ech.map(v => v.toFixed(3))})`, q = sorte === "fil" ? uv : sorte === "image" || sorte === "ombre" ? uv : "surFace()", a = (sorte === "fil" ? 0 : angle).toFixed(3), f = force.toFixed(3);
-  const fin = sorte === "trait" ? `float h = seuil(tourner(surFace(), .7)); gl_FragColor = vec4(mix(PAPIER, MINE, bords() * (.62 + .38 * smoothstep(.15, .5, h))), 1.);`
+  const fin = sorte === "trait" ? `float h = seuil(tourner(surFace(), .7)); gl_FragColor = vec4(mix(PAPIER, MINE, ${f} * bords() * (.62 + .38 * smoothstep(.15, .5, h))), 1.);`
     : sorte === "couleur" ? `float h = seuil(tourner(${uv}, ${a})), t = smoothstep(.2, .8, h); gl_FragColor.rgb = mix(gl_FragColor.rgb * .9, gl_FragColor.rgb * 1.08 + .012, t);`
     : sorte === "ombre" ? `gl_FragColor = vec4(MINE, mine(gl_FragColor.a * .95 * ${f}, ${q}, ${a}) * bords());`
     : sorte === "laque" ? `vec3 n = normalize(vFace); float b = bords(), creux = vColor.g * vColor.g, jour = clamp(dot(n, normalize(vec3(.25, .62, -.75))), 0., 1.), reflet = pow(clamp(dot(n, normalize(vec3(.42, .5, -.76))), 0., 1.), 14.);
       float g = (.12 + .88 * jour) * mix(.35, 1., creux), dn = clamp(1.02 - .3 * g - .5 * reflet * creux, 0., 1.) * b, dd = clamp(1.12 - 1.15 * g, 0., 1.) * b;
       vec3 noir = mix(PAPIER, MINE, mix(mine(dn, ${q}, ${a}), dn, .5)), dore = mix(mix(PAPIER, mix(vec3(.96, .78, .36), vec3(.70, .60, .45), smoothstep(.5, .62, usure(vLieu * 13. + 7.)) * .75), b * (1. - .5 * reflet)), vec3(.27, .165, .04), mix(mine(dd, ${q}, ${a}), dd, .5)); gl_FragColor.rgb = mix(noir, dore, smoothstep(-.035, .035, vColor.r - usure(vLieu * 21.)));`
     : `float d = clamp((1. - dot(gl_FragColor.rgb, vec3(.3, .59, .11))) * ${f}, 0., 1.); d = max(0., d * 1.1 - .1) * bords(); gl_FragColor.rgb = mix(PAPIER, MINE, mix(mine(d, ${q}, ${a}), d * .85, ${net.toFixed(2)}));`;
-  const portrait = sorte === "portrait", deb = portrait ? "varying vec4 vPu; varying vec2 vPart;\n" : "";
+  const portrait = sorte === "portrait", deb = portrait ? "varying vec2 vPu; varying float vPart;\n" : "";
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, ecran, portrait ? { uPortrait: { value: dessins[0] }, uCorps: { value: dessins[1] }, uCote: dessins[2], uLoin: dessins[3], uVoile: dessins[4], uTour: { value: tour }, uTete: { value: tour ? 1 : 0 } } : {}, face ? { uFace: face.part, uTraitsFace: { value: face.traits || null } } : {});
+    Object.assign(s.uniforms, ecran, portrait ? { uCorps: { value: dessin }, uVoile: voile, uTour: { value: tour }, uTete: { value: tour ? 1 : 0 } } : {});
     s.vertexShader = s.vertexShader.replace("void main() {", "varying vec3 vLieu, vFace;\nvoid main() {").replace("#include <begin_vertex>", "#include <begin_vertex>\nvLieu = (modelMatrix * vec4(position, 1.)).xyz; vFace = mat3(modelMatrix) * normal;");
-    if (face) s.vertexShader = `attribute vec3 versFace;${face.traits ? " attribute vec4 normaleFace;" : ""} uniform float uFace;\n` + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed += versFace * uFace;").replace("vec4(position, 1.)", "vec4(transformed, 1.)").replace("mat3(modelMatrix) * normal;", face.traits ? "mat3(modelMatrix) * mix(normal, normaleFace.xyz, uFace);" : "mat3(modelMatrix) * normal;");
     s.fragmentShader = s.fragmentShader.replace("void main() {", FONCTIONS + "void main() {").replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n" + fin + (portrait ? `
       if (uVoile > 0. && seuil(tourner(surFace(), .7)) < uVoile * 1.02) discard;
-      if (uTete > .5) gl_FragColor.rgb = mix(PAPIER, MINE, clamp((1. - ${face ? "mix(texture2D(uTour, vMapUv).r, texture2D(uTraitsFace, vMapUv).r, uFace)" : "texture2D(uTour, vMapUv).r"}) * 1.06, 0., 1.) * bords());
-      { vec2 t = clamp((1. - vec2(texture2D(uPortrait, vPu.xy).r, texture2D(uCorps, vPu.zw).r)) * 1.06, 0., 1.) * bords(), k = smoothstep(.2, .8, vPart); k.x *= 1. - uCote * k.y; if (uTete > .5) k *= 1. - uLoin;
-        gl_FragColor.rgb = mix(mix(gl_FragColor.rgb, mix(PAPIER, MINE, t.y), k.y), mix(PAPIER, MINE, t.x), k.x); }
+      if (uTete > .5) gl_FragColor.rgb = mix(PAPIER, MINE, clamp((1. - texture2D(uTour, vMapUv).r) * 1.06, 0., 1.) * bords());
+      else gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(PAPIER, MINE, clamp((1. - texture2D(uCorps, vPu).r) * 1.06, 0., 1.) * bords()), smoothstep(.2, .8, vPart));
       /* Le visage : quelques hachures par-dessus les tons de la peau, et un trait de contour là où la forme tourne */
       if (uTete > .5) { float d = clamp((.984 - gl_FragColor.r) / .859, 0., 1.), v = abs(dot(normalize(vFace), normalize(cameraPosition - vLieu)));
-        d = max(mix(d, mine(clamp(d * 1.05 + .05, 0., 1.), surFace() * 1.6, -.85), ${face ? "mix(.18, .32, uFace)" : ".18"}), (1. - smoothstep(1., 3.5, v / max(fwidth(v), 1e-4) / uTrait)) * (1. - smoothstep(.2, .4, v)) * ${face ? "mix(.55 * (1. - .85 * smoothstep(.03, .17, vPart.x)), .72, uFace)" : ".55"} * bords()); gl_FragColor.rgb = mix(PAPIER, MINE, d); }` : ""));
-    if (portrait) { s.vertexShader = "attribute vec4 pu; attribute vec2 part;\n" + deb + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvPu = pu; vPart = part;"); s.fragmentShader = (face ? "uniform sampler2D uTraitsFace; uniform float uFace;\n" : "") + "uniform sampler2D uPortrait, uCorps; uniform float uCote, uTete, uLoin, uVoile; uniform sampler2D uTour;\n" + deb + s.fragmentShader; }
+        d = max(mix(d, mine(clamp(d * 1.05 + .05, 0., 1.), surFace() * 1.6, -.85), .18), (1. - smoothstep(1., 3.5, v / max(fwidth(v), 1e-4) / uTrait)) * (1. - smoothstep(.1, .22, v)) * .55 * bords()); gl_FragColor.rgb = mix(PAPIER, MINE, d); }` : ""));
+    if (portrait) { s.vertexShader = "attribute vec4 pu; attribute vec2 part;\n" + deb + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvPu = pu.zw; vPart = part.y;"); s.fragmentShader = "uniform sampler2D uCorps, uTour; uniform float uTete, uVoile;\n" + deb + s.fragmentShader; }
   };
-  m.customProgramCacheKey = () => sorte + a + f + ech + net + !!face; return m;
+  m.customProgramCacheKey = () => sorte + a + f + ech + net; return m;
 }
