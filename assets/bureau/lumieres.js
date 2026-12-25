@@ -4,7 +4,7 @@ import * as T from "./three.module.min.js";
 import { nuit } from "./crayon.js";
 import { toile, texture } from "./dessin.js";
 
-export const LISEUSE = { x: -1.66, z: 1.06 }, DOUCHE = { x: -.92, z: .3 };
+export const LISEUSE = { x: -1.52, z: 2.12 }, DOUCHE = { x: -2.5, z: .3 };
 const PLAFONNIER = { x: .62, z: .3, y: 2.2 }, APPLIQUES = [[-1.72, 1.86], [1.32, 1.86]], POINTS = [-1.5, .3, 2.1].flatMap(z => (z === .3 ? [-3.2, -2.1, 1.7, 2.9] : [-3.2, -1.6, 0, 1.6, 3.2]).map(x => [x, z]));
 /* Près de la porte, et à gauche de la fenêtre : place, puis sens où il regarde */
 export const INTERRUPTEURS = [[-1.93, 1.14, 3.594, Math.PI], [-2.83, 1.14, -2.994, 0]];

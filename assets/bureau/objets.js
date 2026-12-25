@@ -71,10 +71,10 @@ export function poserObjets(scene, B, { boite, rond, ajouter, poser }) {
 
   /* Les journaux, en escalier pour que chaque titre se voie, posés à la main : aucun n'est tout à fait droit */
   { const cx = 1.12, r0 = -.08; let h = 0;
-    [["Le Monde", "", 600], ["La Croix", "", 600], ["LE FIGARO", "", 500], ["Réforme", "", 600], ["LE MONDE", "", 500, "diplomatique"]].forEach(([t, s, g, sous], i) => { const z = -2.835 + i * .047, r = r0 + [.05, -.035, .03, -.045, .015][i], X = cx + [-.006, .009, -.008, .006, 0][i];
+    [["Le Monde", "", 600], ["LE FIGARO", "", 500], ["Réforme", "", 600], ["LE MONDE", "", 500, "diplomatique"]].forEach(([t, s, g, sous], i) => { const z = -2.835 + i * .047, r = r0 + [.05, .03, -.045, .015][i], X = cx + [-.006, -.008, .006, 0][i];
       for (const k of [0, 1]) { boite("creme", .29, .0062, .2, X + alea(-.004, .004), y + h + .0031, z + (k ? 0 : .003), { r: [0, r + (k ? 0 : alea(-.02, .02)), 0], e: .0015 }); h += .0066; }
-      crayon(imprime(scene, .29, .2, gazette(t, s, g, sous, i), plat(X, y + h, z, r)).material, "image", { net: .5, angle: -.6, ech: [1.45, 1] }); });
-    objet("Les journaux", cx, -2.74, .31, .4, h, .37, .42, r0); }
+      crayon(imprime(scene, .29, .2, gazette(t, s, g, sous, i && i + 1), plat(X, y + h, z, r)).material, "image", { net: .5, angle: -.6, ech: [1.45, 1] }); });
+    objet("Les journaux", cx, -2.765, .31, .36, h, .37, .42, r0); }
 
   /* Trois boîtes : élastiques, trombones, loupe */
   const casier = (x, z, l, p) => { const h = .03, e = .005; boite("chene", l, e, p, x, y + e / 2, z, { e: .0015 }); for (const s of [-1, 1]) { boite("chene", l, h, e, x, y + h / 2, z + s * (p - e) / 2, { e: .0015 }); boite("chene", e, h, p - 2 * e, x + s * (l - e) / 2, y + h / 2, z, { e: .0015 }); } };
