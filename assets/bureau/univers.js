@@ -267,7 +267,7 @@ function ecouter(nom) {
 }
 function eteindre() { poste = null; $("radio").hidden = true; $("lecteur").replaceChildren(); }
 $("eteindre").onclick = eteindre;
-function entrer() { const depuis = mode; if (dansCuisine()) { vue = null; changer("libre"); return voler(entree(), 1500); } vue = null; changer("libre"); const mur = depuis === "mur"; voler(mur ? { ...pose, y: HAUT, p: 0 } : { x: .7, y: HAUT, z: etroit ? 1.1 : .5, a: .2, p: -.13 }, mur ? 500 : 2200, () => aider(matchMedia("(pointer: coarse)").matches ? "Poussez le rond pour avancer, glissez ailleurs pour regarder" : "Flèches pour avancer, souris pour regarder")); }
+function entrer() { const depuis = mode; if (dansCuisine()) { vue = null; changer("libre"); return voler(entree(), 1500); } vue = null; changer("libre"); const mur = depuis === "mur"; voler(mur ? { ...pose, y: HAUT, p: 0 } : { x: .1, y: HAUT, z: etroit ? 1.1 : .5, a: 0, p: -.13 }, mur ? 500 : 2200, () => aider(matchMedia("(pointer: coarse)").matches ? "Poussez le rond pour avancer, glissez ailleurs pour regarder" : "Flèches pour avancer, souris pour regarder")); }
 function aider(t) { $("aide").textContent = t; $("aide").classList.add("vu"); clearTimeout(minuterieAide); minuterieAide = setTimeout(() => $("aide").classList.remove("vu"), 6000); }
 
 function tournerVers(s, c = 1) {

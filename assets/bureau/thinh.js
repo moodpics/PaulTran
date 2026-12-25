@@ -5,7 +5,7 @@ import * as T from "./three.module.min.js";
 import { crayon, nuit, NUIT } from "./crayon.js";
 const I = "assets/bureau/img/", V = "?v=15";
 /* Sur le tapis, tourné vers la fenêtre */
-export const THINH = { x: -.62, z: .68, a: 3.45, k: .67 };
+export const THINH = { x: -1.62, z: .52, a: 2.6, k: .67 };
 /* La boîte qui contient ses cheveux courts (coin, étendue) ; les mèches sont dans thinh-cheveux.bin */
 const CHEVEUX = [[0.03921,0.77047,-0.24284],[0.15755,0.16939,0.12307]];
 /* Ses lunettes, relevées sur son portrait : deux cercles, le pont, puis les deux branches jusque derrière les oreilles */
@@ -14,8 +14,8 @@ export function poserThinh(scene, { poser }, charger, pret) {
   const { x, z, a, k } = THINH, g0 = new T.Group(); g0.applyMatrix4(poser(x, 0, z, 0, a)); g0.scale.setScalar(k); scene.add(g0);
   const image = n => { const t = charger(I + n + V); t.flipY = false; t.anisotropy = 8; return t; }, brut = n => { const t = image(n); t.colorSpace = T.NoColorSpace; return t; };
   const dessins = [brut("thinh-visage-dessin.webp"), brut("thinh-corps-dessin.webp"), { value: 0 }], voile = dessins[2];
-  /* Ce qui bouge (lecture.js) : la tête, les bras, le souffle ; uMoi : on est à sa place, on ne voit plus que ses jambes */
-  const vie = { uTourne: { value: new T.Matrix4() }, uBrasD: { value: new T.Vector3() }, uBrasG: { value: new T.Vector3() }, uSouffle: { value: 0 }, uMoi: { value: 0 } }, tourne = new T.Group(); tourne.matrixAutoUpdate = false; g0.add(tourne);
+  /* Ce qui bouge (lecture.js) : la tête, les bras, le souffle, les yeux (uRegard, en points du dessin) ; uMoi : on est à sa place, on ne voit plus que ses jambes */
+  const vie = { uTourne: { value: new T.Matrix4() }, uBrasD: { value: new T.Vector3() }, uBrasG: { value: new T.Vector3() }, uSouffle: { value: 0 }, uRegard: { value: new T.Vector2() }, uMoi: { value: 0 } }, tourne = new T.Group(); tourne.matrixAutoUpdate = false; g0.add(tourne);
   const tete = new T.Vector3(.111, 1.2, -.252).applyAxisAngle(new T.Vector3(0, 1, 0), a).add(new T.Vector3(x, 0, z));
   Promise.all(["thinh.bin", "thinh-cheveux.bin"].map(n => fetch(I + n + V).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)))).then(([d, meches]) => {
     let o = 0; const lire = (Type, q) => { const v = new Type(d, o, q); o += Math.ceil(v.byteLength / 4) * 4; return v; };

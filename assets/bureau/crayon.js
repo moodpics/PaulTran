@@ -13,6 +13,9 @@ export const ecran = { uTrame: { value: trame }, uTaille: { value: new T.Vector2
    lumières. uLampes : place et force ; uLueurs : 0 éclaire autour d'elle, sinon un cône vers le bas (cosinus du bord).
    uNuit : de 0 (allumé) à 1 (éteint) ; uNuitPapier : la même chose pour les papiers, moins forte pendant qu'on lit. */
 export const LAMPES = 11;
+/* Ses yeux, dans le dessin du visage (1664 × 1872) : l'iris glisse entre les paupières, le reste du dessin ne bouge pas */
+const YEUX = `vec2 regarder(vec2 uv) { vec2 p = uv * vec2(1664., 1872.), a = abs(p - vec2(754., 547.)), b = abs(p - vec2(1042., 532.)), e = a.x < b.x ? a : b;
+  return uv - uRegard * (1. - smoothstep(24., 54., e.x)) * (1. - smoothstep(13., 27., e.y)) / vec2(1664., 1872.); }\n`;
 export const nuit = { uNuit: { value: 0 }, uNuitPapier: { value: 0 }, uLampes: { value: Array.from({ length: LAMPES }, () => new T.Vector4(0, 9, 0, 0)) }, uLueurs: { value: new Float32Array(LAMPES) } };
 export const NUIT = `
 uniform float uNuit, uNuitPapier; uniform vec4 uLampes[${LAMPES}]; uniform float uLueurs[${LAMPES}];
@@ -78,7 +81,7 @@ export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1
     s.fragmentShader = s.fragmentShader.replace("void main() {", FONCTIONS + "void main() {").replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n" + fin + (portrait ? `
       { float v = max(uVoile, uMoi * (uTete > .5 ? 1. : max(smoothstep(.02, .08, vBras), max(smoothstep(1.24, 1.32, vHaut), smoothstep(.76, .8, vHaut) * smoothstep(.185, .21, vLarge))))); if (v > 0. && seuil(tourner(surFace(), .7)) < v * 1.02) discard; }
       if (uTete > .5) gl_FragColor.rgb = mix(PAPIER, MINE, clamp((1. - texture2D(uTour, vMapUv).r) * 1.06, 0., 1.) * bords());
-      { vec2 t = clamp((1. - vec2(texture2D(uPortrait, vPu.xy).r, texture2D(uCorps, vPu.zw).r)) * 1.06, 0., 1.) * bords(), k = smoothstep(.2, .8, vPart);
+      { vec2 t = clamp((1. - vec2(texture2D(uPortrait, regarder(vPu.xy)).r, texture2D(uCorps, vPu.zw).r)) * 1.06, 0., 1.) * bords(), k = smoothstep(.2, .8, vPart);
         gl_FragColor.rgb = mix(mix(gl_FragColor.rgb, mix(PAPIER, MINE, t.y), k.y), mix(PAPIER, MINE, t.x), k.x); }
       /* Les mains : les éclats blancs laissés par l'ancien journal prennent le ton de la peau */
       if (uTete < .5) gl_FragColor.rgb = mix(gl_FragColor.rgb, min(gl_FragColor.rgb, mix(PAPIER, MINE, mix(.17, .4, smoothstep(.25, .75, seuil(tourner(surFace(), -.85)))))), smoothstep(.16, .26, vBras));
@@ -92,7 +95,7 @@ export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1
       s.vertexShader = "attribute vec4 pu; attribute vec4 part; uniform float uTete, uSouffle; uniform mat4 uTourne; uniform vec3 uBrasD, uBrasG;\n" + deb + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
         vPu = pu; vPart = part.xy; vBras = max(part.z, part.w); vHaut = position.y; vLarge = abs(position.x - .1) * step(position.z, .32);
         float cou = uTete * smoothstep(1.47, 1.565, position.y); transformed = mix(position, (uTourne * vec4(position, 1.)).xyz, cou) + uBrasD * part.z + uBrasG * part.w;
-        transformed += vec3(0., .35, 1.) * uSouffle * (1. - uTete) * smoothstep(.95, 1.2, position.y) * (1. - smoothstep(1.32, 1.46, position.y)) * smoothstep(-.35, -.1, position.z) * (1. - vBras);`).replace("mat3(modelMatrix) * normal;", "mat3(modelMatrix) * mix(normal, mat3(uTourne) * normal, uTete * smoothstep(1.47, 1.565, position.y));").replace("vLieu = (modelMatrix * vec4(position, 1.)).xyz;", "").replace("#include <project_vertex>", "vLieu = (modelMatrix * vec4(transformed, 1.)).xyz;\n#include <project_vertex>"); s.fragmentShader = "uniform sampler2D uPortrait, uCorps; uniform float uTete, uVoile, uMoi; uniform sampler2D uTour;\n" + deb + s.fragmentShader; }
+        transformed += vec3(0., .35, 1.) * uSouffle * (1. - uTete) * smoothstep(.95, 1.2, position.y) * (1. - smoothstep(1.32, 1.46, position.y)) * smoothstep(-.35, -.1, position.z) * (1. - vBras);`).replace("mat3(modelMatrix) * normal;", "mat3(modelMatrix) * mix(normal, mat3(uTourne) * normal, uTete * smoothstep(1.47, 1.565, position.y));").replace("vLieu = (modelMatrix * vec4(position, 1.)).xyz;", "").replace("#include <project_vertex>", "vLieu = (modelMatrix * vec4(transformed, 1.)).xyz;\n#include <project_vertex>"); s.fragmentShader = "uniform sampler2D uPortrait, uCorps; uniform float uTete, uVoile, uMoi; uniform sampler2D uTour; uniform vec2 uRegard;\n" + YEUX + "" + deb + s.fragmentShader; }
   };
   m.customProgramCacheKey = () => sorte + a + f + ech + net + brille; return m;
 }
