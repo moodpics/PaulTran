@@ -56,14 +56,13 @@ function sommaire(x) {
   });
   return z;
 }
-function recit(x) {
+function recit(x, I, soi) {
   ecrire(x, "Son récit", G, 70, { taille: 126, graisse: 500 }); ecrire(x, "par Paul Trân lui-même, en 2013", G, 222, { taille: 60, style: "italic", couleur: GRIS });
   filet(x, G, 320, U, 6); filet(x, G, 331, U, 2);
   ecrire(x, "Faites défiler le texte, touchez-le pour le lire en plus gros", W / 2, H - 92, { taille: 46, style: "italic", couleur: GRIS, align: "center" });
   const z = [{ r: [0, 340, W, H - 340], nom: "Lire son récit", act: "recit" }];
-  z.rouleau = leRecit ||= new Rouleau([G, 356, U + 34, H - 356 - 110]).composer(x, blocsDe(RECIT, 68)); return z;
+  z.rouleau = soi.recit ||= new Rouleau([G, 356, U + 34, H - 356 - 110]).composer(x, blocsDe(RECIT, 68)); return z;
 }
-let leRecit = null;
 
 function titreChapitre(x, i, sous) {
   const c = CHAPITRES[i];
@@ -150,13 +149,15 @@ function dessinerMarque(x, etroit, ici) {
 }
 
 /* ---------- Le journal en volume ---------- */
+/* mains : le même journal, plus mince et courbé, tenu à la main (lecture.js) ; ses pages sont dessinées en petit tant qu'on ne les lit pas */
+const pli = x => .3 * x * x;
 export class Journal {
-  constructor(scene, ombre, demander) {
-    this.demander = demander; this.groupe = new T.Group(); this.groupe.position.set(0, .7605, -2.43); scene.add(this.groupe);
+  constructor(scene, ombre, demander, mains = false) {
+    this.demander = demander; this.mains = mains; this.fin = mains ? .4 : 1; this.groupe = new T.Group(); this.groupe.position.set(0, .7605, -2.43); scene.add(this.groupe);
     this.ouvert = 0; this.memoire = new Map(); this.feuille = null;      // ouvert = numéro de la double page (0 = la une)
     this.maxS = NB / 2;
-    const plat = new T.PlaneGeometry(LP, HP); plat.rotateX(-Math.PI / 2);
-    const page = x => { const m = new T.Mesh(plat, new T.MeshBasicMaterial()); m.position.x = x; this.groupe.add(m); return m; };
+    const plats = [-1, 1].map(c => { const g = new T.PlaneGeometry(LP, HP, mains ? 14 : 1, 1).rotateX(-Math.PI / 2), p = g.attributes.position; if (mains) for (let i = 0; i < p.count; i++) p.setY(i, pli(p.getX(i) + c * LP / 2)); return g; });
+    const page = x => { const m = new T.Mesh(plats[x > 0 ? 1 : 0], new T.MeshBasicMaterial()); m.position.x = x; this.groupe.add(m); return m; };
     this.droite = page(LP / 2); this.gauche = page(-LP / 2);
     const pile = x => { const m = new T.Mesh(new T.BoxGeometry(LP - .001, 1, HP - .001), [0xc9c7c4, 0xc9c7c4, 0xe9e7e4, 0xc9c7c4, 0xaeaca9, 0xc9c7c4].map(c => new T.MeshBasicMaterial({ color: c }))); m.position.x = x; this.groupe.add(m); return m; };
     this.pileD = pile(LP / 2); this.pileG = pile(-LP / 2);
@@ -177,10 +178,15 @@ export class Journal {
     mq.ombre = new T.Mesh(bas(), new T.MeshBasicMaterial({ map: ombre, transparent: true, depthWrite: false })); mq.ombre.scale.set(1.42, 1, 1.42); mq.ombre.position.set(.02, -.0008, .014); mq.ombre.renderOrder = 20;
     mq.g.add(mq.ombre, mq.page); mq.g.visible = false; this.groupe.add(mq.g);
     { const [c, x] = toile(70, 100); papier(x, 70, 100); this.blanc = texture(c); }
-    this.montrer(0);
+    /* Tenu à la main, on voit aussi le dehors : la une et le dos */
+    if (mains) this.dehors = [[-LP / 2, 1], [LP / 2, NB]].map(([x, n], i) => { const g = plats[i].clone(), u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setX(k, 1 - u.getX(k)); g.attributes.normal.array.forEach((v, k, a) => { a[k] = -v; }); const p = this.peindre(n, .4), m = new T.Mesh(g, new T.MeshBasicMaterial({ map: p.tex, side: T.BackSide })); m.position.set(x, -.002, 0); this.groupe.add(m); return m; });
+    this.montrer(mains ? 2 : 0);
   }
+  /* Tenu à la main : pages nettes pendant qu'on lit par ses yeux, petites le reste du temps */
+  affiner(oui) { const f = oui ? 1 : .4; if (f === this.fin) return; this.fin = f; const vieilles = [...this.memoire.values()]; this.memoire.clear(); this.montrer(this.ouvert); for (const v of vieilles) { v.tex.dispose(); v.tex.image.width = 0; } }
   /* Où doit être le sommaire quand on regarde la double page s (cote : page vue sur téléphone) */
   marquer(s, etroit, cote) {
+    if (this.mains) return;
     const m = this.marque, surPlace = s === 1 && (!etroit || !cote), voulu = s > 1 || (s === 1 && !surPlace), d = etroit ? MARQUE.etroit : MARQUE.large;
     m.d = d; m.butX = (etroit && cote && s < this.maxS ? 0 : -LP) + d.bord - d.l / 2;
     if (voulu) {
@@ -212,28 +218,34 @@ export class Journal {
     if (n < 1 || n > NB) return null;
     let p = this.memoire.get(n);
     if (p) { this.memoire.delete(n); this.memoire.set(n, p); return p; }
-    const [c, x] = toile(W, H), f = PAGES[n]; p = { zones: [], tex: texture(c), n };
-    const fond = I => { papier(x, W, H); if (I) p.zones = f(x, I) || []; const g = x.createLinearGradient(n % 2 ? 0 : W, 0, n % 2 ? 90 : W - 90, 0); g.addColorStop(0, "rgba(35,34,34,.26)"); g.addColorStop(1, "rgba(35,34,34,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H); }, fait = () => { p.tex.needsUpdate = true; this.demander(); };
-    const peindre = I => { fond(I); p.rouleau = p.zones.rouleau?.attacher(x, () => fond(), fait); fait(); };
-    peindre(() => null);
-    if (f.images?.length) Promise.all(f.images.map(image)).then(l => { if (this.memoire.get(n) !== p) return; const t = new Map(f.images.map((s, i) => [s, l[i]])); peindre(s => t.get(s)); });
+    p = this.peindre(n, this.fin);
     this.memoire.set(n, p);
     /* On ne garde que quelques pages : la mémoire d'un téléphone est comptée */
     for (const [k, v] of this.memoire) { if (this.memoire.size <= 7) break; if (k === n || this.utilisees?.has(k)) continue; v.tex.dispose(); v.tex.image.width = 0; this.memoire.delete(k); }
     return p;
   }
+  peindre(n, fin) {
+    const [c, x] = toile(W * fin, H * fin), f = PAGES[n], p = { zones: [], tex: texture(c), n }; x.scale(fin, fin);
+    const fond = I => { papier(x, W, H); if (I) p.zones = f(x, I, this) || []; const g = x.createLinearGradient(n % 2 ? 0 : W, 0, n % 2 ? 90 : W - 90, 0); g.addColorStop(0, "rgba(35,34,34,.26)"); g.addColorStop(1, "rgba(35,34,34,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H); }, fait = () => { p.tex.needsUpdate = true; this.demander(); };
+    const peindre = I => { fond(I); p.rouleau = p.zones.rouleau?.attacher(x, () => fond(), fait); fait(); };
+    peindre(() => null);
+    if (f.images?.length) Promise.all(f.images.map(image)).then(l => { if (!c.width) return; const t = new Map(f.images.map((s, i) => [s, l[i]])); peindre(s => t.get(s)); });
+    return p;
+  }
   poser(m, n) { const p = this.page(n); m.visible = !!p; if (p) { m.material.map = p.tex; m.material.needsUpdate = true; } m.userData.page = p; if (m === this.gauche && this.marque) this.placerMarque(); }
-  epaisseurs(s) { const t = .013, d = Math.max(.0004, t * (1 - s / this.maxS)), g = Math.max(.0004, t * s / this.maxS); return [g, d]; }
+  epaisseurs(s) { const t = this.mains ? .0012 : .013, d = Math.max(.0004, t * (1 - s / this.maxS)), g = Math.max(.0004, t * s / this.maxS); return [g, d]; }
   montrer(s) {
     this.ouvert = s; this.utilisees = new Set([2 * s, 2 * s + 1]);
     this.poser(this.gauche, 2 * s); this.poser(this.droite, 2 * s + 1); this.niveaux(s);
     this.recto.visible = this.verso.visible = false; this.demander();
   }
   niveaux(s, g = this.gauche.visible, d = this.droite.visible) {
-    const [eg, ed] = this.epaisseurs(s);
-    for (const [pile, page, omb, e, v] of [[this.pileG, this.gauche, this.ombreG, eg, g], [this.pileD, this.droite, this.ombreD, ed, d]]) { pile.visible = omb.visible = v; pile.scale.y = e; pile.position.y = e / 2; page.position.y = e + .0004; }
+    const [eg, ed] = this.epaisseurs(s); if (this.mains) { this.dehors[0].visible = g; this.dehors[1].visible = d; }
+    for (const [pile, page, omb, e, v] of [[this.pileG, this.gauche, this.ombreG, eg, g], [this.pileD, this.droite, this.ombreD, ed, d]]) { pile.visible = omb.visible = v && !this.mains; pile.scale.y = e; pile.position.y = e / 2; page.position.y = e + .0004; }
   }
   get yPage() { return this.groupe.position.y + .01; }
+  /* Le bord libre de la feuille qui tourne */
+  get bordFeuille() { const p = this.geo.attributes.position, i = this.N * 2; return [p.getX(i), p.getY(i)]; }
   prevoir(s) { for (const n of [2 * s, 2 * s + 1]) this.page(n); }
   /* Tourne jusqu'à la double page s ; t va de 0 à 1 */
   tourner(s) {
@@ -244,7 +256,7 @@ export class Journal {
     this.recto.material.map = r.tex; this.verso.material.map = v.tex; this.recto.material.needsUpdate = this.verso.material.needsUpdate = true;
     this.poser(this.gauche, 2 * a); this.poser(this.droite, 2 * b + 1);
     this.recto.visible = this.verso.visible = true;
-    const pas = t => { const u = avant ? t : 1 - t; this.niveaux(a + (b - a) * u); this.courber(u, a, b); if (t >= 1) this.montrer(s); };
+    const pas = t => { const q = this.mains ? this.mains.geste(t, avant) : t, u = avant ? q : 1 - q; this.niveaux(a + (b - a) * u); this.courber(u, a, b); if (this.mains) this.mains.suivre(t, avant); if (t >= 1) this.montrer(s); };
     pas(0); return pas;
   }
   courber(u, a, b) {
@@ -254,7 +266,7 @@ export class Journal {
       const q = i / N, ph = th - Math.sin(th) * 1.05 * (q - .25) * (u < .5 ? 1 : .8);
       if (i) { x += Math.cos(ph) * ds; y = Math.max(.001, y + Math.sin(ph) * ds); }
       const l = 1 - .3 * Math.sin(th) * Math.abs(Math.sin(ph));
-      for (let j = 0; j < 2; j++) { P.setXYZ(i * 2 + j, x, y, (j - .5) * HP); C.setXYZ(i * 2 + j, l, l, l); }
+      for (let j = 0; j < 2; j++) { P.setXYZ(i * 2 + j, x, y + (this.mains ? pli(x) : 0), (j - .5) * HP); C.setXYZ(i * 2 + j, l, l, l); }
     }
     P.needsUpdate = C.needsUpdate = true; this.demander();
   }

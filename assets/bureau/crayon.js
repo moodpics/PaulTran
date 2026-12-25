@@ -60,28 +60,39 @@ const vec3 PAPIER = vec3(.984, .980, .973), MINE = vec3(.125, .122, .122);
 /* sorte : "face" (hachures en biais), "fil" (dans le sens du bois), "image" (ciel, planètes), "trait" (contours), "ombre",
    "laque" (le Bouddha : graphite noir, dorure usée au crayon doré),
    "couleur" (dehors : le crayon de couleur, qui garde les teintes de l'image).
-   "portrait" (Thinh) : là où le dessin d'origine voit le volume, ses propres traits (uPortrait, ou uCorps quand on se tient de son côté : uCote ; uTour : profils et dos de la tête ; uVoile : de 0 à 1, il s'efface trait par trait) ; ailleurs, les hachures.
+   "portrait" (Thinh) : là où un dessin d'origine voit le volume, ses propres traits (uPortrait d'abord, puis uCorps, puis uTour pour l'arrière de la tête), toujours le même dessin au même endroit, quel que soit l'angle de vue ; ailleurs, les hachures. uVoile : de 0 à 1, il s'efface trait par trait.
    net : part de l'image gardée lisse sous les hachures, pour que les détails restent lisibles */
-export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1], net = 0, dessins = null, tour = null, brille = false } = {}) {
+export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1], net = 0, dessins = null, tour = null, vie = null, brille = false } = {}) {
   const uv = `vMapUv * vec2(${ech.map(v => v.toFixed(3))})`, q = sorte === "fil" ? uv : sorte === "image" || sorte === "ombre" ? uv : "surFace()", a = (sorte === "fil" ? 0 : angle).toFixed(3), f = force.toFixed(3);
-  const fin = sorte === "trait" ? `float h = seuil(tourner(surFace(), .7)); gl_FragColor = vec4(mix(PAPIER, MINE, bords() * (.62 + .38 * smoothstep(.15, .5, h))), 1.);`
+  const fin = sorte === "trait" ? `float h = seuil(tourner(surFace(), .7)); gl_FragColor = vec4(mix(PAPIER, MINE, ${f} * bords() * (.62 + .38 * smoothstep(.15, .5, h))), 1.);`
     : sorte === "couleur" ? `float h = seuil(tourner(${uv}, ${a})), t = smoothstep(.2, .8, h); gl_FragColor.rgb = mix(gl_FragColor.rgb * .9, gl_FragColor.rgb * 1.08 + .012, t);`
     : sorte === "ombre" ? `gl_FragColor = vec4(MINE, mine(gl_FragColor.a * .95 * ${f}, ${q}, ${a}) * bords());`
     : sorte === "laque" ? `vec3 n = normalize(vFace); float b = bords(), creux = vColor.g * vColor.g, jour = clamp(dot(n, normalize(vec3(.25, .62, -.75))), 0., 1.), reflet = pow(clamp(dot(n, normalize(vec3(.42, .5, -.76))), 0., 1.), 14.);
       float g = (.12 + .88 * jour) * mix(.35, 1., creux), dn = clamp(1.02 - .3 * g - .5 * reflet * creux, 0., 1.) * b, dd = clamp(1.12 - 1.15 * g, 0., 1.) * b;
       vec3 noir = mix(PAPIER, MINE, mix(mine(dn, ${q}, ${a}), dn, .5)), dore = mix(mix(PAPIER, mix(vec3(.96, .78, .36), vec3(.70, .60, .45), smoothstep(.5, .62, usure(vLieu * 13. + 7.)) * .75), b * (1. - .5 * reflet)), vec3(.27, .165, .04), mix(mine(dd, ${q}, ${a}), dd, .5)); gl_FragColor.rgb = mix(noir, dore, smoothstep(-.035, .035, vColor.r - usure(vLieu * 21.)));`
     : `float d = clamp((1. - dot(gl_FragColor.rgb, vec3(.3, .59, .11))) * ${f}, 0., 1.); d = max(0., d * 1.1 - .1) * bords(); gl_FragColor.rgb = mix(PAPIER, MINE, mix(mine(d, ${q}, ${a}), d * .85, ${net.toFixed(2)}));`;
-  const portrait = sorte === "portrait", deb = portrait ? "varying vec4 vPu; varying vec2 vPart;\n" : "";
+  const portrait = sorte === "portrait", deb = portrait ? "varying vec4 vPu; varying vec2 vPart; varying float vBras, vHaut, vLarge;\n" : "";
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, ecran, nuit, portrait ? { uPortrait: { value: dessins[0] }, uCorps: { value: dessins[1] }, uCote: dessins[2], uLoin: dessins[3], uVoile: dessins[4], uTour: { value: tour }, uTete: { value: tour ? 1 : 0 } } : {});
+    Object.assign(s.uniforms, ecran, nuit, portrait ? { uPortrait: { value: dessins[0] }, uCorps: { value: dessins[1] }, uVoile: dessins[2], uTour: { value: tour }, uTete: { value: tour ? 1 : 0 }, ...vie } : {});
     s.vertexShader = s.vertexShader.replace("void main() {", "varying vec3 vLieu, vFace;\nvoid main() {").replace("#include <begin_vertex>", "#include <begin_vertex>\nvLieu = (modelMatrix * vec4(position, 1.)).xyz; vFace = mat3(modelMatrix) * normal;");
     s.fragmentShader = s.fragmentShader.replace("void main() {", FONCTIONS + "void main() {").replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n" + fin + (portrait ? `
-      if (uVoile > 0. && seuil(tourner(surFace(), .7)) < uVoile * 1.02) discard;
+      { float v = max(uVoile, uMoi * (uTete > .5 ? 1. : max(smoothstep(.02, .08, vBras), max(smoothstep(1.24, 1.32, vHaut), smoothstep(.76, .8, vHaut) * smoothstep(.185, .21, vLarge))))); if (v > 0. && seuil(tourner(surFace(), .7)) < v * 1.02) discard; }
       if (uTete > .5) gl_FragColor.rgb = mix(PAPIER, MINE, clamp((1. - texture2D(uTour, vMapUv).r) * 1.06, 0., 1.) * bords());
-      { vec2 t = clamp((1. - vec2(texture2D(uPortrait, vPu.xy).r, texture2D(uCorps, vPu.zw).r)) * 1.06, 0., 1.) * bords(), k = smoothstep(.2, .8, vPart); k.x *= 1. - uCote * k.y; if (uTete > .5) k *= 1. - uLoin;
-        gl_FragColor.rgb = mix(mix(gl_FragColor.rgb, mix(PAPIER, MINE, t.y), k.y), mix(PAPIER, MINE, t.x), k.x); }` : "") + `
+      { vec2 t = clamp((1. - vec2(texture2D(uPortrait, vPu.xy).r, texture2D(uCorps, vPu.zw).r)) * 1.06, 0., 1.) * bords(), k = smoothstep(.2, .8, vPart);
+        gl_FragColor.rgb = mix(mix(gl_FragColor.rgb, mix(PAPIER, MINE, t.y), k.y), mix(PAPIER, MINE, t.x), k.x); }
+      /* Les mains : les éclats blancs laissés par l'ancien journal prennent le ton de la peau */
+      if (uTete < .5) gl_FragColor.rgb = mix(gl_FragColor.rgb, min(gl_FragColor.rgb, mix(PAPIER, MINE, mix(.17, .4, smoothstep(.25, .75, seuil(tourner(surFace(), -.85)))))), smoothstep(.16, .26, vBras));
+      /* L'intérieur de la tête, visible par une fente près du nez : le ton de la peau */
+      if (uTete > .5 && !gl_FrontFacing) gl_FragColor.rgb = mix(PAPIER, MINE, .12 * bords());
+      /* Un trait de contour là où la tête tourne, pour la détacher du mur */
+      if (uTete > .5 && gl_FrontFacing) { float v = abs(dot(normalize(vFace), normalize(cameraPosition - vLieu)));
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, MINE, (1. - smoothstep(1., 3.5, v / max(fwidth(v), 1e-4) / uTrait)) * (1. - smoothstep(.1, .22, v)) * .5 * bords()); }` : "") + `
       if (uNuit > 0. && dedans(vLieu)) gl_FragColor.rgb *= mix(vec3(1.), ${brille ? "vec3(1., .94, .8)" : "lueur(vLieu, normalize(vFace) * (gl_FrontFacing ? 1. : -1.), seuil(tourner(surFace(), -.85)))"}, uNuit);`);
-    if (portrait) { s.vertexShader = "attribute vec4 pu; attribute vec2 part;\n" + deb + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvPu = pu; vPart = part;"); s.fragmentShader = "uniform sampler2D uPortrait, uCorps; uniform float uCote, uTete, uLoin, uVoile; uniform sampler2D uTour;\n" + deb + s.fragmentShader; }
+    if (portrait) { /* Il bouge : la tête tourne sur le cou, chaque bras suit sa main (part.z, part.w), la poitrine se soulève */
+      s.vertexShader = "attribute vec4 pu; attribute vec4 part; uniform float uTete, uSouffle; uniform mat4 uTourne; uniform vec3 uBrasD, uBrasG;\n" + deb + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+        vPu = pu; vPart = part.xy; vBras = max(part.z, part.w); vHaut = position.y; vLarge = abs(position.x - .1) * step(position.z, .32);
+        float cou = uTete * smoothstep(1.47, 1.565, position.y); transformed = mix(position, (uTourne * vec4(position, 1.)).xyz, cou) + uBrasD * part.z + uBrasG * part.w;
+        transformed += vec3(0., .35, 1.) * uSouffle * (1. - uTete) * smoothstep(.95, 1.2, position.y) * (1. - smoothstep(1.32, 1.46, position.y)) * smoothstep(-.35, -.1, position.z) * (1. - vBras);`).replace("mat3(modelMatrix) * normal;", "mat3(modelMatrix) * mix(normal, mat3(uTourne) * normal, uTete * smoothstep(1.47, 1.565, position.y));").replace("vLieu = (modelMatrix * vec4(position, 1.)).xyz;", "").replace("#include <project_vertex>", "vLieu = (modelMatrix * vec4(transformed, 1.)).xyz;\n#include <project_vertex>"); s.fragmentShader = "uniform sampler2D uPortrait, uCorps; uniform float uTete, uVoile, uMoi; uniform sampler2D uTour;\n" + deb + s.fragmentShader; }
   };
   m.customProgramCacheKey = () => sorte + a + f + ech + net + brille; return m;
 }
