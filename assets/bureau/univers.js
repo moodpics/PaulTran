@@ -9,6 +9,8 @@ import { toile, texture, papier, ecrire, filet, police, alea, ENCRE, GRIS } from
 import { CHAPITRES, RECIT, DISCOURS } from "./contenu.js";
 import { MESSAGES } from "./messages.js";
 import { crayon, ecran } from "./crayon.js";
+import { Lecture } from "./lecture.js";
+import { INTERRUPTEURS } from "./lumieres.js";
 
 const $ = id => document.getElementById(id);
 const doux = matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,7 +30,9 @@ const images = new T.TextureLoader();
 const charger = u => { const t = images.load(u, demander); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 await Promise.race([Promise.all(["400 40px", "500 40px", "italic 400 40px"].map(f => document.fonts.load(`${f} "EB Garamond"`, "Thinhâêœ")).concat(["400", "600", "700"].map(g => document.fonts.load(`${g} 30px "Nunito Sans"`, "Gmailéî")))).catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
 const piece = construirePiece(scene, charger, demander);
-const journal = new Journal(scene, piece.ombre, demander);
+/* Deux exemplaires du journal : sur le bureau, et entre les mains de Thinh ; « journal » est celui qu'on lit */
+const surBureau = new Journal(scene, piece.ombre, demander), thinh = piece.objets.find(o => o.voile), lecture = new Lecture(thinh, piece.ombre, charger, demander);
+let journal = surBureau;
 
 /* ---------- Feuilles de papier (discours, mots, cadres) ---------- */
 const plan = (l, h, map, o = {}) => new T.Mesh(new T.PlaneGeometry(l, h), new T.MeshBasicMaterial({ map, ...o }));
@@ -54,9 +58,10 @@ const zonesFeuille = []; let feuilleDiscours;
 /* Les objets de Paul : on les touche pour s'en approcher ; le canapé, pour s'y asseoir */
 const invisible = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 const toucheur = ([l, h, p], c, a, act, cuisine, voile) => { const m = new T.Mesh(new T.BoxGeometry(l, h, p), invisible); m.position.set(...c); m.rotation.y = a; scene.add(m); cibles.push({ mesh: m, act, cuisine, voile }); };
-for (const o of piece.objets) toucheur(o.t, o.c, o.p < -.5 ? o.a : 0, () => mode === "objet" && vue.o === o ? entrer() : allerObjet(o), o.cuisine, o.voile);
+for (const o of piece.objets) toucheur(o.t, o.c, o.p < -.5 ? o.a : 0, () => mode === "objet" && vue.o === o ? (o === thinh ? prendreSaPlace() : entrer()) : allerObjet(o), o.cuisine, o.voile);
 toucheur([PORTE.x1 - PORTE.x0, PORTE.h, .1], [(PORTE.x0 + PORTE.x1) / 2, PORTE.h / 2, PORTE.z - .06], 0, () => dansCuisine() ? sortirCuisine() : allerCuisine());
 toucheur([CANAPE.l, .8, CANAPE.p], [CANAPE.x, .42, CANAPE.z], 0, asseoir);
+for (const [x, y, z, a] of INTERRUPTEURS) toucheur([.34, .34, .1], [x, y, z], a, basculer);
 const nomDe = m => [m.prenom, m.nom].filter(Boolean).join(" ").trim();
 const dateFr = d => d ? new Date(d + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
 /* Le téléphone et l'écran de l'ordinateur */
@@ -171,7 +176,7 @@ function voler(but, duree = 1700, fin, pas) {
 function volSuite(t) {
   const u = Math.max(0, Math.min(1, (t - vol.t0) / vol.duree)), e = u >= 1 ? 1 : lisse(u), { de, a, yeux } = vol, m = k => de[k] + (a[k] - de[k]) * e, q = { x: m("x"), y: m("y") + Math.sin(e * Math.PI) * vol.bosse, z: m("z"), a: m("a"), p: m("p") };
   if (yeux && e > 0 && e < 1) { const [A, B] = yeux, l = k => A[k] + (B[k] - A[k]) * e; q.p = Math.atan2(l("y") - q.y, Math.hypot(l("x") - q.x, l("z") - q.z)); }
-  placer(q); vol.pas?.(e); if (u >= 1) finirVol();
+  if (vol.arc) { const b = Math.sin(e * Math.PI), [X, Y, Z] = vol.arc; q.x += X * b; q.y += Y * b; q.z += Z * b; } placer(q); vol.pas?.(e); if (u >= 1) finirVol();
 }
 function finirVol() { const { fin, pas } = vol; vol = null; pas?.(1); fin?.(); }
 /* On peut toucher autre chose dès que l'arrivée est presque faite */
@@ -179,9 +184,10 @@ function occupe() { if (!vol) return enAttente; if (performance.now() - vol.t0 <
 let enAttente = false;
 
 /* ---------- Modes ---------- */
-function changer(m) { mode = m; cible = null; assis = false; document.body.dataset.mode = m; if (m !== "libre") { $("aide").classList.remove("vu"); arreter(); } majBoutons(); }
+function changer(m) { if (!["journal", "doc"].includes(m)) quitterSaPlace(); mode = m; document.body.classList.toggle("autour", m === "objet" && vue?.o === thinh); document.body.classList.toggle("saplace", lecture.moi); cible = null; assis = false; document.body.dataset.mode = m; if (m !== "libre") { $("aide").classList.remove("vu"); arreter(); } majBoutons(); }
 let cote = 1, motVu = -1, minuterieAide;     // cote : page regardée sur téléphone (0 gauche, 1 droite)
 function vueJournal(s = journal.ouvert) {
+  if (lecture.moi) { const k = lecture.echelle, x = etroit ? (cote ? LP / 2 : -LP / 2) : 0, c = journal.groupe.localToWorld(new T.Vector3(x, .02, etroit ? .03 : .02)); return { type: "journal", c: c.toArray(), l: (etroit ? LP * 1.14 : LP * 2.3) * k, h: HP * 1.06 * k, a: lecture.a, p: lecture.p, marges: [66, 84], zoom: 1, ox: 0, oy: 0 }; }
   const y = journal.yPage, z = journal.groupe.position.z, une = s === 0, fin = s === journal.maxS, double = !etroit && !une && !fin;
   const c = double ? 0 : une ? LP / 2 : fin ? -LP / 2 : (cote ? LP / 2 : -LP / 2);
   /* Le sommaire détaché dépasse à gauche : on lui fait de la place */
@@ -214,7 +220,19 @@ function poseFlottante(t) {
   return { x: Math.max(-1.6, Math.min(1.8, b.x + Math.cos(a) * lat - Math.sin(a) * av * Math.cos(p))), y: Math.max(1.12, Math.min(2.6, b.y + haut + Math.sin(p) * av)), z: Math.max(-1.95, Math.min(.2, b.z - Math.sin(a) * lat - Math.cos(a) * av * Math.cos(p))), a: a + k * .006 * Math.sin(s * .37), p: p + k * .006 * Math.sin(s * .52 + 1) };
 }
 function allerSurvol(duree = 1900) { if (dansCuisine()) return sortirCuisine(() => allerSurvol(duree)); if (!poste) eteindre(); Object.assign(flotte, { a: 0, p: 0, hx: 0, hy: 0, x: 0, y: 0, r: 0, t0: Infinity }); vue = null; changer("survol"); voler(survol(), duree, () => { flotte.t0 = performance.now(); demander(); }); }
-function allerJournal() { vue = vueJournal(); changer(journal.ouvert ? "journal" : "une"); voler(cadrer(vue)); }
+/* Se mettre à la place de Thinh : on passe derrière ses yeux, le journal entre ses mains ; puis on lui rend sa place */
+function prendreSaPlace() {
+  if (occupe() || lecture.moi) return; lecture.moi = true; journal = lecture.journal; cote = 0; vue = vueJournal(); const but = cadrer(vue); lecture.entrer(but); eteindreSiSeul();
+  changer("journal"); voler(but, 2600, () => aider(etroit ? "Glissez pour tourner la page" : "Vous voyez le journal par ses yeux. Les flèches tournent la page")); vol && (vol.arc = arc(vol)); majBoutons();
+}
+function quitterSaPlace() { if (!lecture.moi) return; journal = surBureau; lecture.sortir(); }
+function rendreSaPlace() { if (occupe()) return; allerObjet(thinh); vol && (vol.duree = 2600 * LENT, vol.arc = arc(vol)); }
+/* Entre lui faire face et être à sa place, on contourne son fauteuil */
+function arc({ de, a }) { if (Math.abs(a.a - de.a) < 1.6) return null; const m = (a.a + de.a) / 2; return [Math.sin(m) * .8, .3, Math.cos(m) * .8]; }
+const eteindreSiSeul = () => { if (!poste) eteindre(); };
+/* Les deux interrupteurs font la même chose */
+function basculer() { aider(piece.lumieres.basculer() ? "Lumière éteinte : le bureau est en mode nuit" : "Lumière allumée"); if (mode === "libre" || mode === "survol") majBoutons(); }
+function allerJournal() { quitterSaPlace(); vue = vueJournal(); changer(journal.ouvert ? "journal" : "une"); voler(cadrer(vue)); }
 function allerFeuille() { vue = vueFeuille(); changer("feuille"); voler(cadrer(vue), mode === "libre" ? 1700 : 1200); }
 function allerObjet(o) { vue = vueObjet(o); Object.assign(ronde, { u: 0, v: 0, main: 0, repos: .6 }); changer("objet"); voler(cadrer(vue), 1400, () => { if (o.radio) ecouter(o.radio); else aider(o.tour ? "Glissez pour tourner autour de lui" : o.nom); }); if (!o.radio && !poste) eteindre(); }
 let assis = false;
@@ -253,9 +271,9 @@ function entrer() { const depuis = mode; if (dansCuisine()) { vue = null; change
 function aider(t) { $("aide").textContent = t; $("aide").classList.add("vu"); clearTimeout(minuterieAide); minuterieAide = setTimeout(() => $("aide").classList.remove("vu"), 6000); }
 
 function tournerVers(s, c = 1) {
-  if (occupe()) return; if (s === journal.ouvert) { if (cote !== c) { cote = c; vue = vueJournal(); voler(cadrer(vue), 450, prevoir); majBoutons(); } return; }
+  if (occupe()) return; if (lecture.moi) s = Math.max(1, Math.min(journal.maxS - 1, s)); if (s === journal.ouvert) { if (cote !== c) { cote = c; vue = vueJournal(); voler(cadrer(vue), 450, prevoir); majBoutons(); } return; }
   const pas = journal.tourner(s); if (!pas) return; cote = c; vue = vueJournal(s);
-  changer(s ? "journal" : "une"); voler(cadrer(vue), 1050, prevoir, u => { pas(u); if (u >= 1) majBoutons(); }); majBoutons(s);
+  changer(s ? "journal" : "une"); voler(cadrer(vue), lecture.moi ? 1900 : 1050, prevoir, u => { pas(u); if (u >= 1) majBoutons(); }); majBoutons(s);
 }
 let attentePages; const prevoir = () => { clearTimeout(attentePages); attentePages = setTimeout(() => { if (mode === "journal" && journal.ouvert < journal.maxS && !vol) journal.prevoir(journal.ouvert + 1); }, 350); };
 const allerPage = n => tournerVers(Math.floor(n / 2), n % 2);
@@ -264,16 +282,16 @@ function feuilleter(d) {
   if (occupe()) return;
   if (mode === "doc") { const i = doc.i + d; if (doc.liste[i]) montrer(i); return; }
   if (mode === "mur") { const [a, b] = bordMur(), l = [...new Set(mots.map(m => m.z))].sort((p, q) => q - p); const z = d > 0 ? l.find(q => q < vue.c[2] - .1) : [...l].reverse().find(q => q > vue.c[2] + .1); if (z != null) { vue = vueMur(z); voler(cadrer(vue), 700, majBoutons); } return; }
-  if (etroit) { const n = pageActuelle() + d; if (n >= 1 && n <= NB) allerPage(n); } else tournerVers(journal.ouvert + d);
+  if (etroit) { const n = pageActuelle() + d; if (n >= (lecture.moi ? 2 : 1) && n <= NB - (lecture.moi ? 1 : 0)) allerPage(n); } else tournerVers(journal.ouvert + d);
 }
 function majBoutons(s = journal.ouvert) {
   if (mode === "journal" || mode === "une") journal.marquer(s, etroit, cote);
-  $("accueil").textContent = mode === "journal" ? "← La une" : "← Le bureau";
+  $("accueil").textContent = lecture.moi ? "← Quitter sa place" : mode === "journal" ? "← La une" : "← Le bureau";
   if (mode === "doc") { const n = doc.liste.length; $("prec").disabled = !doc.i; $("suiv").disabled = doc.i === n - 1; $("compte").textContent = `${doc.i + 1} sur ${n}`; $("zones").replaceChildren(); return; }
   if (mode === "mur") { const [a, b] = bordMur(); $("prec").disabled = vue.c[2] > b - .1; $("suiv").disabled = vue.c[2] < a + .1; $("compte").textContent = ""; }
-  else { $("prec").disabled = false; $("suiv").disabled = s === journal.maxS; $("compte").textContent = etroit || s === journal.maxS ? `Page ${s === journal.maxS ? NB : 2 * s + cote}` : `Pages ${2 * s} et ${2 * s + 1}`; }
+  else { const m = lecture.moi; $("prec").disabled = m && s === 1 && !(etroit && cote); $("suiv").disabled = m ? s === journal.maxS - 1 && !(etroit && !cote) : s === journal.maxS; $("compte").textContent = etroit || s === journal.maxS ? `Page ${s === journal.maxS ? NB : 2 * s + cote}` : `Pages ${2 * s} et ${2 * s + 1}`; }
   /* Les mêmes zones, atteignables au clavier et par un lecteur d'écran */
-  const z = mode === "une" ? journal.page(1).zones : mode === "journal" ? [...[2 * s, 2 * s + 1].flatMap(n => journal.page(n)?.zones || []), ...(s > 1 ? journal.page(2).zones : [])] : mode === "feuille" ? zonesFeuille : mode === "mur" ? mots.map((m, i) => ({ nom: m.m ? `Mot de ${nomDe(m.m)}` : "Laisser un message", act: "mot", i })) : [];
+  const z = mode === "une" ? journal.page(1).zones : mode === "journal" ? [...[2 * s, 2 * s + 1].flatMap(n => journal.page(n)?.zones || []), ...(s > 1 && !lecture.moi ? journal.page(2).zones : [])] : mode === "feuille" ? zonesFeuille : mode === "libre" || mode === "survol" ? [{ nom: piece.lumieres.eteint ? "Allumer la lumière" : "Éteindre la lumière", act: "lumiere" }, { nom: "Lire à la place de Thinh", act: "place" }] : mode === "mur" ? mots.map((m, i) => ({ nom: m.m ? `Mot de ${nomDe(m.m)}` : "Laisser un message", act: "mot", i })) : [];
   $("zones").replaceChildren(...z.map(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q.nom; b.onclick = () => faire(q); return b; }));
 }
 
@@ -366,10 +384,10 @@ function toucherDoc(x, y) {
 /* Où se trouve, dans la pièce, la zone touchée du journal ou de la feuille des discours */
 const meme = (q, z) => q.act === z.act && q.i === z.i && q.k === z.k;
 function place(z) {
-  const page = [journal.gauche, journal.droite].find(m => m.visible && m.userData.page?.zones.some(q => meme(q, z))), [X, Y, l, h] = z.r, [m, L, H0, LX, HY] = page ? [page, LP, HP, 1400, 2000] : [feuilleDiscours, FEUILLE.l, FEUILLE.h, 920, 1300], u = ((X + l / 2) / LX - .5) * L, v = ((Y + h / 2) / HY - .5) * H0;
-  const c = m.localToWorld(page ? new T.Vector3(u, .002, v) : new T.Vector3(u, -v, .002)); return { c: c.toArray(), l: l / LX * L, h: h / HY * H0, a: vue?.a || 0, p: -84 * rad };
+  const page = [journal.gauche, journal.droite].find(m => m.visible && m.userData.page?.zones.some(q => meme(q, z))), [X, Y, l, h] = z.r, k = page && lecture.moi ? lecture.echelle : 1, [m, L, H0, LX, HY] = page ? [page, LP, HP, 1400, 2000] : [feuilleDiscours, FEUILLE.l, FEUILLE.h, 920, 1300], u = ((X + l / 2) / LX - .5) * L, v = ((Y + h / 2) / HY - .5) * H0;
+  const c = m.localToWorld(page ? new T.Vector3(u, k < 1 ? .03 : .002, v) : new T.Vector3(u, -v, .002)); return { c: c.toArray(), l: l / LX * L * k, h: h / HY * H0 * k, a: vue?.a || 0, p: k < 1 ? lecture.p : -84 * rad };
 }
-const papierEntier = z => { const m = [journal.gauche, journal.droite].find(m => m.visible && m.userData.page?.zones.some(q => meme(q, z))) || feuilleDiscours, c = m.getWorldPosition(new T.Vector3()); c.y += .002; return { c: c.toArray(), h: m === feuilleDiscours ? FEUILLE.h : HP * .96, l: LP, a: vue?.a || 0, p: -84 * rad }; };
+const papierEntier = z => { const m = [journal.gauche, journal.droite].find(m => m.visible && m.userData.page?.zones.some(q => meme(q, z))) || feuilleDiscours, c = m.getWorldPosition(new T.Vector3()), k = lecture.moi ? lecture.echelle : 1; c.y += k < 1 ? .02 : .002; return { c: c.toArray(), h: m === feuilleDiscours ? FEUILLE.h : HP * .96 * k, l: LP * k, a: vue?.a || 0, p: k < 1 ? lecture.p : -84 * rad }; };
 function faire(z, pt) {
   if (z.act === "histoire") { tournerVers(1, etroit ? 0 : 1); }
   else if (z.act === "discours") allerFeuille(); else if (z.act === "mur") allerMur(); else if (z.act === "accueil") tournerVers(0);
@@ -377,16 +395,17 @@ function faire(z, pt) {
   else if (z.act === "chapitre") allerPage(pageChapitre(z.i)); else if (z.act === "sommaire") tournerVers(1, 0); else if (z.act === "recit") { const r = journal.page(3).rouleau; ouvrirDoc([recitDoc(r)], 0, papierEntier(z)); }
   else if (z.act === "photo") ouvrirDoc(CHAPITRES[z.i].photos.map(p => ({ src: p.src, titre: p.legende, note: [p.annee, p.credit].filter(Boolean).join(", ") })), z.k, place(z));
   else if (z.act === "archive") { const a = CHAPITRES[z.i].archives[z.k]; if (a.pages) ouvrirDoc(a.pages.map(src => ({ src, titre: a.titre, note: [a.source, a.date].filter(Boolean).join(", ") })), 0, { ...place(z), haut: true }); else if (a.texte) ouvrirDoc([recitDoc()], 0, papierEntier(z)); else lire(`<h2>${esc(a.titre)}</h2><p>${esc(a.source)}</p><a class="grandlien" href="${esc(a.lien)}" target="_blank" rel="noopener">Ouvrir le site</a>`); }
-  else if (z.act === "lireDiscours") ouvrirDoc(DISCOURS.map(d => ({ texte: d.html, entete: titreDe(d.html), sous: `${d.nom}, ${d.lien}` })), z.i, papierEntier(z)); else if (z.act === "mot") lireMot(z.i);
+  else if (z.act === "lireDiscours") ouvrirDoc(DISCOURS.map(d => ({ texte: d.html, entete: titreDe(d.html), sous: `${d.nom}, ${d.lien}` })), z.i, papierEntier(z)); else if (z.act === "mot") lireMot(z.i); else if (z.act === "lumiere") basculer(); else if (z.act === "place") prendreSaPlace();
 }
-for (const m of [journal.gauche, journal.droite]) cibles.push({ mesh: m, act: uv => mode === "journal" || mode === "une" ? toucherZone(m.userData.page.zones, uv, 1400, 2000) : allerJournal(), rouleau: () => mode === "journal" && m.userData.page?.rouleau ? [m.userData.page.rouleau, 2000 / HP] : null });
-cibles.push({ mesh: journal.marque.page, act: uv => mode === "journal" ? toucherZone(journal.marque.zones, uv, journal.marque.d.W, journal.marque.d.H) : allerJournal() });
+for (const j of [surBureau, lecture.journal]) for (const m of [j.gauche, j.droite]) { const lu = () => journal === j && (mode === "journal" || mode === "une"); cibles.push({ mesh: m, mains: j.mains, act: uv => lu() ? toucherZone(m.userData.page.zones, uv, 1400, 2000) : j.mains ? prendreSaPlace() : allerJournal(), rouleau: () => mode === "journal" && lu() && m.userData.page?.rouleau ? [m.userData.page.rouleau, 2000 / HP / (j.mains ? lecture.echelle : 1)] : null }); }
+for (const m of lecture.journal.dehors) cibles.push({ mesh: m, mains: true, act: prendreSaPlace });
+cibles.push({ mesh: surBureau.marque.page, act: uv => mode === "journal" && !lecture.moi ? toucherZone(journal.marque.zones, uv, journal.marque.d.W, journal.marque.d.H) : allerJournal() });
 const titreDe = html => new DOMParser().parseFromString(html, "text/html").querySelector("h3")?.textContent || "";
 /* Le récit reprend là où on l'avait laissé dans la page, et la page suit au retour */
 const recitDoc = r => ({ texte: RECIT, entete: "L'histoire d'une vie", sous: "par Paul Trân lui-même, en 2013", part: r?.part, fini: p => { if (r && p != null) { r.pos = p * r.max; r.dessiner(); } } });
 const rayon = new T.Raycaster(), solPlan = new T.Plane(new T.Vector3(0, 1, 0), 0);
 const viserEcran = (x, y) => rayon.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), cam);
-function sous(x, y) { viserEcran(x, y); const ici = dansCuisine(), t = rayon.intersectObjects(cibles.filter(c => c.mesh.visible && !(c.voile?.value > .3) && (ici ? c.cuisine || c.mesh.position.z === PORTE.z - .06 : !c.cuisine)).map(c => c.mesh), false)[0]; return t && { ...t, cible: cibles.find(c => c.mesh === t.object) }; }
+function sous(x, y) { viserEcran(x, y); const ici = dansCuisine(), tous = rayon.intersectObjects(cibles.filter(c => c.mesh.visible && !(lecture.moi && c.voile) && !(c.voile?.value > .3) && (ici ? c.cuisine || c.mesh.position.z === PORTE.z - .06 : !c.cuisine)).map(c => c.mesh), false).map(t => ({ ...t, cible: cibles.find(c => c.mesh === t.object) })); /* Le journal qu'il tient passe avant lui */ return tous[0]?.cible.voile && tous.find(t => t.cible.mains) || tous[0]; }
 function toucher(x, y) {
   if (occupe()) return; if (mode === "doc") return toucherDoc(x, y); const t = sous(x, y);
   if (t && !(mode === "libre" && t.distance > 7)) return t.cible.act(t.uv);
@@ -490,7 +509,7 @@ const arreter = () => { touches.clear(); baton = { x: 0, y: 0 }; };
 addEventListener("keydown", e => {
   if (!$("panneau").hidden) { if (e.key === "Escape") fermer(); else if (e.key === "Tab") { const f = [...$("panneau").querySelectorAll("button, a")], k = f.indexOf(document.activeElement); if (e.shiftKey ? k <= 0 : k === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0]?.focus(); } } return; }
   if (mode === "doc") { if (e.key === "Escape") fermerDoc(); else if (e.key === "ArrowRight") feuilleter(1); else if (e.key === "ArrowLeft") feuilleter(-1); else if (["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(e.key) && doc.rouleau) { e.preventDefault(); const h = doc.rouleau[0].r[3] * (e.key.startsWith("Page") ? .8 : .12); elan = { r: doc.rouleau[0], v: (e.key.endsWith("Down") ? 1 : -1) * h * .0032 }; demander(); } return; }
-  if (e.key === "Escape" && mode !== "survol") return occupe() ? undefined : mode === "journal" ? allerUne() : allerSurvol();
+  if (e.key === "Escape" && mode !== "survol") return occupe() ? undefined : lecture.moi ? rendreSaPlace() : mode === "journal" ? allerUne() : allerSurvol();
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (mode === "survol") { const d = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (d) { e.preventDefault(); flotte.x = Math.max(-1.2, Math.min(1.2, flotte.x + d[0] * .14)); flotte.y = Math.max(-.4, Math.min(.8, flotte.y + d[1] * .1)); demander(); } return; }
   if (mode === "libre") { const t = TOUCHES[e.code]; if (t) { e.preventDefault(); presser(); touches.add(t); demander(); } }
@@ -509,7 +528,8 @@ function lireMot(i) { ouvrirDoc(mots.map(motDoc), i); }
 function ouvrirPhotos(d) { const { avant } = doc, parent = doc, { c, l, h, a, p, mot } = d; doc = { parent, liste: d.photos.map(src => ({ src, titre: `Photo envoyée par ${nomDe(mot.m)}`, mot, lien: lienPdf(src) })), ou: { c: [c[0] + .03, c[1], c[2]], l, h, a, p }, i: 0, avant, vu: -1 }; montrer(0); }
 $("fermer").onclick = fermer; $("contenu").addEventListener("click", e => { if (e.target === $("contenu")) fermer(); });
 $("refermer").onclick = fermerDoc;
-$("accueil").onclick = () => { if (!occupe()) mode === "journal" ? allerUne() : allerSurvol(); }; $("promener").onclick = $("entrer").onclick = () => { if (!occupe()) entrer(); };
+$("accueil").onclick = () => { if (!occupe()) lecture.moi ? rendreSaPlace() : mode === "journal" ? allerUne() : allerSurvol(); }; $("promener").onclick = $("entrer").onclick = () => { if (!occupe()) entrer(); };
+$("lireavec").onclick = prendreSaPlace;
 $("prec").onclick = () => feuilleter(-1); $("suiv").onclick = () => feuilleter(1);
 
 /* ---------- Étiquettes qui flottent au-dessus des objets, quand on se promène ---------- */
@@ -536,7 +556,7 @@ function boucle(t) {
   if (cible && !vol) { const k = 1 - Math.exp(-dt * 6), q = { ...pose }; let reste = 0; for (const n of mode === "libre" ? ["a", "p"] : ["x", "y", "z", "a", "p"]) { q[n] += (cible[n] - q[n]) * k; reste += Math.abs(cible[n] - q[n]); } if (reste < 2e-5) cible = null; placer(q); }
   if (loupe !== 1 && (vol || !promene() || baton.x || baton.y || touches.size)) { const v = 1 + (loupe - 1) * Math.exp(-dt * 5); grossir(v < 1.003 ? 1 : v); }
   if (mode === "objet" && vue?.o.tour && vue.zoom <= 1.02 && !vol) tournerAutour(dt);
-  veillerPorte(); piece.porte.vivre(dt, doux.matches); fondre(dt); effacerThinh(dt); journal.vivre(dt, doux.matches);
+  veillerPorte(); piece.porte.vivre(dt, doux.matches); fondre(dt); effacerThinh(dt); surBureau.vivre(dt, doux.matches); { const autour = mode === "objet" && vue?.o === thinh; lecture.vivre(dt, pose, (mode === "libre" || mode === "survol" || autour) && !dansCuisine(), autour, doux.matches); piece.lumieres.vivre(dt, ["journal", "une", "feuille", "doc", "mur"].includes(mode), lecture.moi, doux.matches); }
   if (mode === "survol" && !vol) { const v = poseFlottante(t), k = doux.matches ? 1 : 1 - Math.exp(-dt * (doigts.size ? 5 : 2)), q = { ...pose }; let e = 0; for (const n of ["x", "y", "z", "a", "p"]) { const d = (v[n] - q[n]) * k; q[n] += d; e += Math.abs(d); } if (e > 1e-6) placer(q); }
   if (elan) { if (Math.abs(elan.v) < .03 || !elan.r.defiler(elan.v * dt * 1000)) elan = null; else elan.v *= Math.exp(-dt * 3.2); }
   if (mode === "libre" && !vol) {

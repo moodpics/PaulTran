@@ -6,6 +6,7 @@ import { poserObjets, poserNikon, poserCanape, poserBouddha, poserBequille, pose
 import { poserThinh, THINH } from "./thinh.js";
 import { CUISINE, PORTE, OBSTACLES_CUISINE, construireCuisine, construireBattant, animerCuisine, poserRadio } from "./cuisine.js";
 import { crayon } from "./crayon.js";
+import { poserLumieres, allumer, LISEUSE } from "./lumieres.js";
 
 export { CUISINE, PORTE, OBSTACLES_CUISINE };
 export const PIECE = { x0: -4, x1: 4, z0: -3, z1: 3.6, h: 3.1 };
@@ -13,7 +14,7 @@ export const PIECE = { x0: -4, x1: 4, z0: -3, z1: 3.6, h: 3.1 };
 export const ORDI = { x: -1.09, z: -2.6, r: .3, k: 1.34 };
 export const BUREAU = { y: .76, x0: -1.5, x1: 1.5, z0: -2.96, z1: -1.92 };
 /* Meubles qu'on ne traverse pas : [x0, x1, z0, z1] */
-export const OBSTACLES = [[-1.5, 1.5, -3, -1.92], [3.35, 4, -1.5, 1.5], [THINH.x - .6, THINH.x + .66, THINH.z - .7, THINH.z + .56], [1.55, 1.9, 3, 3.4], [-.3, .3, -1.75, -1.1], [3.4, 4, -2.72, -1.88], [-3.75, -2.95, -2.9, -2.2], [-4, -3.14, 2.74, 3.6], [CANAPE.x - CANAPE.l / 2, CANAPE.x + CANAPE.l / 2, CANAPE.z - CANAPE.p / 2, CANAPE.z + CANAPE.p / 2]];
+export const OBSTACLES = [[-1.5, 1.5, -3, -1.92], [3.35, 4, -1.5, 1.5], [THINH.x - .6, THINH.x + .66, THINH.z - .7, THINH.z + .56], [1.55, 1.9, 3, 3.4], [LISEUSE.x - .12, LISEUSE.x + .2, LISEUSE.z - .2, LISEUSE.z + .12], [-.3, .3, -1.75, -1.1], [3.4, 4, -2.72, -1.88], [-3.75, -2.95, -2.9, -2.2], [-4, -3.14, 2.74, 3.6], [CANAPE.x - CANAPE.l / 2, CANAPE.x + CANAPE.l / 2, CANAPE.z - CANAPE.p / 2, CANAPE.z + CANAPE.p / 2]];
 
 const lots = {}, M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler();
 function ajouter(mat, geo, m) {
@@ -146,7 +147,8 @@ export function construirePiece(scene, charger, demander) {
       while (z < fin) { const ep = alea(.022, .055), H = alea(.24, .36), pr = alea(.18, .23); if (z + ep > -1.47 + k + .94) break; const t = teintes[Math.floor(alea(0, 6))];
         boite(t, pr, H, ep, bx - .03, y + H / 2, z + ep / 2, { e: .003 }); if (alea() < .6) boite("laiton", .001, .012, ep * .7, bx - .031 - pr / 2, y + H * alea(.6, .85), z + ep / 2, { e: 0 }); z += ep + .001; } } }
   /* Lampadaire */
-  rond("laiton", .14, .15, .025, 1.72, .013, 3.2); rond("laiton", .011, .011, 1.5, 1.72, .76, 3.2, { e: 0 }); rond("abat", .13, .21, .25, 1.72, 1.6, 3.2);
+  rond("laiton", .14, .15, .025, 1.72, .013, 3.2); rond("laiton", .011, .011, 1.5, 1.72, .76, 3.2, { e: 0 }); rond("luit", .13, .21, .25, 1.72, 1.6, 3.2);
+  poserLumieres(outils);
   /* Tapis */
   boite("tapis", 3.1, .012, 2.1, -.3, .006, .75, { e: .012, ech: 2.6 }); boite("tapisbord", 2.8, .002, 1.8, -.3, .013, .75, { e: .007, ech: 2.6 }); boite("tapis", 2.6, .002, 1.6, -.3, .0145, .75, { e: 0, ech: 2.6 });
   /* Plante, à gauche de la fenêtre */
@@ -161,7 +163,7 @@ export function construirePiece(scene, charger, demander) {
   const veine = "#8a8886", bo = texture(bois("#dcdad7", veine), true), pl = texture(bois("#efedea", "#a19f9c"), true), so = texture(bois("#eceae7", "#a5a3a0", 8), true), ti = texture(lavis(512, 512, "#ffffff", ["#c4c4c4", "#ffffff", "#d8d8d8"], { nombre: 26, force: .22, rayon: .3, grain: 0 }), true);
   const mat = (map, color = 0xffffff, sorte = "face", o) => crayon(new T.MeshLambertMaterial({ map, color, ...o }), sorte), deux = { side: T.DoubleSide };
   const matieres = { sol: mat(so, 0xffffff, "fil"), plafond: mat(ti, 0xffffff), mur: mat(ti, 0xffffff), chene: mat(bo, 0xf4f4f4, "fil"), noyer: mat(bo, 0xb4b4b4, "fil"), plateau: mat(pl, 0xffffff, "fil"), creme: mat(ti, 0xdcdcdc), alu: mat(ti, 0xd8d8d8), aluclair: mat(ti, 0xececec), noir: mat(ti, 0x2e2e2e), gris: mat(ti, 0x6a6a6a), laiton: mat(ti, 0xbdbdbd), rouge: mat(ti, 0x585858), bleu: mat(ti, 0x444444), vert: mat(ti, 0x777777, "face", deux),
-    tissu: mat(ti, 0xa8a8a8), cuir: mat(ti, 0x868686), abat: mat(ti, 0xffffff), tapis: mat(ti, 0x8c8c8c), tapisbord: mat(ti, 0xf0f0f0), terrecuite: mat(ti, 0xb0b0b0), feuille: mat(ti, 0x808080, "face", deux), feuille2: mat(ti, 0xb4b4b4, "face", deux),
+    tissu: mat(ti, 0xa8a8a8), cuir: mat(ti, 0x868686), abat: mat(ti, 0xffffff), luit: crayon(new T.MeshLambertMaterial({ map: ti, side: T.DoubleSide }), "face", { brille: true }), tapis: mat(ti, 0x8c8c8c), tapisbord: mat(ti, 0xf0f0f0), terrecuite: mat(ti, 0xb0b0b0), feuille: mat(ti, 0x808080, "face", deux), feuille2: mat(ti, 0xb4b4b4, "face", deux),
     livre1: mat(ti, 0x4c4c4c), livre2: mat(ti, 0x6e6e6e), livre3: mat(ti, 0xf2f2f2), livre4: mat(ti, 0x969696), livre5: mat(ti, 0xc6c6c6), livre6: mat(ti, 0x383838), canne: mat(ti, 0x74f04c, "couleur"), etiquette: mat(ti, 0x5567b8, "couleur"), bol: mat(ti, 0xf6f6f6, "face", deux), bouillon: mat(ti, 0x9a9a9a), nouille: mat(ti, 0xffffff), nouille2: mat(ti, 0xd4d4d4), encre: crayon(new T.MeshBasicMaterial(), "trait") };
   reunir(matieres, scene);
   /* Le battant de la porte, puis la cuisine secrète, chacun dans son groupe */
@@ -202,5 +204,5 @@ export function construirePiece(scene, charger, demander) {
   /* La porte : v va de 0 (fermée) à 1 (ouverte) */
   const porte = { v: 0, but: 0, approcher: vie.charger, ouvrir(o) { porte.but = o ? 1 : 0; if (o) vie.charger(); demander(); },
     vivre(dt, net) { if (porte.v === porte.but) return; porte.v = net ? porte.but : porte.but > porte.v ? Math.min(1, porte.v + dt / 1.3) : Math.max(0, porte.v - dt / 1.3); battant.rotation.y = -1.62 * porte.v * porte.v * (3 - 2 * porte.v); cuisine.visible = porte.v > 0; demander(); } };
-  return { objets, matieres, planetes, porte, animer(t, cam) { for (const m of planetes) m.position.y = m.userData.y + Math.sin(t * .35 + m.userData.p) * m.userData.a; if (cuisine.visible) vie.animer(t, cam); }, ombre: ombre() };
+  return { objets, matieres, lumieres: allumer(scene, demander), planetes, porte, animer(t, cam) { for (const m of planetes) m.position.y = m.userData.y + Math.sin(t * .35 + m.userData.p) * m.userData.a; if (cuisine.visible) vie.animer(t, cam); }, ombre: ombre() };
 }

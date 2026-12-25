@@ -2,8 +2,8 @@
    des dessins au crayon : chaque sommet connaît sa place dans le portrait et dans le dessin du corps (pu), et la part qu'il en reçoit (part).
    Chaque endroit garde toujours le même dessin : la tête ne se dédouble pas quand on tourne autour de lui. */
 import * as T from "./three.module.min.js";
-import { crayon } from "./crayon.js";
-const I = "assets/bureau/img/", V = "?v=14";
+import { crayon, nuit, NUIT } from "./crayon.js";
+const I = "assets/bureau/img/", V = "?v=15";
 /* Sur le tapis, tourné vers la fenêtre */
 export const THINH = { x: -1.05, z: .45, a: Math.PI / 2 + .8, k: .67 };
 /* La boîte qui contient ses cheveux courts (coin, étendue) ; les mèches sont dans thinh-cheveux.bin */
@@ -14,6 +14,8 @@ export function poserThinh(scene, { poser }, charger, pret) {
   const { x, z, a, k } = THINH, g0 = new T.Group(); g0.applyMatrix4(poser(x, 0, z, 0, a)); g0.scale.setScalar(k); scene.add(g0);
   const image = n => { const t = charger(I + n + V); t.flipY = false; t.anisotropy = 8; return t; }, brut = n => { const t = image(n); t.colorSpace = T.NoColorSpace; return t; };
   const dessins = [brut("thinh-visage-dessin.webp"), brut("thinh-corps-dessin.webp"), { value: 0 }], voile = dessins[2];
+  /* Ce qui bouge (lecture.js) : la tête, les bras, le souffle ; uMoi : on est à sa place, on ne voit plus que ses jambes */
+  const vie = { uTourne: { value: new T.Matrix4() }, uBrasD: { value: new T.Vector3() }, uBrasG: { value: new T.Vector3() }, uSouffle: { value: 0 }, uMoi: { value: 0 } }, tourne = new T.Group(); tourne.matrixAutoUpdate = false; g0.add(tourne);
   const tete = new T.Vector3(.111, 1.2, -.252).applyAxisAngle(new T.Vector3(0, 1, 0), a).add(new T.Vector3(x, 0, z));
   Promise.all(["thinh.bin", "thinh-cheveux.bin"].map(n => fetch(I + n + V).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)))).then(([d, meches]) => {
     let o = 0; const lire = (Type, q) => { const v = new Type(d, o, q); o += Math.ceil(v.byteLength / 4) * 4; return v; };
@@ -22,26 +24,26 @@ export function poserThinh(scene, { poser }, charger, pret) {
       const [n, t] = lire(Uint32Array, 2), g = new T.BufferGeometry(), at = (c, v, s, norme) => g.setAttribute(c, new T.BufferAttribute(v, s, norme));
       at("position", Float32Array.from(lire(Int16Array, n * 3), v => v / 15000), 3); at("uv", lire(Uint16Array, n * 2), 2, true); at("normal", lire(Int8Array, n * 4), 4, true); at("pu", lire(Uint16Array, n * 4), 4, true); at("part", lire(Uint8Array, n * 4), 4, true);
       g.setIndex(new T.BufferAttribute(lire(n > 65535 ? Uint32Array : Uint16Array, t * 3), 1));
-      const m = new T.Mesh(g, crayon(new T.MeshLambertMaterial({ map: image(`thinh-${nom}.webp`), side: T.DoubleSide }), "portrait", { net: .55, dessins, tour: nom === "visage" ? brut("thinh-visage.webp") : null })); m.castShadow = true; m.onBeforeRender = () => { lunettes.visible = voile.value < .4; }; g0.add(m);
+      const m = new T.Mesh(g, crayon(new T.MeshLambertMaterial({ map: image(`thinh-${nom}.webp`), side: T.DoubleSide }), "portrait", { net: .55, dessins, vie, tour: nom === "visage" ? brut("thinh-visage.webp") : null })); m.castShadow = true; m.onBeforeRender = () => { lunettes.visible = voile.value < .4 && vie.uMoi.value < .4; }; g0.add(m);
     }
-    g0.add(lunettes);
+    tourne.add(lunettes);
     for (const [i, points] of LUNETTES.entries()) {
       const cercle = i < 2, c = new T.CatmullRomCurve3(points.map(p => new T.Vector3(...p).multiplyScalar(2)), cercle, "centripetal");
       lunettes.add(new T.Mesh(new T.TubeGeometry(c, cercle ? 72 : 40, i < 3 ? .0012 : .0018, i < 3 ? 7 : 10, cercle), i < 3 ? crayon(new T.MeshBasicMaterial(), "trait", { force: .82 }) : ecaille()));
     }
-    cheveux(meches, voile, g0); pret();
+    cheveux(meches, voile, tourne, vie.uMoi); pret();
   }).catch(e => console.warn("Thinh", e));
-  return { nom: "Paul Trân Van Thinh", c: [x, .72, z], t: [.8, 1.25, .8], l: 1.3, h: 1.5, a: a + .3, p: -.2, voile,
+  return { nom: "Paul Trân Van Thinh", c: [x, .72, z], t: [.8, 1.25, .8], l: 1.3, h: 1.5, a: a + .3, p: -.2, voile, vie: { ...vie, tourne }, corps: g0,
     /* De près : le buste, et la vue tourne doucement autour de lui (angles de part et d'autre de la face, en radians) */
     tour: { c: [tete.x + .05 * Math.sin(a), 1.04, tete.z + .05 * Math.cos(a)], l: .82, h: .86, a: a - .14, p: -.13, bras: 1.05 } };
 }
 
 // Les branches en écaille : un ruban haut de quatre millimètres, marbré de clair et de sombre.
-const ecaille = () => new T.ShaderMaterial({
-  vertexShader: `varying vec3 vP; varying vec2 vU; varying float vN;
-    void main() { vU = uv; vN = normal.y; vP = position; float h = .0034 * smoothstep(.03, .12, uv.x);
+const ecaille = () => new T.ShaderMaterial({ uniforms: { ...nuit },
+  vertexShader: `varying vec3 vP, vPlace; varying vec2 vU; varying float vN;
+    void main() { vU = uv; vN = normal.y; vP = position; float h = .0034 * smoothstep(.03, .12, uv.x); vPlace = (modelMatrix * vec4(position, 1.)).xyz;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position + vec3(0., normal.y * h, 0.), 1.); }`,
-  fragmentShader: `varying vec3 vP; varying vec2 vU; varying float vN;
+  fragmentShader: NUIT + `varying vec3 vP, vPlace; varying vec2 vU; varying float vN;
     float hasard(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
     float nuage(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
       return mix(mix(hasard(i), hasard(i + vec2(1, 0)), f.x), mix(hasard(i + vec2(0, 1)), hasard(i + 1.), f.x), f.y); }
@@ -49,10 +51,11 @@ const ecaille = () => new T.ShaderMaterial({
       float g = mix(.17, .56, smoothstep(.52, .74, m)) + .2 * smoothstep(.55, .8, vN) * (1. - smoothstep(.85, .97, vN));
       gl_FragColor = vec4(vec3(1., .985, .965) * g * g, 1.);
       #include <colorspace_fragment>
+      if (uNuit > 0.) gl_FragColor.rgb *= mix(vec3(1.), lueur(vPlace, vec3(0.), .5), uNuit);
     }` });
 
 // Cheveux : cinq points par mèche (x, y, z, gris), en rubans toujours tournés vers l'œil.
-function cheveux(octets, voile, groupe) {
+function cheveux(octets, voile, groupe, moi) {
   const q = new Uint16Array(octets), n = q.length / 20, [coin, etendue] = CHEVEUX, p = [], sens = [], trait = [], faces = [];
   const lire = (m, i) => [0, 1, 2].map(k => 2 * (coin[k] + q[(m * 5 + i) * 4 + k] / 65535 * etendue[k]));
   for (let m = 0; m < n; m++) for (let i = 0; i < 5; i++) {
@@ -62,13 +65,14 @@ function cheveux(octets, voile, groupe) {
   }
   const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("sens", new T.Float32BufferAttribute(sens, 3)); g.setAttribute("trait", new T.Float32BufferAttribute(trait, 3)); g.setIndex(faces);
   const m = new T.Mesh(g, new T.ShaderMaterial({
-    uniforms: { voile }, transparent: true, side: T.DoubleSide,
-    vertexShader: `attribute vec3 sens, trait; varying vec2 vT;
-      void main() { vec4 o = modelViewMatrix * vec4(position, 1.); vec3 d = (modelViewMatrix * vec4(sens, 0.)).xyz, c = cross(d, o.xyz); vT = trait.yz;
+    uniforms: { voile, moi, ...nuit }, transparent: true, side: T.DoubleSide,
+    vertexShader: `attribute vec3 sens, trait; varying vec2 vT; varying vec3 vPlace;
+      void main() { vPlace = (modelMatrix * vec4(position, 1.)).xyz; vec4 o = modelViewMatrix * vec4(position, 1.); vec3 d = (modelViewMatrix * vec4(sens, 0.)).xyz, c = cross(d, o.xyz); vT = trait.yz;
         o.xyz += c / max(length(c), 1e-6) * trait.x * (trait.z > .7 ? .00045 : .00036) * (1.05 - trait.y * .85); gl_Position = projectionMatrix * o; }`,
-    fragmentShader: `uniform float voile; varying vec2 vT;
-      void main() { gl_FragColor = vec4(vec3(1., .985, .965) * vT.y * vT.y, (1. - smoothstep(.55, 1., vT.x) * .75) * (vT.y > .7 ? .85 : .7) * (1. - voile));
+    fragmentShader: NUIT + `uniform float voile, moi; varying vec2 vT; varying vec3 vPlace;
+      void main() { gl_FragColor = vec4(vec3(1., .985, .965) * vT.y * vT.y, (1. - smoothstep(.55, 1., vT.x) * .75) * (vT.y > .7 ? .85 : .7) * (1. - max(voile, moi)));
         #include <colorspace_fragment>
+        if (uNuit > 0.) gl_FragColor.rgb *= mix(vec3(1.), lueur(vPlace, vec3(0.), .5), uNuit);
       }` }));
   m.renderOrder = 5; m.raycast = () => {}; groupe.add(m);
 }
