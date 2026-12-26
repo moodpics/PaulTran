@@ -17,6 +17,7 @@ export function poserThinh(scene, { poser }, charger, pret) {
   /* Ce qui bouge (lecture.js) : la tête, les bras, le souffle, les yeux (uRegard, en points du dessin) ; uMoi : on est à sa place, on ne voit plus que ses jambes */
   const vie = { uTourne: { value: new T.Matrix4() }, uBrasD: { value: new T.Vector3() }, uBrasG: { value: new T.Vector3() }, uSouffle: { value: 0 }, uRegard: { value: new T.Vector2() }, uMoi: { value: 0 } }, tourne = new T.Group(); tourne.matrixAutoUpdate = false; g0.add(tourne);
   const tete = new T.Vector3(.111, 1.2, -.252).applyAxisAngle(new T.Vector3(0, 1, 0), a).add(new T.Vector3(x, 0, z));
+  let la = false;
   Promise.all(["thinh.bin", "thinh-cheveux.bin"].map(n => fetch(I + n + V).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)))).then(([d, meches]) => {
     let o = 0; const lire = (Type, q) => { const v = new Type(d, o, q); o += Math.ceil(v.byteLength / 4) * 4; return v; };
     const lunettes = new T.Group();
@@ -31,9 +32,9 @@ export function poserThinh(scene, { poser }, charger, pret) {
       const cercle = i < 2, c = new T.CatmullRomCurve3(points.map(p => new T.Vector3(...p).multiplyScalar(2)), cercle, "centripetal");
       lunettes.add(new T.Mesh(new T.TubeGeometry(c, cercle ? 72 : 40, i < 3 ? .0012 : .0018, i < 3 ? 7 : 10, cercle), i < 3 ? crayon(new T.MeshBasicMaterial(), "trait", { force: .82 }) : ecaille()));
     }
-    cheveux(meches, voile, tourne, vie.uMoi); pret();
+    cheveux(meches, voile, tourne, vie.uMoi); la = true; pret();
   }).catch(e => console.warn("Thinh", e));
-  return { nom: "Paul Trân Van Thinh", c: [x, .72, z], t: [.8, 1.25, .8], l: 1.3, h: 1.5, a: a + .3, p: -.2, voile, vie: { ...vie, tourne }, corps: g0,
+  return { nom: "Paul Trân Van Thinh", c: [x, .72, z], t: [.8, 1.25, .8], l: 1.3, h: 1.5, a: a + .3, p: -.2, voile, vie: { ...vie, tourne }, corps: g0, pret: () => la,
     /* De près : le buste, et la vue tourne doucement autour de lui (angles de part et d'autre de la face, en radians) */
     tour: { c: [tete.x + .05 * Math.sin(a), 1.04, tete.z + .05 * Math.cos(a)], l: .82, h: .86, a: a - .14, p: -.13, bras: 1.05 } };
 }

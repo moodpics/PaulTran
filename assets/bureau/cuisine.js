@@ -104,7 +104,6 @@ export function animerCuisine(groupe, { charger, basic, astre, pret }) {
   const vapeurs = [[-.62, 1.2, 5.66, .3, .62], [-.62, 1.2, 5.66, .3, .62], [-1.22, 1, 5.52, .22, .42], [-1.22, 1, 5.52, .22, .42]].map(([X, Y, Z, l, h], i) => { const m = new T.Mesh(new T.PlaneGeometry(l, h), new T.MeshBasicMaterial({ map: vap ||= texture(c), transparent: true, depthWrite: false, side: T.DoubleSide, opacity: .7 })); m.position.set(X, Y + h / 2, Z); m.userData = { y: Y + h / 2, i: i % 2 / 2 + i * .1 }; m.renderOrder = 3; groupe.add(m); return m; });
   let dragon = null, demande = false;
   return {
-    pret: () => !!dragon?.material.map.image?.complete,
     /* Le dragon n'est chargé que lorsqu'on s'approche de la porte */
     charger() {
       if (demande) return; demande = true;

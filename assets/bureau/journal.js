@@ -180,7 +180,7 @@ export class Journal {
     { const [c, x] = toile(70, 100); papier(x, 70, 100); this.blanc = texture(c); }
     /* Tenu à la main, on voit aussi le dehors : la une et le dos */
     if (mains) this.dehors = [[-LP / 2, 1], [LP / 2, NB]].map(([x, n], i) => { const g = plats[i].clone(), u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setX(k, 1 - u.getX(k)); g.attributes.normal.array.forEach((v, k, a) => { a[k] = -v; }); const p = this.peindre(n, .4), m = new T.Mesh(g, new T.MeshBasicMaterial({ map: p.tex, side: T.BackSide })); m.position.set(x, -.002, 0); this.groupe.add(m); return m; });
-    this.montrer(mains ? 2 : 0);
+    this.montrer(mains ? 1 : 0);
   }
   /* Tenu à la main : pages nettes pendant qu'on lit par ses yeux, petites le reste du temps */
   affiner(oui) { const f = oui ? 1 : .4; if (f === this.fin) return; this.fin = f; const vieilles = [...this.memoire.values()]; this.memoire.clear(); this.montrer(this.ouvert); for (const v of vieilles) { v.tex.dispose(); v.tex.image.width = 0; } }

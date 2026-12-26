@@ -41,9 +41,9 @@ button, a { touch-action: manipulation; }
 #zones button:not(:focus-visible) { opacity: 0; pointer-events: none; width: 1px; height: 1px; padding: 0; overflow: hidden; }
 
 /* Quel bouton dans quel mode */
-#accueil, #passer, #classique, #refermer, #document, #tourner, #manette, #reperes, #ronds { display: none; }
-#accueil, #passer, #classique, #refermer, #document, #tourner, #manette, #reperes, #ronds { animation: venir 1.1s ease-out; } @keyframes venir { from { opacity: 0; } }
-[data-mode=visite] :is(#passer, #classique), [data-mode=libre] :is(#classique, #ronds) { display: block; }
+#accueil, #passer, #classique, #refermer, #document, #tourner, #manette, #reperes { display: none; }
+#accueil, #passer, #classique, #refermer, #document, #tourner, #manette, #reperes { animation: venir 1.1s ease-out; } @keyframes venir { from { opacity: 0; } }
+[data-mode=visite] :is(#passer, #classique), [data-mode=libre] #classique { display: block; }
 [data-mode=une] #accueil, [data-mode=journal] #accueil, [data-mode=feuille] #accueil, [data-mode=objet] #accueil, [data-mode=mur] #accueil, [data-mode=libre] #accueil { display: block; }
 [data-mode=doc] #refermer { display: block; } [data-mode=doc] #document { display: grid; }
 [data-mode=journal] #tourner, [data-mode=mur] #tourner, [data-mode=doc]:not(.seul) #tourner { display: flex; }

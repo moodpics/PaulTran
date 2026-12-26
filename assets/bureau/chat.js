@@ -18,7 +18,7 @@ const POSES = {
   tapi: { hanche: .15, epaule: .14, long: .23, tx: .12, ty: .07, nez: -.25, av: .02, ar: .03, ecart: .045, plat: .5, queue: .3, boucle: .1, rond: 0, gros: 1.05, dos: .02, yeux: 1 },
   bond: { hanche: .2, epaule: .22, long: .29, tx: .13, ty: .06, nez: 0, av: .13, ar: -.15, ecart: .035, plat: 0, queue: .7, boucle: .1, rond: 0, gros: .96, dos: .005, yeux: 1 }
 };
-const CUISSE = .125, JAMBE = .118, BRAS = .108, AVANT = .108;
+const CUISSE = .094, JAMBE = .1, BRAS = .088, AVANT = .1;
 
 /* Un volume fait d'anneaux le long d'une ligne ; tous partagent les mêmes tableaux */
 class Etoffe {
@@ -49,7 +49,7 @@ const CLAIR = .97, MOYEN = .6, SOMBRE = .2;
 const raye = (v, n, dec = 0) => pente(.35, .8, Math.sin(v * n * 2 * Math.PI + dec));
 const TEINTES = {
   corps: (u, a) => { const dessus = Math.cos(a), g = mix(MOYEN, SOMBRE, raye(u + .02 * Math.sin(a * 3), 8.5, Math.abs(a - Math.PI) * -.7) * pente(-.35, .2, dessus)), dos = pente(.94, .99, dessus); return mix(CLAIR, mix(g, SOMBRE, dos * .8), pente(-.72, -.35, dessus) * (1 - .8 * pente(.8, .95, u) * pente(.1, -.4, dessus))); },
-  patte: u => mix(mix(MOYEN, SOMBRE, raye(u, 6) * .75), CLAIR, pente(.7, .8, u)),
+  patte: u => mix(mix(MOYEN, SOMBRE, raye(u, 6) * .75), CLAIR, pente(.74, .84, u)),
   queue: u => mix(mix(MOYEN, SOMBRE, raye(u, 7)), SOMBRE, pente(.86, .92, u))
 };
 
@@ -84,7 +84,7 @@ function construireTete(matiere, contour, noir) {
 
 /* Où il aime se tenir. sol : d'où il saute, quand c'est en hauteur ; a : vers où il se tourne ; quoi : ce qu'il y fait */
 const LIEUX = [
-  { x: -2.3, z: -1.1, a: 1, quoi: ["assis", "couche"] },                                      // près de la plante ; c'est là qu'on le trouve en arrivant
+  { x: -2.45, z: -.9, a: 1, quoi: ["assis", "couche"] },                                      // près de la plante ; c'est là qu'on le trouve en arrivant
   { x: -.1, z: .55, a: 2.7, quoi: ["couche", "dort", "assis"] },
   { x: .75, z: 1.1, a: -2.4, quoi: ["dort", "couche"] },
   { x: -.78, z: -.42, a: -1.1, quoi: ["assis", "couche"] },                                    // aux pieds de Thinh, il le regarde
@@ -98,9 +98,9 @@ const LIEUX = [
 export class Chat {
   /* obstacles : [x0, x1, z0, z1] ; piece : les murs */
   constructor(scene, ombre, piece, obstacles) {
-    const matiere = crayon(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), "face", { net: .3 }), noir = crayon(new T.MeshBasicMaterial(), "trait"), contour = crayon(new T.MeshBasicMaterial({ side: T.BackSide }), "trait"), dessiner = contour.onBeforeCompile;
+    const matiere = crayon(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), "face", { net: .3 }), noir = crayon(new T.MeshBasicMaterial(), "trait"), contour = crayon(new T.MeshBasicMaterial({ side: T.BackSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 40 }), "trait"), dessiner = contour.onBeforeCompile;
     contour.onBeforeCompile = s => { dessiner(s); s.vertexShader = s.vertexShader.replace("#include <project_vertex>", "transformed += normalize(normal) * .0022;\n#include <project_vertex>"); }; contour.customProgramCacheKey = () => "contour du chat";
-    const e = this.etoffe = new Etoffe(); this.lots = { corps: e.lot(44, 26, TEINTES.corps), queue: e.lot(30, 10, TEINTES.queue), pattes: [0, 1, 2, 3].map(() => e.lot(26, 12, TEINTES.patte)) };
+    const e = this.etoffe = new Etoffe(); this.lots = { corps: e.lot(60, 32, TEINTES.corps), queue: e.lot(30, 10, TEINTES.queue), pattes: [0, 1, 2, 3].map(() => e.lot(46, 18, TEINTES.patte)) };
     this.lots.corps.arrondi = .1; this.lots.queue.arrondi = .06; for (const l of this.lots.pattes) l.arrondi = .09;
     const geo = e.finir(), corps = this.corps = new T.Group(); for (const m of [matiere, contour]) { const q = new T.Mesh(geo, m); q.frustumCulled = false; corps.add(q); }
     this.tete = construireTete(matiere, contour, noir); corps.add(this.tete.g); scene.add(corps);
@@ -108,7 +108,7 @@ export class Chat {
     this.touche = new T.Mesh(new T.BoxGeometry(.3, .34, .42), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); scene.add(this.touche);
     this.piece = piece; this.obstacles = obstacles; this.t = 0; this.pose = { ...POSES.assis }; this.vers = "assis"; this.regard = { a: 0, p: 0, but: [0, 0], fin: 0 }; this.cligne = 2; this.pas = 0; this.allure = 0; this.elan = 0; this.queueSol = 0;
     const l = LIEUX[0]; this.lieu = l; this.x = l.x; this.z = l.z; this.y = this.sol(l.x, l.z); this.a = this.aHanche = l.a; this.reste = hasard(13, 16); this.suite = [];
-    this.pieds = [0, 1, 2, 3].map(() => ({ p: V(), de: V(), vol: false })); this.poserPieds(); this.dessiner(0);
+    this.pieds = [0, 1, 2, 3].map(() => ({ p: V(), de: V(), vol: false, leve: 0 })); this.poserPieds(); this.dessiner(0);
   }
   /* Le tapis est un peu plus haut que le plancher */
   sol(x, z) { return x > -1.85 && x < 1.25 && z > -.3 && z < 1.8 ? .0155 : 0; }
@@ -163,11 +163,11 @@ export class Chat {
   poserPieds() { this.squelette().pieds.forEach((p, i) => this.pieds[i].p.copy(p)); }
   /* Chaque patte reste plantée où elle s'est posée, puis se lève et se pose plus loin ; à l'arrêt, elle rejoint sa place */
   marcher(dt, k) {
-    const vite = Math.max(this.allure, Math.abs(this.elan) * .13), marche = vite > .035 && this.enLair == null; if (marche) this.pas = (this.pas + dt * (.75 + vite * 1.75)) % 1; const f = .75 + vite * 1.75, LEVE = .36;
+    const vite = Math.max(this.allure, Math.abs(this.elan) * .13), marche = vite > .035 && this.enLair == null; if (marche) this.pas = (this.pas + dt * (.9 + vite * 2.1)) % 1; const f = .9 + vite * 2.1, LEVE = .36;
     this.pieds.forEach((q, i) => {
-      const but = k.pieds[i], phase = (this.pas + [.25, .75, 0, .5][i]) % 1;
+      q.leve = 0; const but = k.pieds[i], phase = (this.pas + [.25, .75, 0, .5][i]) % 1;
       if (this.enLair != null) { q.p.copy(but); if (i > 1) q.p.y -= .02; q.vol = false; return; }
-      if (marche && phase < LEVE) { if (!q.vol) { q.vol = true; q.de.copy(q.p); } const u = phase / LEVE, e = u * u * (3 - 2 * u), x = but.x + k.av.x * this.allure * (1 - LEVE) / 2 / f, z = but.z + k.av.z * this.allure * (1 - LEVE) / 2 / f; q.p.set(mix(q.de.x, x, e), but.y + Math.sin(Math.PI * u) * mix(.022, .042, borner(vite * 2, 0, 1)), mix(q.de.z, z, e)); }
+      if (marche && phase < LEVE) { if (!q.vol) { q.vol = true; q.de.copy(q.p); } const u = phase / LEVE, e = u * u * (3 - 2 * u); q.leve = Math.sin(Math.PI * Math.min(1, u * 1.15)) * borner(vite * 3, .3, 1); const x = but.x + k.av.x * this.allure * (1 - LEVE) / 2 / f, z = but.z + k.av.z * this.allure * (1 - LEVE) / 2 / f; q.p.set(mix(q.de.x, x, e), but.y + Math.sin(Math.PI * u) * mix(.022, .042, borner(vite * 2, 0, 1)), mix(q.de.z, z, e)); }
       else if (marche) { q.vol = false; q.p.y = but.y; if (Math.hypot(q.p.x - but.x, q.p.z - but.z) > .16) q.p.lerp(but, .2); }
       else { q.vol = false; q.p.lerp(but, 1 - Math.exp(-dt * 6)); }
     });
@@ -181,14 +181,25 @@ export class Chat {
     const m = k.E.clone().add(k.H).multiplyScalar(.5); m.y += q.dos; if (q.rond) m.addScaledVector(k.dr, -q.rond * .035); const g = q.gros, cou = this.a + this.regard.a * .45, tete = k.E.clone().addScaledVector(V(Math.sin(cou), 0, Math.cos(cou)), q.tx); tete.y += q.ty + .003 * Math.sin(t * 1.1);
     if (q.rond) tete.addScaledVector(k.dr, q.rond * .03);
     const croupe = k.H.clone().addScaledVector(k.avH, -.062); croupe.y -= .008 + .02 * q.plat; const nuque = k.E.clone().lerp(tete, .52); nuque.y += .004;
-    const poitrail = k.E.clone().addScaledVector(k.av, .028); poitrail.y -= .012 * (1 - q.plat * .3);
-    e.tendre(this.lots.corps, [pt(croupe, .034 * g, .036 * g), pt(k.H.clone().addScaledVector(k.avH, -.02), .058 * g, .062 * g), pt(k.H.clone().lerp(m, .5).add(V(0, .002, 0)), .06 * g, .066 * g), pt(m, .06 * souffle, .069 * souffle), pt(k.E.clone().lerp(m, .4), .06 * souffle, .072 * souffle), pt(poitrail, .054, .066), pt(nuque, .04, .044), pt(tete.clone().lerp(nuque, .15), .034, .036)], k.dr);
+    const poitrail = k.E.clone().addScaledVector(k.av, .028); poitrail.y -= .004;
+    e.tendre(this.lots.corps, [pt(croupe, .034 * g, .036 * g), pt(k.H.clone().addScaledVector(k.avH, -.02), .058 * g, .062 * g), pt(k.H.clone().lerp(m, .5).add(V(0, .002, 0)), .06 * g, .066 * g), pt(m, .06 * souffle, .069 * souffle), pt(k.E.clone().lerp(m, .4), .06 * souffle, .072 * souffle), pt(poitrail, .05, .058), pt(nuque, .039, .044), pt(tete.clone().lerp(nuque, .15), .034, .036)], k.dr);
     /* Les pattes */
     const vol = this.enLair != null;
-    this.pieds.forEach(({ p: P }, i) => {
-      const d = i < 2, A = k.hauts[i].clone(), ax = d ? k.av : k.avH, dr = d ? k.dr : k.drH, bout = P.clone().addScaledVector(ax, .034), s = i % 2 ? 1 : -1; bout.y -= .001; let pts;
-      if (d) { A.y -= .012; const plie = pente(.16, .09, q.epaule), W = P.clone().addScaledVector(ax, -.008 - .03 * plie); W.y += mix(.034, .012, plie); const C = this.plier(A, W, BRAS, AVANT, ax.clone().negate().addScaledVector(haut, -.15)); C.y = Math.max(C.y, this.y + .022); pts = [pt(A.clone().add(V(0, .03, 0)), .02, .03), pt(A, .026, .036), pt(C, .0195, .023), pt(C.clone().lerp(W, .55), .0155, .0165), pt(W, .0145, .015), pt(P.clone().add(V(0, .004, 0)), .0185, .0145), pt(bout, .0165, .0125)]; }
-      else { const T0 = P.clone().addScaledVector(ax, mix(-.03, -.075, q.plat)); T0.y += mix(.072, .012, q.plat); A.y += .004; const G = this.plier(A, T0, CUISSE, JAMBE, ax.clone().addScaledVector(haut, mix(.1, .5, q.plat)).addScaledVector(dr, s * .25 * q.plat)); G.addScaledVector(dr, s * .012 * q.plat); const D = A.clone().lerp(G, .5); pts = [pt(A.clone().addScaledVector(haut, .024), .026 * g, .04), pt(A, .034 * g, .052 * g), pt(D, .034 * g, .049 * g), pt(G, .024, .031), pt(G.clone().lerp(T0, .6), .0165, .0185), pt(T0, .0135, .0155), pt(P.clone().add(V(0, .005, 0)), .018, .0145), pt(bout, .0165, .0125)]; }
+    /* Un pli franc fait une patte de bois : on l'arrondit en tirant chaque point vers ses voisins */
+    const adoucir = (l, f) => l.map((o, i) => i && i < l.length - 1 ? { ...o, p: o.p.clone().lerp(l[i - 1].p.clone().add(l[i + 1].p).multiplyScalar(.5), f[i] || 0) } : o);
+    this.pieds.forEach(({ p: P, leve }, i) => {
+      const d = i < 2, A = k.hauts[i].clone(), ax = d ? k.av : k.avH, dr = d ? k.dr : k.drH, s = i % 2 ? 1 : -1, loin = borner(P.clone().sub(A).dot(ax), -.1, .1); let pts;
+      /* En l'air, la patte pend du poignet ; au sol, elle est à plat */
+      const bout = P.clone().addScaledVector(ax, .03 - .008 * leve); bout.y -= .018 * leve;
+      if (d) {
+        A.y -= .02; const plie = pente(.17, .09, q.epaule), W = P.clone().addScaledVector(ax, -.004 - .03 * plie - .2 * loin * (1 - plie) - .014 * leve); W.y += mix(.036, .012, plie) + .004 * leve;
+        const C = this.plier(A, W, BRAS, AVANT, ax.clone().negate().addScaledVector(haut, -.15)); C.y = Math.max(C.y, this.y + .02);
+        pts = adoucir([pt(A.clone().add(V(0, .016, 0)), .022, .034), pt(A, .025, .035), pt(A.clone().lerp(C, .55), .0225, .029), pt(C, .0185, .0215), pt(C.clone().lerp(W, .5), .0155, .0165), pt(W, .0138, .0142), pt(P.clone().add(V(0, .004, 0)), .0172, .0145), pt(bout, .0165, .0122)], [0, 0, .3, .3, .2, .15, .1]);
+      } else {
+        const T0 = P.clone().addScaledVector(ax, mix(-.026 - .3 * loin - .012 * leve, -.07, q.plat)); T0.y += mix(.064, .013, q.plat);
+        const G = this.plier(A, T0, CUISSE, JAMBE, ax.clone().addScaledVector(haut, mix(.05, .5, q.plat)).addScaledVector(dr, s * .2 * q.plat)); G.addScaledVector(dr, s * .01 * q.plat); const D = A.clone().lerp(G, .5);
+        pts = adoucir([pt(A.clone().addScaledVector(haut, .008).addScaledVector(ax, -.006), .03 * g, .05 * g), pt(A.clone().addScaledVector(haut, -.012), .034 * g, .053 * g), pt(D, .032 * g, .045 * g), pt(G, .0235, .0295), pt(G.clone().lerp(T0, .5), .0165, .019), pt(T0, .0128, .0142), pt(T0.clone().lerp(P, .55), .0122, .0128), pt(P.clone().add(V(0, .005, 0)), .0168, .0142), pt(bout, .0165, .0122)], [0, 0, .25, .32, .15, .22, .1, .1]);
+      }
       e.tendre(this.lots.pattes[i], pts, dr);
     });
     /* La queue : dressée quand il marche, enroulée au sol quand il est posé ; elle bat toujours un peu */
