@@ -12,9 +12,10 @@ const entre = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a)
 
 /* Le geste de la main qui tourne, vu de la pièce : instant, puis écart vers le dehors, vers le haut du journal, vers lui.
    Elle remonte le long du bord, soulève le coin de la page, puis redescend : elle ne passe jamais derrière le journal */
-const GESTE = [[0, 0, 0, 0], [.1, .04, .02, 0], [.27, .04, .11, .02], [.42, .015, .13, .04], [.6, .03, .08, .02], [.82, .025, .015, 0], [1, 0, 0, 0]], POUCE = [.331, -.038];      // POUCE : où ses pouces tiennent le journal
-const chemin = (l, t) => { const i = Math.max(1, l.findIndex(q => q[0] >= t)), a = l[i - 1], b = l[i], p = l[i - 2], q = l[i + 1], d = b[0] - a[0], u = (t - a[0]) / d, u2 = u * u, u3 = u2 * u;
-  return [1, 2, 3].map(k => { const A = p ? (b[k] - p[k]) / (b[0] - p[0]) * d : 0, B = q ? (q[k] - a[k]) / (q[0] - a[0]) * d : 0; return (2 * u3 - 3 * u2 + 1) * a[k] + (u3 - 2 * u2 + u) * A + (3 * u2 - 2 * u3) * b[k] + (u3 - u2) * B; }); };
+const GESTE = [[0, 0, 0, 0], [.1, .04, .02, 0], [.27, .04, .11, .02], [.42, .015, .13, .04], [.6, .03, .08, .02], [.82, .025, .015, 0], [1, 0, 0, 0]];
+/* Passe en douceur par tous les points de l : [instant, valeurs…] */
+export const chemin = (l, t) => { const i = Math.max(1, l.findIndex(q => q[0] >= t)), a = l[i - 1], b = l[i], p = l[i - 2], q = l[i + 1], d = b[0] - a[0], u = (t - a[0]) / d, u2 = u * u, u3 = u2 * u;
+  return a.slice(1).map((_, n) => { const k = n + 1; const A = p ? (b[k] - p[k]) / (b[0] - p[0]) * d : 0, B = q ? (q[k] - a[k]) / (q[0] - a[0]) * d : 0; return (2 * u3 - 3 * u2 + 1) * a[k] + (u3 - 2 * u2 + u) * A + (3 * u2 - 2 * u3) * b[k] + (u3 - u2) * B; }); };
 
 export class Lecture {
   constructor({ vie, corps }, ombre, charger, demander) {
@@ -24,10 +25,10 @@ export class Lecture {
     g.quaternion.setFromEuler(new T.Euler(p, a, 0, "YXZ")).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), Math.PI / 2)); g.scale.setScalar(TAILLE);
     this.droite = new T.Vector3(1, 0, 0).applyQuaternion(g.quaternion); this.vers = new T.Vector3(0, 1, 0).applyQuaternion(g.quaternion); this.haut = new T.Vector3(0, 0, -1).applyQuaternion(g.quaternion);
     g.position.copy(MILIEU).addScaledVector(this.droite, -.03);
-    /* Ses mains vues par ses yeux : deux qui tiennent le journal, une qui tourne la page */
-    const carte = (nom, l, h, x, z) => { const m = new T.Mesh(new T.PlaneGeometry(l, h).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: charger(`assets/bureau/img/main-${nom}.webp`), transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: T.DoubleSide })); m.position.set(x, .05, z); m.renderOrder = 30; m.visible = false; m.raycast = () => {}; g.add(m); return m; };
-    this.cartes = { g: carte("gauche", .2845, .512, -.427, .172), d: carte("droite", .2845, .512, .427, .172), t: carte("tourne", .495, .495, 0, 0) }; this.cartes.t.geometry.translate(.224, 0, .211);      // le pouce et l'index sont à l'origine
-    this.tete = [...LIRE]; this.elan = [0, 0]; this.but = LIRE; this.t = 0; this.fin = 7; this.quoi = "lit"; this.page = null; this.main = 0; this.mainAvant = true; this.oeil = new T.Vector3();
+    /* Ses mains vues par ses yeux : toujours les deux mêmes. Celle qui tourne la page monte le long du bord et son pouce pousse la feuille */
+    const carte = (nom, x) => { const g0 = new T.PlaneGeometry(.2845, .512, 24, 36).rotateX(-Math.PI / 2), m = new T.Mesh(g0, new T.MeshBasicMaterial({ map: charger(`assets/bureau/img/main-${nom}.webp`), transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: T.DoubleSide })); m.position.set(x, .05, .172); m.renderOrder = 30; m.visible = false; m.raycast = () => {}; m.userData.repos = g0.attributes.position.array.slice(); g.add(m); return m; };
+    this.cartes = { g: carte("gauche", -.427), d: carte("droite", .427) };
+    this.tete = [...LIRE]; this.elan = [0, 0]; this.but = LIRE; this.t = 0; this.fin = 7; this.quoi = "lit"; this.page = null; this.oeil = new T.Vector3();
     this.bras(); this.pencher();
   }
   /* Ses bras : chacun tient son bord du journal, et celui qui tourne la page accompagne la feuille jusqu'à mi-chemin */
@@ -36,16 +37,20 @@ export class Lecture {
     (avant ? uBrasD : uBrasG).value.addScaledVector(this.droite, d).addScaledVector(this.vers, v).addScaledVector(this.haut, h);
   }
   suivre(t, avant) {
-    const [x, y] = this.journal.bordFeuille, s = avant ? 1 : -1; this.main = t; this.mainAvant = avant;
+    const s = avant ? 1 : -1;
     if (!this.moi) { const [d, h, v] = chemin(GESTE, t); this.bras(s * d, v, avant, h); }
-    /* Vu par ses yeux : la même main quitte le bord, prend le coin, accompagne la page et revient ; elle ne s'efface jamais */
-    const c = this.cartes.t, prise = entre(.07, .17, t), retour = entre(.56, .93, t), mix = (a, b, k) => a + (b - a) * k, m = prise * (1 - retour);
-    c.scale.x = s; c.rotation.y = -s * mix(.38, 0, m); c.position.set(mix(s * POUCE[0], x, m), .012 + y * m + .05 * Math.sin(Math.PI * retour), mix(POUCE[1], .09, m)); this.mains();
+    this.pouce(this.cartes[avant ? "d" : "g"], s, t);
   }
-  mains() {
-    const { uMoi } = this.vie, { g, d, t } = this.cartes, v = entre(.45, 1, uMoi.value), m = this.main, vif = m > 0 && m < 1, vient = vif ? entre(0, .035, m) * (1 - entre(.965, 1, m)) : 0, part = vif ? entre(.025, .06, m) * (1 - entre(.94, .975, m)) : 0;
-    for (const [c, o] of [[g, this.mainAvant ? 1 : 1 - part], [d, this.mainAvant ? 1 - part : 1], [t, vient]]) { c.material.opacity = v * o; c.visible = v * o > .004; }
+  /* s : 1 pour la main droite, -1 pour la gauche. Le dessin de la main se plie autour du pouce, sans jamais être remplacé */
+  pouce(m, s, t) {
+    const monte = entre(0, .16, t) * (1 - entre(.5, .95, t)), pousse = entre(.12, .4, t) * (1 - entre(.42, .82, t)), leve = Math.sin(Math.PI * entre(.4, .85, t)), a = m.geometry.attributes.position, r = m.userData.repos;
+    m.position.set(s * (.427 + .006 * monte), .05 + .01 * leve, .172 - .05 * monte);
+    /* La base du pouce, dans le dessin, et sa direction jusqu'à l'ongle */
+    const X = -s * .075, Z = -.115, tourne = -s * (.42 * pousse - .16 * leve), c = Math.cos(tourne), n = Math.sin(tourne);
+    for (let i = 0; i < a.count; i++) { const x = r[3 * i], z = r[3 * i + 2], dedans = -s * x, k = entre(.056, .078, dedans) * (1 - entre(-.17, -.1, z)), dx = x - X, dz = z - Z; a.setXYZ(i, x + k * (dx * c - dz * n - dx), .012 * k * leve, z + k * (dx * n + dz * c - dz)); }
+    a.needsUpdate = true; this.mains();
   }
+  mains() { const v = entre(.45, 1, this.vie.uMoi.value); for (const c of Object.values(this.cartes)) { c.material.opacity = v; c.visible = v > .004; } }
   pencher() {
     const [y, x] = this.tete, m = this.vie.uTourne.value; m.makeRotationFromEuler(new T.Euler(x, y, 0, "YXZ")).setPosition(0, 0, 0); const d = COU.clone().applyMatrix4(m); m.setPosition(COU.x - d.x, COU.y - d.y, COU.z - d.z);
     this.vie.tourne.matrix.copy(m); this.vie.tourne.matrixWorldNeedsUpdate = true;
