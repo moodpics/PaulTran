@@ -203,7 +203,7 @@ export function construirePiece(scene, charger, demander) {
   const vie = animerCuisine(cuisine, { charger, basic, astre: (nom, az, el, dist, taille, parent) => astre(nom, az, el, dist, taille, 1, parent), pret: demander });
 
   /* La porte : v va de 0 (fermée) à 1 (ouverte) */
-  const porte = { v: 0, but: 0, approcher: vie.charger, ouvrir(o) { porte.but = o ? 1 : 0; if (o) vie.charger(); demander(); },
+  const porte = { v: 0, but: 0, approcher: vie.charger, pret: vie.pret, ouvrir(o) { porte.but = o ? 1 : 0; if (o) vie.charger(); demander(); },
     vivre(dt, net) { if (porte.v === porte.but) return; porte.v = net ? porte.but : porte.but > porte.v ? Math.min(1, porte.v + dt / 1.3) : Math.max(0, porte.v - dt / 1.3); battant.rotation.y = -1.62 * porte.v * porte.v * (3 - 2 * porte.v); cuisine.visible = porte.v > 0; demander(); } };
   return { objets, matieres, lumieres: allumer(scene, demander), planetes, porte, animer(t, cam) { for (const m of planetes) m.position.y = m.userData.y + Math.sin(t * .35 + m.userData.p) * m.userData.a; if (cuisine.visible) vie.animer(t, cam); }, ombre: ombre() };
 }

@@ -9,7 +9,8 @@ import { toile, texture, papier, ecrire, filet, police, alea, ENCRE, GRIS } from
 import { CHAPITRES, RECIT, DISCOURS } from "./contenu.js";
 import { MESSAGES } from "./messages.js";
 import { crayon, ecran } from "./crayon.js";
-import { Lecture } from "./lecture.js";
+import { Lecture, chemin } from "./lecture.js";
+import { Chat } from "./chat.js";
 import { INTERRUPTEURS } from "./lumieres.js";
 
 const $ = id => document.getElementById(id);
@@ -55,10 +56,13 @@ const zonesFeuille = []; let feuilleDiscours;
   const f = plan(FEUILLE.l, FEUILLE.h, texture(c)); f.position.z = .0012; g.add(o, dessous, f); feuilleDiscours = f;
   cibles.push({ mesh: f, act: uv => vue?.type === "feuille" ? toucherZone(zonesFeuille, uv, 920, 1300) : allerFeuille() });
 }
+/* Le chat : il contourne le canapé et la chaise, que le visiteur traverse */
+const chat = new Chat(scene, piece.ombre, PIECE, [...OBSTACLES, [CANAPE.x - CANAPE.l / 2, CANAPE.x + CANAPE.l / 2, CANAPE.z - CANAPE.p / 2, CANAPE.z + CANAPE.p / 2], [-.3, .3, -1.75, -1.1]]);
+cibles.push({ mesh: chat.touche, act: () => { chat.saluer(); aider("Le chat vous regarde et ronronne"); } });
 /* Les objets de Paul : on les touche pour s'en approcher ; le canapé, pour s'y asseoir */
 const invisible = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 const toucheur = ([l, h, p], c, a, act, cuisine, voile) => { const m = new T.Mesh(new T.BoxGeometry(l, h, p), invisible); m.position.set(...c); m.rotation.y = a; scene.add(m); cibles.push({ mesh: m, act, cuisine, voile }); };
-for (const o of piece.objets) toucheur(o.t, o.c, o.p < -.5 ? o.a : 0, () => mode === "objet" && vue.o === o ? (o === thinh ? prendreSaPlace() : entrer()) : allerObjet(o), o.cuisine, o.voile);
+for (const o of piece.objets) toucheur(o.t, o.c, o.p < -.5 ? o.a : 0, () => mode === "objet" && vue.o === o ? (o === thinh ? prendreSaPlace() : reculer()) : allerObjet(o), o.cuisine, o.voile);
 toucheur([PORTE.x1 - PORTE.x0, PORTE.h, .1], [(PORTE.x0 + PORTE.x1) / 2, PORTE.h / 2, PORTE.z - .06], 0, () => dansCuisine() ? sortirCuisine() : allerCuisine());
 toucheur([CANAPE.l, .8, CANAPE.p], [CANAPE.x, .42, CANAPE.z], 0, asseoir);
 for (const [x, y, z, a] of INTERRUPTEURS) toucheur([.34, .34, .1], [x, y, z], a, basculer);
@@ -120,7 +124,7 @@ const mots = [];          // { m, z, y, l, h }
     g.position.set(PIECE.x0 + .004, y + (rangs === 1 ? alea(-.05, .05) : 0), z); g.rotation.set(0, Math.PI / 2, alea(-.035, .035)); scene.add(g);
     const o = ombreSous(large, h, .6); o.position.set(.012, -.02, .002); const f = plan(large, h, tex); f.position.z = .006;
     const punaise = new T.Mesh(new T.SphereGeometry(.013, 14, 10), plein([0x333333, 0x777777, 0xb0b0b0][k % 3])); punaise.position.set(0, h / 2 - .035, .013); g.add(o, f, punaise);
-    const mot = { m, mesh: f, k: H / h, y: g.position.y, z, l: large, h, rouleau }; mots.push(mot); cibles.push({ mesh: f, act: () => mode === "survol" ? allerMur(mot.z) : lireMot(mots.indexOf(mot)), rouleau: () => mode === "mur" && rouleau ? [rouleau, H / h] : null });
+    const mot = { m, mesh: f, k: H / h, y: g.position.y, z, l: large, h, rouleau }; mots.push(mot); cibles.push({ mesh: f, act: () => mode === "libre" && pose.x > -1 ? allerMur(mot.z) : lireMot(mots.indexOf(mot)), rouleau: () => mode === "mur" && rouleau ? [rouleau, H / h] : null });
   });
   const [ct, xt] = toile(1600, 300); ecrire(xt, "Vos mots, vos souvenirs", 800, 30, { taille: 170, style: "italic", align: "center", couleur: ENCRE, largeur: 1600 });
   const t = plan(2.5, 2.5 * 300 / 1600, texture(ct), { transparent: true, depthWrite: false }); t.position.set(PIECE.x0 + .003, 2.5, .3); t.rotation.y = Math.PI / 2; scene.add(t);
@@ -187,8 +191,7 @@ function occupe() { if (!vol) return enAttente; if (performance.now() - vol.t0 <
 let enAttente = false;
 
 /* ---------- Modes ---------- */
-let venu = "survol";      // d'où l'on est entré dans un élément : en se promenant (libre) ou en flottant au-dessus du bureau (survol)
-function changer(m) { if (!["journal", "doc"].includes(m)) quitterSaPlace(); if (promene() && !["libre", "survol"].includes(m)) venu = mode; mode = m; document.body.classList.toggle("autour", m === "objet" && vue?.o === thinh); document.body.classList.toggle("saplace", lecture.moi); cible = null; assis = false; document.body.dataset.mode = m; if (m !== "libre") { $("aide").classList.remove("vu"); arreter(); } majBoutons(); }
+function changer(m) { if (!["journal", "doc"].includes(m)) quitterSaPlace(); mode = m; document.body.classList.toggle("autour", m === "objet" && vue?.o === thinh); document.body.classList.toggle("saplace", lecture.moi); cible = null; assis = false; document.body.dataset.mode = m; if (m !== "libre") { cacherRonds(); $("aide").classList.remove("vu"); arreter(); } majBoutons(); }
 let cote = 1, motVu = -1, minuterieAide;     // cote : page regardée sur téléphone (0 gauche, 1 droite)
 function vueJournal(s = journal.ouvert) {
   if (lecture.moi) { const k = lecture.echelle, x = etroit ? (cote ? LP / 2 : -LP / 2) : 0, c = journal.groupe.localToWorld(new T.Vector3(x, .02, etroit ? .03 : .02)); return { type: "journal", c: c.toArray(), l: (etroit ? LP * 1.14 : LP * 2.3) * k, h: HP * 1.06 * k, a: lecture.a, p: lecture.p, marges: [66, 84], zoom: 1, ox: 0, oy: 0 }; }
@@ -212,18 +215,32 @@ function tournerAutour(dt) {
 function revoir() { const { zoom, ox, oy } = vue; if (vue.type === "journal") vue = vueJournal(); else if (vue.type === "feuille") vue = vueFeuille(); else if (vue.type === "objet") { const { a } = vue; vue = vueObjet(vue.o); if (vue.o.tour) vue.a = a; } else if (vue.type === "mur") vue = vueMur(vue.c[2]); else if (vue.type === "doc") { if (doc.liste[doc.i].texte) montrer(doc.i, true); else vue = vueDoc(); return; } }
 
 function allerUne() { if (journal.ouvert && (mode === "journal")) return tournerVers(0); cote = 1; journal.montrer(0); vue = vueJournal(0); changer("une"); voler(cadrer(vue)); }
-/* L'arrivée : on flotte au-dessus du bureau, comme assis avec du recul. Le journal est au centre, les discours à droite,
-   les mots sur le mur de gauche, un peu de ciel en haut. La souris fait monter, descendre et glisser la caméra ;
-   en tirant, on regarde autour de soi. */
-const flotte = { a: 0, p: 0, hx: 0, hy: 0, x: 0, y: 0, r: 0, t0: 0 };
-const survol = () => etroit ? { x: .355, y: 1.62, z: -1.5, a: 0, p: -.79 } : { x: .2, y: 1.52, z: -1.6, a: 0, p: -.71 };
-function poseFlottante(t) {
-  const b = survol(), f = flotte, a = b.a + f.a - f.hx * .22, c = Math.min(1, Math.abs(f.a) / 1.2), p = Math.max(-1.45, Math.min(1.1, b.p * (1 - .88 * c * c * (3 - 2 * c)) + f.p - f.hy * .16)), n =      // en tournant la tête vers les murs, on relève les yeux
-     Math.min(1, Math.max(0, (t - f.t0) / 4000)), k = doux.matches ? 0 : n * n * (3 - 2 * n), s = t / 1000;
-  const lat = f.x + f.hx * .5 + k * .018 * Math.sin(s * .43), av = f.r, haut = f.y - f.hy * .3 + k * .02 * Math.sin(s * .61);
-  return { x: Math.max(-1.6, Math.min(1.8, b.x + Math.cos(a) * lat - Math.sin(a) * av * Math.cos(p))), y: Math.max(1.12, Math.min(2.6, b.y + haut + Math.sin(p) * av)), z: Math.max(-1.95, Math.min(.2, b.z - Math.sin(a) * lat - Math.cos(a) * av * Math.cos(p))), a: a + k * .006 * Math.sin(s * .37), p: p + k * .006 * Math.sin(s * .52 + 1) };
+/* Debout devant le bureau, penché sur le journal : c'est là que mène la visite, et là que ramène « Le bureau » */
+const devantBureau = () => etroit ? { x: .355, y: 1.62, z: -1.5, a: 0, p: -.79 } : { x: .2, y: HAUT, z: -1.55, a: 0, p: -.68 };
+function allerBureau() { if (dansCuisine()) return sortirCuisine(allerBureau); if (!poste) eteindre(); vue = null; changer("libre"); const loin = Math.hypot(pose.x - .2, pose.z + 1.5); voler(devantBureau(), 1100 + 350 * loin, inviter); }
+
+/* ---------- La visite d'arrivée ----------
+   Elle part de la cuisine, passe la porte, puis devant Thinh, et s'arrête au bureau. Un geste suffit pour l'interrompre et marcher. */
+const VISITE = [[0, -.95, HAUT, 4.35, 3.1, -.12], [1.8, -1.1, HAUT, 4.32, 3.02, -.13], [4.6, -2.1, HAUT, 4.24, 1.7, -.07], [6.6, -2.6, HAUT, 3.85, .3, -.04], [8.2, -2.55, HAUT, 3, -.12, -.05], [10, -2, HAUT, 2.3, -.12, -.08], [11.6, -1.25, HAUT, 1.6, .32, -.14], [13.2, -.55, HAUT, 1, 1.12, -.2], [15, -.1, HAUT, .25, 1.72, -.22], [17.2, -.05, HAUT, -.3, 2, -.2], [19.8, .12, HAUT, -1, .85, -.34]], DUREE = 22.4;
+let visite = null;
+function visiter() { visite = { t: 0, l: [...VISITE, [DUREE, ...["x", "y", "z", "a", "p"].map(k => devantBureau()[k])]] }; changer("visite"); aider("Bienvenue. Touchez l'écran pour vous arrêter et marcher vous-même"); }
+function suivreVisite(dt) {
+  /* Elle s'élance et se pose en douceur */
+  const v = visite, u = v.t; v.t += 1.2 * dt * Math.max(.12, Math.min(1, (u + .25) / 1.6, (DUREE - u) / 1.8)); if (v.t >= DUREE - .02) { visite = null; placer(devantBureau()); changer("libre"); return inviter(); }
+  const [x, y, z, a, p] = chemin(v.l, v.t); placer({ x, y, z, a, p });
 }
-function allerSurvol(duree = 1900) { if (dansCuisine()) return sortirCuisine(() => allerSurvol(duree)); if (!poste) eteindre(); Object.assign(flotte, { a: 0, p: 0, hx: 0, hy: 0, x: 0, y: 0, r: 0, t0: Infinity }); vue = null; changer("survol"); voler(survol(), duree, () => { flotte.t0 = performance.now(); demander(); }); }
+/* On prend la main au milieu de la visite : on reste où l'on est */
+function finirVisite() { if (!visite) return; visite = null; changer("libre"); if (!libre(pose.x, pose.z)) degager(); conseiller(); }
+
+/* Au bureau, des ronds battent sur ce qui se touche, jusqu'à ce que le visiteur ait touché quelque chose */
+let appris = false, ronds = [];
+function inviter() {
+  if (appris) return conseiller(); cacherRonds(); cam.updateMatrixWorld(); const devant = [[LP / 2, BUREAU.y, -2.43], [FEUILLE.x, BUREAU.y, FEUILLE.z], [-.5, BUREAU.y, -2.17], [ORDI.x, BUREAU.y + .2, ORDI.z - .05], ...piece.objets.filter(o => !o.cuisine && o.c[2] < -1.8).map(o => o.c)].map(c => new T.Vector3(...c));
+  for (const p of devant) { const q = p.clone().project(cam); if (q.z > 1 || Math.abs(q.x) > .9 || Math.abs(q.y) > .8 || ronds.some(r => Math.hypot((r.q.x - q.x) * W, (r.q.y - q.y) * H) < 130)) continue; const b = document.createElement("i"); b.style.animationDelay = `${ronds.length * .28}s`; $("ronds").append(b); ronds.push({ b, p, q }); }
+  aider("Touchez un objet pour vous en approcher", 12000); demander();
+}
+function cacherRonds() { ronds = []; $("ronds").replaceChildren(); }
+const placerRonds = () => { for (const { b, p } of ronds) { tmp.copy(p).project(cam); b.style.visibility = tmp.z < 1 ? "" : "hidden"; b.style.left = `${(tmp.x + 1) / 2 * W}px`; b.style.top = `${(1 - tmp.y) / 2 * H}px`; } };
 /* Se mettre à la place de Thinh : on passe derrière ses yeux, le journal entre ses mains ; puis on lui rend sa place */
 function prendreSaPlace() {
   if (occupe() || lecture.moi) return; lecture.moi = true; journal = lecture.journal; cote = 0; vue = vueJournal(); const but = cadrer(vue); lecture.entrer(but); eteindreSiSeul();
@@ -235,13 +252,11 @@ function rendreSaPlace() { if (occupe()) return; allerObjet(thinh); vol && (vol.
 function arc({ de, a }) { if (Math.abs(a.a - de.a) < 1.6) return null; const m = (a.a + de.a) / 2; return [Math.sin(m) * .8, .3, Math.cos(m) * .8]; }
 const eteindreSiSeul = () => { if (!poste) eteindre(); };
 /* Les deux interrupteurs font la même chose */
-function basculer() { aider(piece.lumieres.basculer() ? "Lumière éteinte : le bureau est en mode nuit" : "Lumière allumée"); if (mode === "libre" || mode === "survol") majBoutons(); }
+function basculer() { aider(piece.lumieres.basculer() ? "Lumière éteinte : le bureau est en mode nuit" : "Lumière allumée"); if (mode === "libre") majBoutons(); }
 function allerJournal() { quitterSaPlace(); vue = vueJournal(); changer(journal.ouvert ? "journal" : "une"); voler(cadrer(vue)); }
 function allerFeuille() { vue = vueFeuille(); changer("feuille"); voler(cadrer(vue), mode === "libre" ? 1700 : 1200); }
 function allerObjet(o) { vue = vueObjet(o); Object.assign(ronde, { u: 0, v: 0, main: 0, repos: .6 }); changer("objet"); voler(cadrer(vue), 1400, () => { if (o.radio) ecouter(o.radio); else aider(o.tour ? "Glissez pour tourner autour de lui" : o.nom); }); if (!o.radio && !poste) eteindre(); }
-/* Sortir d'un élément : on se retrouve debout, juste un peu en retrait de lui et tourné vers lui. Ce qui est posé sur le
-   bureau et qu'on a touché depuis l'arrivée nous rend à l'arrivée, qui est déjà juste au-dessus. */
-const surTable = ({ c: [x, y, z] }) => x > BUREAU.x0 - .1 && x < BUREAU.x1 + .1 && z < BUREAU.z1 + .05 && y > .6 && y < 1.35;
+/* Sortir d'un élément : on se retrouve debout, juste un peu en retrait de lui et tourné vers lui */
 function retrait({ c: [x, y, z], a }) {
   const loin = Math.max(.95, Math.hypot(pose.x - x, pose.z - z) + .4), pas = [...Array(30).keys()].map(i => loin + i * .1).concat([...Array(30).keys()].map(i => loin - i * .1).filter(d => d > .4));
   for (const d of pas) for (const o of [0, .2, -.2, .45, -.45, .8, -.8]) {
@@ -250,8 +265,8 @@ function retrait({ c: [x, y, z], a }) {
   return { ...pose, y: HAUT, p: 0 };
 }
 function sortirDe(v) { const but = retrait(v); vue = null; changer("libre"); if (!poste) eteindre(); voler(but, 1100, conseiller); }
-function reculer() { if (occupe()) return; if (mode === "doc") return fermerDoc(); if (lecture.moi) return rendreSaPlace(); if (vue) venu === "survol" && surTable(vue) ? allerSurvol() : sortirDe(vue); }
-const revenir = () => occupe() ? undefined : lecture.moi ? rendreSaPlace() : mode === "journal" ? allerUne() : vue ? reculer() : allerSurvol();
+function reculer() { if (occupe()) return; if (mode === "doc") return fermerDoc(); if (lecture.moi) return rendreSaPlace(); if (vue) sortirDe(vue); }
+const revenir = () => occupe() ? undefined : lecture.moi ? rendreSaPlace() : mode === "journal" ? allerUne() : vue ? reculer() : allerBureau();
 let assis = false;
 function asseoir() { if (assis) return; vue = null; if (mode !== "libre") changer("libre"); voler({ x: CANAPE.x, y: 1.12, z: CANAPE.z - .12, a: 0, p: .06 }, 1900, () => { assis = true; aider("Avancez pour vous relever"); }); }
 function seLever() { assis = false; voler({ ...pose, y: HAUT, z: CANAPE.z - CANAPE.p / 2 - .4 }, 900); }
@@ -271,7 +286,7 @@ function sortirCuisine(suite = () => {}) {
   if (pose.x > xPorte + .35 || pose.z > 5) voler({ ...ENTREE, a: 0, p: -.05 }, 1000, dehors); else dehors();
 }
 /* La porte s'ouvre quand on arrive devant en marchant, et se referme derrière soi */
-function veillerPorte() { const d = Math.hypot(pose.x - xPorte, pose.z - PORTE.z); if (dansCuisine() || (mode === "libre" && d < 1.35 && !vol)) piece.porte.ouvrir(true); else if (d > 2.1 || mode === "survol") { if (piece.porte.but) piece.porte.ouvrir(false); } if (mode === "libre" && d < 3.2) piece.porte.approcher(); }
+function veillerPorte() { const d = Math.hypot(pose.x - xPorte, pose.z - PORTE.z); if (dansCuisine() || (mode === "libre" && d < 1.35 && !vol)) piece.porte.ouvrir(true); else if (d > 2.1) { if (piece.porte.but) piece.porte.ouvrir(false); } if (mode === "libre" && d < 3.2) piece.porte.approcher(); }
 
 /* ---------- Les radios ---------- */
 /* Le lecteur de Spotify n'est chargé que lorsqu'on touche une radio ; il continue de jouer pendant qu'on se promène */
@@ -285,8 +300,7 @@ function ecouter(nom) {
 function eteindre() { poste = null; $("radio").hidden = true; $("lecteur").replaceChildren(); }
 $("eteindre").onclick = eteindre;
 const conseiller = () => aider(matchMedia("(pointer: coarse)").matches ? "Poussez le rond pour avancer, glissez ailleurs pour regarder" : "Flèches pour avancer, souris pour regarder");
-function entrer() { if (vue) return sortirDe(vue); if (dansCuisine()) { changer("libre"); return voler(entree(), 1500); } changer("libre"); voler({ x: .1, y: HAUT, z: etroit ? 1.1 : .5, a: 0, p: -.13 }, 2200, conseiller); }
-function aider(t) { $("aide").textContent = t; $("aide").classList.add("vu"); clearTimeout(minuterieAide); minuterieAide = setTimeout(() => $("aide").classList.remove("vu"), 6000); }
+function aider(t, duree = 6000) { $("aide").textContent = t; $("aide").classList.add("vu"); clearTimeout(minuterieAide); minuterieAide = setTimeout(() => $("aide").classList.remove("vu"), duree); }
 
 function tournerVers(s, c = 1) {
   if (occupe()) return; if (lecture.moi) s = Math.max(1, Math.min(journal.maxS - 1, s)); if (s === journal.ouvert) { if (cote !== c) { cote = c; vue = vueJournal(); voler(cadrer(vue), 450, prevoir); majBoutons(); } return; }
@@ -304,13 +318,13 @@ function feuilleter(d) {
 }
 function majBoutons(s = journal.ouvert) {
   if (mode === "journal" || mode === "une") journal.marquer(s, etroit, cote);
-  const recule = !lecture.moi && vue && ["objet", "feuille", "mur", "une"].includes(mode) && !(venu === "survol" && surTable(vue)); document.body.classList.toggle("recule", !!recule);      // « Me promener » ferait alors la même chose
+  const recule = !lecture.moi && vue && ["objet", "feuille", "mur", "une"].includes(mode);
   $("accueil").textContent = lecture.moi ? "← Quitter sa place" : mode === "journal" ? "← La une" : recule ? "← Reculer" : "← Le bureau";
   if (mode === "doc") { const n = doc.liste.length; $("prec").disabled = !doc.i; $("suiv").disabled = doc.i === n - 1; $("compte").textContent = `${doc.i + 1} sur ${n}`; $("zones").replaceChildren(); return; }
   if (mode === "mur") { const [a, b] = bordMur(); $("prec").disabled = vue.c[2] > b - .1; $("suiv").disabled = vue.c[2] < a + .1; $("compte").textContent = ""; }
   else { const m = lecture.moi; $("prec").disabled = m && s === 1 && !(etroit && cote); $("suiv").disabled = m ? s === journal.maxS - 1 && !(etroit && !cote) : s === journal.maxS; $("compte").textContent = etroit || s === journal.maxS ? `Page ${s === journal.maxS ? NB : 2 * s + cote}` : `Pages ${2 * s} et ${2 * s + 1}`; }
   /* Les mêmes zones, atteignables au clavier et par un lecteur d'écran */
-  const z = mode === "une" ? journal.page(1).zones : mode === "journal" ? [...[2 * s, 2 * s + 1].flatMap(n => journal.page(n)?.zones || []), ...(s > 1 && !lecture.moi ? journal.page(2).zones : [])] : mode === "feuille" ? zonesFeuille : mode === "libre" || mode === "survol" ? [{ nom: piece.lumieres.eteint ? "Allumer la lumière" : "Éteindre la lumière", act: "lumiere" }, { nom: "Lire à la place de Thinh", act: "place" }] : mode === "mur" ? mots.map((m, i) => ({ nom: m.m ? `Mot de ${nomDe(m.m)}` : "Laisser un message", act: "mot", i })) : [];
+  const z = mode === "une" ? journal.page(1).zones : mode === "journal" ? [...[2 * s, 2 * s + 1].flatMap(n => journal.page(n)?.zones || []), ...(s > 1 && !lecture.moi ? journal.page(2).zones : [])] : mode === "feuille" ? zonesFeuille : mode === "libre" ? [{ nom: piece.lumieres.eteint ? "Allumer la lumière" : "Éteindre la lumière", act: "lumiere" }, { nom: "Lire à la place de Thinh", act: "place" }] : mode === "mur" ? mots.map((m, i) => ({ nom: m.m ? `Mot de ${nomDe(m.m)}` : "Laisser un message", act: "mot", i })) : [];
   $("zones").replaceChildren(...z.map(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q.nom; b.onclick = () => faire(q); return b; }));
 }
 
@@ -390,8 +404,8 @@ function fermerDoc() {
   if (occupe()) return; if (doc.parent) { if (doc.volet) doc.volet.but = 0; doc = doc.parent; montrer(doc.i); return; }
   const { avant, volet } = doc, mot = doc.liste[doc.i].mot, la = vue; if (volet) volet.but = 0; doc.liste[doc.i].fini?.(doc.rouleau?.[0].part); document.body.classList.remove("seul"); fermerSite(); $("lecture").innerHTML = ""; doc = null;
   if (avant.mode === "mur") { vue = vueMur(mot ? mot.z : avant.vue.c[2]); changer("mur"); voler(cadrer(vue), 1200, majBoutons); return; }
-  if (!avant.vue && !(avant.mode === "survol" && surTable(la))) return sortirDe(la);
-  vue = avant.vue; changer(avant.mode); if (vue) { vue.zoom = 1; vue.ox = vue.oy = 0; } voler(vue ? cadrer(vue) : avant.pose, 1200, () => { assis = avant.assis; });
+  if (!avant.vue) return sortirDe(la);
+  vue = avant.vue; changer(avant.mode); if (vue) { vue.zoom = 1; vue.ox = vue.oy = 0; } voler(cadrer(vue), 1200);
 }
 /* Toucher le document ouvert : une image grossit là où on la touche, puis reprend sa taille ; toucher à côté referme */
 function toucherDoc(x, y) {
@@ -428,7 +442,8 @@ const viserEcran = (x, y) => rayon.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 
 function sous(x, y) { viserEcran(x, y); const ici = dansCuisine(), tous = rayon.intersectObjects(cibles.filter(c => c.mesh.visible && !(lecture.moi && c.voile) && !(c.voile?.value > .3) && (ici ? c.cuisine || c.mesh.position.z === PORTE.z - .06 : !c.cuisine)).map(c => c.mesh), false).map(t => ({ ...t, cible: cibles.find(c => c.mesh === t.object) })); /* Le journal qu'il tient passe avant lui */ return tous[0]?.cible.voile && tous.find(t => t.cible.mains) || tous[0]; }
 function toucher(x, y) {
   if (occupe()) return; if (mode === "doc") return toucherDoc(x, y); const t = sous(x, y);
-  if (t && !(mode === "libre" && t.distance > 7)) return t.cible.act(t.uv);
+  if (t && !(mode === "libre" && t.distance > 7)) { appris = true; cacherRonds(); return t.cible.act(t.uv); }
+  const e = etiquetteSous(x, y); if (e) { cacherRonds(); return e.act(); }
   if (mode === "libre") { const p = rayon.ray.intersectPlane(solPlan, new T.Vector3()); if (p && rayon.ray.origin.distanceTo(p) < 8 && libre(p.x, p.z) && dansCuisine(p) === dansCuisine()) assis = false, voler({ ...pose, y: HAUT, x: p.x, z: p.z }, 600 + 480 * Math.hypot(p.x - pose.x, p.z - pose.z)); }
 }
 
@@ -442,28 +457,26 @@ function zoomer(f, x = W / 2, y = H / 2) {
   const t = performance.now(); if (t - serre.t > 260) serre.zoom = false; if (t - serre.t > 700) serre.k = 1; serre.t = t;
   if (vue.zoom <= 1.001 && f < 1) { if (!serre.zoom && (serre.k *= f) < .84) { serre.k = 1; reculer(); } return; }
   serre.k = 1; serre.zoom = true; const av = parPixel(), z = Math.min(4, Math.max(1, vue.zoom * f)); vue.zoom = z; const ap = parPixel(); vue.ox += (x - W / 2) * (av - ap); vue.oy -= (y - H / 2) * (av - ap); borneVue(); glisser(cadrer(vue)); }
-/* Quand on se promène ou qu'on flotte, pincer agit comme une longue-vue : l'image grossit autour des doigts, sans bouger les pieds */
-let loupe = 1; const promene = () => mode === "libre" || mode === "survol";
+/* Quand on se promène, pincer agit comme une longue-vue : l'image grossit autour des doigts, sans bouger les pieds */
+let loupe = 1; const promene = () => mode === "libre";
 const grossir = v => { loupe = v; cam.zoom = v; cam.updateProjectionMatrix(); demander(); };
 function louper(f, x = W / 2, y = H / 2) {
   const t = Math.tan(cam.fov * rad / 2), u = (x / W * 2 - 1) * t * cam.aspect, v = (1 - y / H * 2) * t, av = loupe, ap = Math.min(4, Math.max(1, av * f)); if (ap === av) return;
   const da = Math.atan(u / ap) - Math.atan(u / av), dp = Math.atan(v / av) - Math.atan(v / ap); grossir(ap);
-  if (mode === "survol") { flotte.a += da; flotte.p = Math.max(-.75, Math.min(1.8, flotte.p + dp)); } const borne = p => Math.max(-1.45, Math.min(1.1, p + dp));
+  const borne = p => Math.max(-1.45, Math.min(1.1, p + dp));
   if (cible) { cible.a += da; cible.p = borne(cible.p); } placer({ ...pose, a: pose.a + da, p: borne(pose.p) });
 }
 const lisible = () => vue && (["journal", "feuille", "objet", "doc", "mur"].includes(vue.type));
-canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (doigts.size === 1) elan = null, depart = { x: e.clientX, y: e.clientY, t: performance.now(), bouge: false, r: rouleauSous(e.clientX, e.clientY), v: 0 }; else if (depart) depart.bouge = depart.deux = true; });
+canvas.addEventListener("pointerdown", e => { const arret = !!visite; finirVisite(); canvas.setPointerCapture(e.pointerId); doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (doigts.size === 1) elan = null, depart = { x: e.clientX, y: e.clientY, t: performance.now(), bouge: false, r: rouleauSous(e.clientX, e.clientY), v: 0, arret }; else if (depart) depart.bouge = depart.deux = true; });
 canvas.addEventListener("pointermove", e => {
   const d = doigts.get(e.pointerId);
-  if (!d) { if (e.pointerType === "mouse" && mode === "survol") { flotte.hx = e.clientX / W * 2 - 1; flotte.hy = e.clientY / H * 2 - 1; demander(); }
-    if (e.pointerType === "mouse" && !vol) { const t = sous(e.clientX, e.clientY); canvas.classList.toggle("sur", !!t); } return; }
+  if (!d) { if (e.pointerType === "mouse" && !vol && !visite) canvas.classList.toggle("sur", !!(sous(e.clientX, e.clientY) || etiquetteSous(e.clientX, e.clientY))); return; }
   const dx = e.clientX - d.x, dy = e.clientY - d.y; if (depart && Math.hypot(e.clientX - depart.x, e.clientY - depart.y) > 9) depart.bouge = true;
   if (doigts.size === 2 && (lisible() || promene()) && !vol) { const [a, b] = [...doigts.values()], av = Math.hypot(a.x - b.x, a.y - b.y) || 1; d.x = e.clientX; d.y = e.clientY; (promene() ? louper : zoomer)((Math.hypot(a.x - b.x, a.y - b.y) || 1) / av, (a.x + b.x) / 2, (a.y + b.y) / 2); return; }
   d.x = e.clientX; d.y = e.clientY; if (!depart?.bouge || doigts.size > 1) return; canvas.classList.add("tire");
   if (depart.axe == null) depart.axe = Math.abs(e.clientY - depart.y) > Math.abs(e.clientX - depart.x) ? "y" : "x";
   if (depart.r && depart.axe === "y" && !(mode === "mur" && vue.zoom > 1.02)) { const [r, k] = depart.r, pas = -dy * metreParPixel() * k, t = performance.now(); if (r.defiler(pas)) depart.lu = true; depart.v = .6 * depart.v + .4 * pas / Math.max(4, t - (depart.tp || t - 16)); depart.tp = t; return; }
-  if (mode === "survol") { if (!vol) { flotte.a += dx * .0042 / loupe; flotte.p = Math.max(-.75, Math.min(1.8, flotte.p + dy * .0036 / loupe)); demander(); } }
-  else if (mode === "libre") { if (vol) return presser(); const c = cible || pose; glisser({ ...pose, a: c.a + dx * .0042 / loupe, p: Math.max(-1.25, Math.min(1.1, c.p + dy * .0036 / loupe)) }); }
+  if (mode === "libre") { if (vol) return presser(); const c = cible || pose; glisser({ ...pose, a: c.a + dx * .0042 / loupe, p: Math.max(-1.25, Math.min(1.1, c.p + dy * .0036 / loupe)) }); }
   else if (vol) return;
   else if (mode === "mur" && vue.zoom <= 1.02) { const [a, b] = bordMur(); vue = vueMur(Math.max(a, Math.min(b, vue.c[2] + dx * 2 * (pose.x - PIECE.x0) * Math.tan(cam.fov * rad / 2) / H))); glisser(cadrer(vue)); majBoutons2(); }
   else if (mode === "objet" && vue.o.tour && vue.zoom <= 1.02) { ronde.main = Math.max(-2 * vue.o.tour.bras, Math.min(2 * vue.o.tour.bras, ronde.main - dx * .006)); demander(); }
@@ -476,7 +489,7 @@ function rouleauSous(x, y) { if (mode === "doc" && vol) return doc.rouleau?.[0].
 const majBoutons2 = () => { const [a, b] = bordMur(); $("prec").disabled = vue.c[2] > b - .1; $("suiv").disabled = vue.c[2] < a + .1; };
 function lever(e) {
   if (!doigts.delete(e.pointerId) || doigts.size || !depart) return; canvas.classList.remove("tire"); const d = depart; depart = null; if (e.type !== "pointerup") return;
-  if (!d.bouge) return toucher(e.clientX, e.clientY);
+  if (!d.bouge) return d.arret ? undefined : toucher(e.clientX, e.clientY);
   if (d.lu) { if (performance.now() - d.tp < 80 && !doux.matches) { elan = { r: d.r[0], v: d.v }; demander(); } return; }
   const dx = e.clientX - d.x, dy = e.clientY - d.y;
   if (mode === "doc") { if (!d.deux && vue.zoom <= 1.02 && Math.abs(dx) > 45 && Math.abs(dx) > 1.4 * Math.abs(dy)) feuilleter(dx < 0 ? 1 : -1); return; }
@@ -487,13 +500,12 @@ function lever(e) {
 canvas.addEventListener("pointerup", lever); canvas.addEventListener("pointercancel", lever);
 let pageTournee = 0, molette = { t: 0, cumul: 0, bloque: false, texte: false };
 canvas.addEventListener("wheel", e => {
-  e.preventDefault(); const t = performance.now(), repos = t - molette.t > 220, dy = e.deltaY * (e.deltaMode === 1 ? 32 : 1); if (repos) molette = { t, cumul: 0, bloque: false, texte: false }; molette.t = t;
+  e.preventDefault(); finirVisite(); const t = performance.now(), repos = t - molette.t > 220, dy = e.deltaY * (e.deltaMode === 1 ? 32 : 1); if (repos) molette = { t, cumul: 0, bloque: false, texte: false }; molette.t = t;
   if (vol && !(mode === "doc" && doc.rouleau)) { molette.bloque = true; return; }
   if (e.ctrlKey && (lisible() || promene())) return (promene() ? louper : zoomer)(Math.exp(-dy * .01), e.clientX, e.clientY);
   const r = rouleauSous(e.clientX, e.clientY);
   if (r && vue.type !== "objet" && !molette.bloque) { if (r[0].defiler(dy * metreParPixel() * r[1])) { molette.texte = true; return; } }
   if (molette.texte || molette.bloque) return;       // arrivé au bout du texte : il faut relancer la molette pour continuer
-  if (mode === "survol") { flotte.r = Math.max(-.6, Math.min(.55, flotte.r - dy * .0007)); demander(); return; }
   if (mode === "mur") { const [a, b] = bordMur(); vue = vueMur(Math.max(a, Math.min(b, vue.c[2] - dy * .0016))); glisser(cadrer(vue)); majBoutons2(); }
   else if (mode === "journal" || mode === "une") {
     if (vue.zoom > 1.02) { vue.oy -= dy * parPixel(); borneVue(); return glisser(cadrer(vue)); }
@@ -526,7 +538,7 @@ const arreter = () => { touches.clear(); baton = { x: 0, y: 0 }; };
 {
   const m = $("manette"), r = m.firstElementChild; let id = null;
   const suivre = e => { const b = m.getBoundingClientRect(), R = b.width / 2; let x = (e.clientX - b.left - R) / R, y = (e.clientY - b.top - R) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } baton = { x, y }; r.style.transform = `translate(${x * R * .62}px, ${y * R * .62}px)`; };
-  m.addEventListener("pointerdown", e => { e.preventDefault(); if (mode === "mur") entrer(); presser(); id = e.pointerId; suivre(e); try { m.setPointerCapture(id); } catch {} demander(); });
+  m.addEventListener("pointerdown", e => { e.preventDefault(); if (mode === "mur") sortirDe(vue); presser(); id = e.pointerId; suivre(e); try { m.setPointerCapture(id); } catch {} demander(); });
   m.addEventListener("touchstart", e => e.preventDefault(), { passive: false });
   m.addEventListener("pointermove", e => { if (e.pointerId === id) suivre(e); });
   const fin = e => { if (e.pointerId === id) { id = null; baton = { x: 0, y: 0 }; r.style.transform = ""; } }; m.addEventListener("pointerup", fin); m.addEventListener("pointercancel", fin); m.addEventListener("lostpointercapture", fin);
@@ -534,9 +546,8 @@ const arreter = () => { touches.clear(); baton = { x: 0, y: 0 }; };
 addEventListener("keydown", e => {
   if (!$("panneau").hidden) { if (e.key === "Escape") fermer(); else if (e.key === "Tab") { const f = [...$("panneau").querySelectorAll("button, a")], k = f.indexOf(document.activeElement); if (e.shiftKey ? k <= 0 : k === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0]?.focus(); } } return; }
   if (mode === "doc") { if (e.key === "Escape") fermerDoc(); else if (e.key === "ArrowRight") feuilleter(1); else if (e.key === "ArrowLeft") feuilleter(-1); else if (["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(e.key) && doc.rouleau) { e.preventDefault(); const h = doc.rouleau[0].r[3] * (e.key.startsWith("Page") ? .8 : .12); elan = { r: doc.rouleau[0], v: (e.key.endsWith("Down") ? 1 : -1) * h * .0032 }; demander(); } return; }
-  if (e.key === "Escape" && mode !== "survol") return revenir();
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (mode === "survol") { const d = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (d) { e.preventDefault(); flotte.x = Math.max(-1.2, Math.min(1.2, flotte.x + d[0] * .14)); flotte.y = Math.max(-.4, Math.min(.8, flotte.y + d[1] * .1)); demander(); } return; }
+  if (visite && (e.key === "Escape" || TOUCHES[e.code])) finirVisite(); else if (e.key === "Escape") return revenir();
   if (mode === "libre") { const t = TOUCHES[e.code]; if (t) { e.preventDefault(); presser(); touches.add(t); demander(); } }
   else if (e.key === "ArrowRight") mode === "une" ? tournerVers(1, etroit ? 0 : 1) : (mode === "journal" || mode === "mur") && feuilleter(1); else if (e.key === "ArrowLeft" && (mode === "journal" || mode === "mur")) feuilleter(-1);
 });
@@ -553,18 +564,20 @@ function lireMot(i) { ouvrirDoc(mots.map(motDoc), i); }
 function ouvrirPhotos(d) { const { avant } = doc, parent = doc, { c, l, h, a, p, mot } = d; doc = { parent, liste: d.photos.map(src => ({ src, titre: `Photo envoyée par ${nomDe(mot.m)}`, mot, lien: lienPdf(src) })), ou: { c: [c[0] + .03, c[1], c[2]], l, h, a, p }, i: 0, avant, vu: -1 }; montrer(0); }
 $("fermer").onclick = fermer; $("contenu").addEventListener("click", e => { if (e.target === $("contenu")) fermer(); });
 $("refermer").onclick = fermerDoc;
-$("accueil").onclick = revenir; $("promener").onclick = $("entrer").onclick = () => { if (!occupe()) entrer(); };
+$("accueil").onclick = revenir; $("passer").onclick = () => { visite = null; $("aide").classList.remove("vu"); allerBureau(); };
 $("lireavec").onclick = prendreSaPlace;
 $("prec").onclick = () => feuilleter(-1); $("suiv").onclick = () => feuilleter(1);
 
-/* ---------- Étiquettes qui flottent au-dessus des objets, quand on se promène ---------- */
-const REPERES = [["Le journal", [LP / 2, .98, -2.43], allerJournal, [LP / 2, BUREAU.y, -2.43 + HP / 2]], ["Discours d'adieu", [FEUILLE.x + .05, .9, FEUILLE.z + .1], allerFeuille, [FEUILLE.x + .01, BUREAU.y, FEUILLE.z + FEUILLE.h / 2]], ["Mots et souvenirs", [PIECE.x0 + .05, .78, 1.95], () => allerMur(), [PIECE.x0 + .05, .82, .3]]].map(([nom, p, act, devant]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.nom = b.textContent = nom; b.onclick = () => { if (!occupe()) act(); }; $("reperes").append(b); return { b, p: new T.Vector3(...p), devant: devant && new T.Vector3(...devant) }; });
+/* ---------- Étiquettes qui flottent au-dessus des objets, quand on se promène ----------
+   Elles laissent passer le doigt : un objet qui se trouve derrière passe avant elles (toucher). Au clavier, ce sont des boutons. */
+const REPERES = [["Le journal", [LP / 2, .98, -2.43], allerJournal, [LP / 2, BUREAU.y, -2.43 + HP / 2]], ["Discours d'adieu", [FEUILLE.x + .05, .9, FEUILLE.z + .1], allerFeuille, [FEUILLE.x + .01, BUREAU.y, FEUILLE.z + FEUILLE.h / 2]], ["Mots et souvenirs", [PIECE.x0 + .05, .78, 1.95], () => allerMur(), [PIECE.x0 + .05, .82, .3]]].map(([nom, p, act, devant]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.nom = b.textContent = nom; b.onclick = () => { if (!occupe()) act(); }; $("reperes").append(b); return { b, act, p: new T.Vector3(...p), devant: devant && new T.Vector3(...devant) }; });
 const tmp = new T.Vector3();
+const etiquetteSous = (x, y) => mode !== "libre" || $("reperes").classList.contains("loin") ? null : REPERES.find(({ b }) => { const r = b.getBoundingClientRect(); return x > r.left && x < r.right && y > r.top && y < r.bottom; });
 function reperes() {
-  const places = [];
+  const places = [], penche = pose.p < -.4 && pose.z < -.9;      // penché sur le bureau, l'étiquette passe sous l'objet
   $("reperes").classList.toggle("loin", pose.z > PORTE.z - .3); if (pose.z > PORTE.z - .3) return;
   for (const { b, p: p0, devant } of REPERES) {
-    const p = mode === "survol" && devant || p0; tmp.copy(p).project(cam); const vu = tmp.z < 1 && Math.abs(tmp.x) < 1, ecart = Math.atan2(-(p.x - pose.x), -(p.z - pose.z)) - pose.a, gauche = Math.sin(ecart) > 0, haut = mode === "survol";
+    const p = penche && devant || p0; tmp.copy(p).project(cam); const vu = tmp.z < 1 && Math.abs(tmp.x) < 1, ecart = Math.atan2(-(p.x - pose.x), -(p.z - pose.z)) - pose.a, gauche = Math.sin(ecart) > 0, haut = penche;
     /* Hors champ : l'étiquette attend au bord de l'écran, du côté où il faut se tourner */
     const nom = vu ? b.dataset.nom : gauche ? `‹ ${b.dataset.nom}` : `${b.dataset.nom} ›`; if (b.textContent !== nom) b.textContent = nom;
     const l = b.offsetWidth, x = vu ? Math.max(l / 2 + 8, Math.min(W - l / 2 - 8, (tmp.x + 1) / 2 * W)) : gauche ? l / 2 + 8 : W - l / 2 - 8; let y = vu ? Math.max(100, Math.min(H - 180, (1 - tmp.y) / 2 * H - (haut && devant ? -30 : 24))) : H * (etroit ? haut ? .2 : .17 : .42);
@@ -577,12 +590,11 @@ function reperes() {
 let avantT = 0, dernier = 0;
 function boucle(t) {
   requestAnimationFrame(boucle); const ecoule = t - avantT, dt = Math.min(.05, ecoule / 1000), pas = Math.min(.2, ecoule / 1000); avantT = t; if (vol || baton.x || baton.y || touches.size || doigts.size) mesurer(ecoule);
-  if (vol) volSuite(t);
+  if (visite) suivreVisite(dt); if (vol) volSuite(t);
   if (cible && !vol) { const k = 1 - Math.exp(-dt * 6), q = { ...pose }; let reste = 0; for (const n of mode === "libre" ? ["a", "p"] : ["x", "y", "z", "a", "p"]) { q[n] += (cible[n] - q[n]) * k; reste += Math.abs(cible[n] - q[n]); } if (reste < 2e-5) cible = null; placer(q); }
   if (loupe !== 1 && (vol || !promene() || baton.x || baton.y || touches.size)) { const v = 1 + (loupe - 1) * Math.exp(-dt * 5); grossir(v < 1.003 ? 1 : v); }
   if (mode === "objet" && vue?.o.tour && vue.zoom <= 1.02 && !vol) tournerAutour(dt);
-  veillerPorte(); piece.porte.vivre(dt, doux.matches); fondre(dt); effacerThinh(dt); surBureau.vivre(dt, doux.matches); { const autour = mode === "objet" && vue?.o === thinh; lecture.vivre(dt, pose, (mode === "libre" || mode === "survol" || autour) && !dansCuisine(), autour, doux.matches); piece.lumieres.vivre(dt, ["journal", "une", "feuille", "doc", "mur"].includes(mode), lecture.moi, doux.matches); }
-  if (mode === "survol" && !vol) { const v = poseFlottante(t), k = doux.matches ? 1 : 1 - Math.exp(-dt * (doigts.size ? 5 : 2)), q = { ...pose }; let e = 0; for (const n of ["x", "y", "z", "a", "p"]) { const d = (v[n] - q[n]) * k; q[n] += d; e += Math.abs(d); } if (e > 1e-6) placer(q); }
+  veillerPorte(); piece.porte.vivre(dt, doux.matches); fondre(dt); effacerThinh(dt); surBureau.vivre(dt, doux.matches); { const autour = mode === "objet" && vue?.o === thinh, passe = visite && Math.hypot(pose.x - thinh.c[0], pose.z - thinh.c[2]) < 2.1; lecture.vivre(dt, pose, (mode === "libre" || visite || autour) && !dansCuisine(), autour || passe, doux.matches); piece.lumieres.vivre(dt, ["journal", "une", "feuille", "doc", "mur"].includes(mode), lecture.moi, doux.matches); }
   if (elan) { if (Math.abs(elan.v) < .03 || !elan.r.defiler(elan.v * dt * 1000)) elan = null; else elan.v *= Math.exp(-dt * 3.2); }
   if (mode === "libre" && !vol) {
     /* La marche a de l'inertie : elle prend doucement son allure et continue un peu sur sa lancée */
@@ -590,13 +602,15 @@ function boucle(t) {
     for (const n of ["x", "z", "a"]) { v[n] += (veut[n] - v[n]) * (doux.matches ? 1 : 1 - Math.exp(-pas * (veut[n] ? 2.6 : 2))); if (!veut[n] && Math.abs(v[n]) < .004) v[n] = 0; }
     if (v.a) { placer({ ...pose, a: pose.a + v.a * pas }); if (cible) cible.a += v.a * pas; } if (assis && !veut.x && !veut.z) v.x = v.z = 0; else if (v.x || v.z) marcher(v.x * pas, v.z * pas);
   }
-  if ((mode === "libre" || mode === "survol" || vol) && !doux.matches && t - dernier > 32) { piece.animer(t / 1000, pose); sale = true; }
+  if (!doux.matches && t - dernier > 32 && (vol || visite || lecture.moi || ["libre", "objet", "mur"].includes(mode))) { piece.animer(t / 1000, pose); if (!dansCuisine() || piece.porte.v) chat.vivre((t - dernier) / 1000, pose); sale = true; }
   if (!sale || document.hidden) return; sale = false; dernier = t;
-  rendu.render(scene, cam); if (mode === "libre" || mode === "survol") reperes();
+  rendu.render(scene, cam); if (mode === "libre") { reperes(); placerRonds(); }
 }
 addEventListener("resize", taille); addEventListener("pageshow", taille); new ResizeObserver(() => { const avant = mesure; taille(); if (mesure !== avant) rendu.render(scene, cam); }).observe(rendu.domElement); document.addEventListener("visibilitychange", demander);
 canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); location.reload(); });
-taille(); { const b = survol(); placer(doux.matches ? b : { ...b, y: b.y + .42, z: b.z + .5, p: b.p + .06 }); } mode = "survol"; rendu.render(scene, cam);
-$("attente").classList.add("parti"); allerSurvol(2300); requestAnimationFrame(boucle);
-setTimeout(() => aider(matchMedia("(pointer: coarse)").matches ? "Touchez ce que vous voulez lire, glissez pour regarder autour" : "Cliquez sur ce que vous voulez lire, bougez la souris pour flotter"), doux.matches ? 0 : 1800);
-setTimeout(() => { if (mode === "une" || mode === "survol") journal.prevoir(1); }, 1200);
+taille();
+/* La visite attend le dragon, quelques secondes au plus ; sans animations, on arrive directement au bureau */
+if (doux.matches) { placer(devantBureau()); changer("libre"); setTimeout(inviter); }
+else { piece.porte.v = .999; piece.porte.ouvrir(true); for (let i = 0; i < 40 && !piece.porte.pret(); i++) await new Promise(ok => setTimeout(ok, 150)); piece.porte.vivre(.1); placer({ x: VISITE[0][1], y: HAUT, z: VISITE[0][3], a: VISITE[0][4], p: VISITE[0][5] }); visiter(); }
+rendu.render(scene, cam); $("attente").classList.add("parti"); requestAnimationFrame(t => { avantT = dernier = t; boucle(t); });
+setTimeout(() => { if (!vue) journal.prevoir(1); }, 3000);

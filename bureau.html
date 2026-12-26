@@ -8,27 +8,28 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="assets/bureau/univers.css?v=7">
+<link rel="stylesheet" href="assets/bureau/univers.css?v=8">
 <script src="assets/code.js?v=17"></script>
 <script src="assets/langue.js?v=1"></script>
 <script src="assets/contenu.js"></script>
 <!-- Augmenter ces numéros à chaque changement d'un fichier de assets/bureau/ -->
 <script type="importmap">
 { "imports": {
-  "./assets/bureau/contenu.js": "./assets/bureau/contenu.js?v=21",
-  "./assets/bureau/crayon.js": "./assets/bureau/crayon.js?v=21",
-  "./assets/bureau/cuisine.js": "./assets/bureau/cuisine.js?v=21",
-  "./assets/bureau/dessin.js": "./assets/bureau/dessin.js?v=21",
-  "./assets/bureau/journal.js": "./assets/bureau/journal.js?v=21",
-  "./assets/bureau/lecture.js": "./assets/bureau/lecture.js?v=21",
-  "./assets/bureau/lumieres.js": "./assets/bureau/lumieres.js?v=21",
-  "./assets/bureau/messages.js": "./assets/bureau/messages.js?v=21",
-  "./assets/bureau/musique.js": "./assets/bureau/musique.js?v=21",
-  "./assets/bureau/thinh.js": "./assets/bureau/thinh.js?v=21",
-  "./assets/bureau/objets.js": "./assets/bureau/objets.js?v=21",
-  "./assets/bureau/piece.js": "./assets/bureau/piece.js?v=21",
-  "./assets/bureau/rouleau.js": "./assets/bureau/rouleau.js?v=21",
-  "./assets/bureau/univers.js": "./assets/bureau/univers.js?v=21",
+  "./assets/bureau/chat.js": "./assets/bureau/chat.js?v=22",
+  "./assets/bureau/contenu.js": "./assets/bureau/contenu.js?v=22",
+  "./assets/bureau/crayon.js": "./assets/bureau/crayon.js?v=22",
+  "./assets/bureau/cuisine.js": "./assets/bureau/cuisine.js?v=22",
+  "./assets/bureau/dessin.js": "./assets/bureau/dessin.js?v=22",
+  "./assets/bureau/journal.js": "./assets/bureau/journal.js?v=22",
+  "./assets/bureau/lecture.js": "./assets/bureau/lecture.js?v=22",
+  "./assets/bureau/lumieres.js": "./assets/bureau/lumieres.js?v=22",
+  "./assets/bureau/messages.js": "./assets/bureau/messages.js?v=22",
+  "./assets/bureau/musique.js": "./assets/bureau/musique.js?v=22",
+  "./assets/bureau/thinh.js": "./assets/bureau/thinh.js?v=22",
+  "./assets/bureau/objets.js": "./assets/bureau/objets.js?v=22",
+  "./assets/bureau/piece.js": "./assets/bureau/piece.js?v=22",
+  "./assets/bureau/rouleau.js": "./assets/bureau/rouleau.js?v=22",
+  "./assets/bureau/univers.js": "./assets/bureau/univers.js?v=22",
   "./assets/bureau/three.module.min.js": "./assets/bureau/three.module.min.js?v=7"
 } }
 </script>
@@ -38,11 +39,12 @@
 <h1 class="cache">Paul Trân Van Thinh, 5.02.1929 – 14.12.2026</h1>
 <canvas id="scene" role="img" aria-label="Le bureau de Paul : un journal posé sur la table, devant une fenêtre ouverte sur les étoiles"></canvas>
 <div id="reperes"></div>
+<div id="ronds" aria-hidden="true"></div>
 <nav id="zones" aria-label="Ce que l'on peut ouvrir ici"></nav>
 
 <button type="button" id="accueil">← Le bureau</button>
 <button type="button" id="lireavec" data-en="Read from his seat">Lire à sa place</button>
-<button type="button" id="promener">Se promener</button>
+<a id="classique" href="index.html" data-en="Classic version">Version classique</a>
 
 <button type="button" id="refermer">✕ Fermer</button>
 <div id="document"><p id="titre" aria-live="polite"></p><a id="lien" rel="noopener"></a></div>
@@ -54,10 +56,7 @@
   <span id="compte" aria-live="polite"></span>
   <button type="button" id="suiv" aria-label="Suivant">›</button>
 </div>
-<div id="entree">
-  <button type="button" id="entrer">Se promener dans la pièce</button>
-  <a href="index.html" data-en="Classic version">Version classique</a>
-</div>
+<button type="button" id="passer" data-en="Go straight to the desk">Aller au bureau</button>
 <div id="manette" role="application" aria-label="Avancer dans la pièce"><i></i></div>
 <p id="aide"></p>
 
