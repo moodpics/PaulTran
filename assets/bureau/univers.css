@@ -89,3 +89,4 @@ body:not([data-mode=objet]) #radio { left: auto; right: 12px; bottom: auto; top:
 .lire .grandlien { display: inline-block; margin: 8px 0; padding: 12px 24px; border-radius: 28px; background: var(--encre); color: #fff; font: 600 19px/1.4 "Nunito Sans", sans-serif; text-decoration: none; }
 .lire .fil { display: block; width: 100%; text-align: left; padding: 16px 0; border: 0; border-top: 1px solid #b9b6b0; background: none; font: 400 22px/1.35 var(--serif); } .lire .fil b { font-weight: 600; } .lire .fil span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #565452; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.recule #promener { display: none !important; }
