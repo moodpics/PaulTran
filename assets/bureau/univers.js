@@ -137,8 +137,11 @@ function mesurer(ms) {
   if (ms > 400) return; rythme.n++; rythme.s += ms; if (rythme.n < 14) return;
   const moy = rythme.s / rythme.n; rythme.n = rythme.s = 0; if (moy > 48 && rendu.getPixelRatio() > 1) { finesse *= .8; nettete(); }
 }
+/* On mesure la toile elle-même : quand on retourne un iPhone, la fenêtre annonce encore un moment son ancienne taille, et l'image restait resserrée */
+let mesure = "";
 function taille() {
-  W = innerWidth; H = innerHeight; etroit = W / H < 1.05;
+  const l = rendu.domElement.clientWidth || innerWidth, h = rendu.domElement.clientHeight || innerHeight, m = [l, h, devicePixelRatio].join(); if (m === mesure) return;
+  mesure = m; W = l; H = h; etroit = W / H < 1.05;
   nettete();
   cam.aspect = W / H; cam.fov = etroit ? 72 : 56; cam.updateProjectionMatrix();
   if (journal.ouvert) journal.marquer(journal.ouvert, etroit, cote);
@@ -591,7 +594,7 @@ function boucle(t) {
   if (!sale || document.hidden) return; sale = false; dernier = t;
   rendu.render(scene, cam); if (mode === "libre" || mode === "survol") reperes();
 }
-addEventListener("resize", taille); document.addEventListener("visibilitychange", demander);
+addEventListener("resize", taille); addEventListener("pageshow", taille); new ResizeObserver(() => { const avant = mesure; taille(); if (mesure !== avant) rendu.render(scene, cam); }).observe(rendu.domElement); document.addEventListener("visibilitychange", demander);
 canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); location.reload(); });
 taille(); { const b = survol(); placer(doux.matches ? b : { ...b, y: b.y + .42, z: b.z + .5, p: b.p + .06 }); } mode = "survol"; rendu.render(scene, cam);
 $("attente").classList.add("parti"); allerSurvol(2300); requestAnimationFrame(boucle);
