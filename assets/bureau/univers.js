@@ -220,9 +220,9 @@ const devantBureau = () => etroit ? { x: .355, y: 1.62, z: -1.5, a: 0, p: -.79 }
 function allerBureau() { if (dansCuisine()) return sortirCuisine(allerBureau); if (!poste) eteindre(); vue = null; changer("libre"); const loin = Math.hypot(pose.x - .2, pose.z + 1.5); voler(devantBureau(), 1100 + 350 * loin, inviter); }
 
 /* ---------- La visite d'arrivée ----------
-   Elle part face au mur des mots, avance vers Thinh, puis passe derrière ses yeux et ouvre le journal qu'il lit.
+   Elle part face à Thinh, le mur des mots derrière lui, avance vers lui, puis passe derrière ses yeux et ouvre le journal qu'il lit.
    Un geste suffit pour l'interrompre et marcher. */
-const VISITE = [[0, .95, 1.28, .25, 1.571, .02], [2, .82, 1.3, .22, 1.59, .01], [4.6, .25, 1.42, -.04, 1.76, -.13], [7.4, -.24, 1.5, -.33, 2.04, -.2]], DUREE = 7.4;
+const VISITE = [[0, .42, 1.42, -.42, 1.96, -.1], [1.4, .38, 1.42, -.42, 1.965, -.105], [3.4, .02, 1.47, -.38, 2.01, -.16], [5, -.24, 1.5, -.33, 2.04, -.2]], DUREE = 5;
 let visite = null;
 function visiter() { visite = { t: 0 }; changer("visite"); aider("Bienvenue. Touchez l'écran pour vous arrêter et marcher vous-même", 5000); }
 function suivreVisite(dt) {

@@ -11,14 +11,14 @@ const mix = (a, b, k) => a + (b - a) * k, pente = (a, b, v) => { const t = borne
    av, ar : où se posent les pattes, devant leur attache ; plat : le talon touche le sol ; queue : relevée (1) ou au sol (0),
    et enroulée ; rond : l'échine courbée sur le côté ; gros : l'arrière-train tassé ; yeux : ouverts (1) ou clos (0) */
 const POSES = {
-  debout: { hanche: .236, epaule: .23, long: .25, tx: .115, ty: .085, nez: .1, av: .012, ar: -.012, ecart: .042, plat: 0, queue: 1, boucle: .15, rond: 0, gros: 1, dos: .012, yeux: 1 },
-  assis: { hanche: .088, epaule: .212, long: .125, tx: .05, ty: .122, nez: .05, av: .03, ar: .1, ecart: .04, plat: 1, queue: 0, boucle: 1, rond: 0, gros: 1.16, dos: .03, yeux: 1 },
+  debout: { hanche: .236, epaule: .23, long: .25, tx: .115, ty: .085, nez: .1, av: .002, ar: -.004, ecart: .042, plat: 0, queue: 1, boucle: .15, rond: 0, gros: 1, dos: .012, yeux: 1 },
+  assis: { hanche: .088, epaule: .212, long: .125, tx: .05, ty: .122, nez: .05, av: -.014, ar: .085, ecart: .04, plat: 1, queue: 0, boucle: 1, rond: 0, gros: 1.16, dos: .03, yeux: 1 },
   couche: { hanche: .08, epaule: .088, long: .215, tx: .085, ty: .1, nez: .05, av: .125, ar: .085, ecart: .05, plat: 1, queue: 0, boucle: .75, rond: .25, gros: 1.12, dos: .012, yeux: 1 },
   dort: { hanche: .074, epaule: .07, long: .2, tx: .105, ty: .012, nez: .3, av: .1, ar: .1, ecart: .045, plat: 1, queue: 0, boucle: 1.15, rond: 1.15, gros: 1.12, dos: .02, yeux: 0 },
   tapi: { hanche: .15, epaule: .14, long: .23, tx: .12, ty: .07, nez: -.25, av: .02, ar: .03, ecart: .045, plat: .5, queue: .3, boucle: .1, rond: 0, gros: 1.05, dos: .02, yeux: 1 },
   bond: { hanche: .2, epaule: .22, long: .29, tx: .13, ty: .06, nez: 0, av: .13, ar: -.15, ecart: .035, plat: 0, queue: .7, boucle: .1, rond: 0, gros: .96, dos: .005, yeux: 1 }
 };
-const CUISSE = .094, JAMBE = .1, BRAS = .088, AVANT = .1;
+const CUISSE = .084, JAMBE = .088, BRAS = .082, AVANT = .092;
 
 /* Un volume fait d'anneaux le long d'une ligne ; tous partagent les mêmes tableaux */
 class Etoffe {
@@ -142,7 +142,7 @@ export class Chat {
     else if (e.quoi === "marche") {
       this.vers = "debout"; e.fil ||= this.chemin(...e.vers); if (!e.fil) { this.suite = []; this.reste = 1; return; }
       const [x, z] = e.fil[0], dx = x - this.x, dz = z - this.z, d = Math.hypot(dx, dz), dernier = e.fil.length === 1; if (d < (dernier ? .05 : .16)) { e.fil.shift(); if (!e.fil.length) this.suite.shift(); }
-      else { const ecart = tour(Math.atan2(dx, dz) - this.a); va = borner(ecart * 3.2, -1.9, 1.9); v = .5 * borner(1.15 - Math.abs(ecart) * .95, .05, 1) * (dernier ? borner(d * 2.6, .25, 1) : 1); }
+      else { const ecart = tour(Math.atan2(dx, dz) - this.a); va = borner(ecart * 3.2, -1.9, 1.9); v = .4 * borner(1.15 - Math.abs(ecart) * .95, .05, 1) * (dernier ? borner(d * 2.6, .25, 1) : 1); }
     } else if (e.quoi === "saut") {
       e.t = (e.t || 0) + dt; e.de ||= [this.x, this.y, this.z]; const [x, z, y] = e.vers, haut = y || this.sol(x, z), prep = .55, duree = .42 + .2 * Math.abs(haut - e.de[1]), u = borner((e.t - prep) / duree, 0, 1);
       this.vers = e.t < prep ? "tapi" : u < .75 ? "bond" : "tapi"; if (u > 0) { this.x = mix(e.de[0], x, u); this.z = mix(e.de[2], z, u); this.y = mix(e.de[1], haut, u) + 4 * u * (1 - u) * (.1 + .32 * Math.abs(haut - e.de[1])); this.enLair = u < 1 ? (haut - e.de[1]) * (1 - u) * 1.1 - .55 * u : null; }
@@ -163,11 +163,11 @@ export class Chat {
   poserPieds() { this.squelette().pieds.forEach((p, i) => this.pieds[i].p.copy(p)); }
   /* Chaque patte reste plantée où elle s'est posée, puis se lève et se pose plus loin ; à l'arrêt, elle rejoint sa place */
   marcher(dt, k) {
-    const vite = Math.max(this.allure, Math.abs(this.elan) * .13), marche = vite > .035 && this.enLair == null; if (marche) this.pas = (this.pas + dt * (.9 + vite * 2.1)) % 1; const f = .9 + vite * 2.1, LEVE = .36;
+    const vite = Math.max(this.allure, Math.abs(this.elan) * .13), marche = vite > .035 && this.enLair == null; if (marche) this.pas = (this.pas + dt * (1.05 + vite * 2.4)) % 1; const f = 1.05 + vite * 2.4, LEVE = .36;
     this.pieds.forEach((q, i) => {
       q.leve = 0; const but = k.pieds[i], phase = (this.pas + [.25, .75, 0, .5][i]) % 1;
       if (this.enLair != null) { q.p.copy(but); if (i > 1) q.p.y -= .02; q.vol = false; return; }
-      if (marche && phase < LEVE) { if (!q.vol) { q.vol = true; q.de.copy(q.p); } const u = phase / LEVE, e = u * u * (3 - 2 * u); q.leve = Math.sin(Math.PI * Math.min(1, u * 1.15)) * borner(vite * 3, .3, 1); const x = but.x + k.av.x * this.allure * (1 - LEVE) / 2 / f, z = but.z + k.av.z * this.allure * (1 - LEVE) / 2 / f; q.p.set(mix(q.de.x, x, e), but.y + Math.sin(Math.PI * u) * mix(.022, .042, borner(vite * 2, 0, 1)), mix(q.de.z, z, e)); }
+      if (marche && phase < LEVE) { if (!q.vol) { q.vol = true; q.de.copy(q.p); } const u = phase / LEVE, e = u * u * (3 - 2 * u); q.leve = Math.sin(Math.PI * Math.min(1, u * 1.15)) * borner(vite * 3, .3, 1) * .7; const x = but.x + k.av.x * this.allure * (1 - LEVE) / 2 / f, z = but.z + k.av.z * this.allure * (1 - LEVE) / 2 / f; q.p.set(mix(q.de.x, x, e), but.y + Math.sin(Math.PI * u) * mix(.022, .042, borner(vite * 2, 0, 1)), mix(q.de.z, z, e)); }
       else if (marche) { q.vol = false; q.p.y = but.y; if (Math.hypot(q.p.x - but.x, q.p.z - but.z) > .16) q.p.lerp(but, .2); }
       else { q.vol = false; q.p.lerp(but, 1 - Math.exp(-dt * 6)); }
     });
@@ -192,13 +192,13 @@ export class Chat {
       /* En l'air, la patte pend du poignet ; au sol, elle est à plat */
       const bout = P.clone().addScaledVector(ax, .03 - .008 * leve); bout.y -= .018 * leve;
       if (d) {
-        A.y -= .02; const plie = pente(.17, .09, q.epaule), W = P.clone().addScaledVector(ax, -.004 - .03 * plie - .2 * loin * (1 - plie) - .014 * leve); W.y += mix(.036, .012, plie) + .004 * leve;
+        A.y -= .02; const plie = pente(.17, .09, q.epaule), W = P.clone().addScaledVector(ax, -.002 - .03 * plie - .25 * loin * (1 - plie) - .014 * leve); W.y += mix(.036, .012, plie) + .004 * leve;
         const C = this.plier(A, W, BRAS, AVANT, ax.clone().negate().addScaledVector(haut, -.15)); C.y = Math.max(C.y, this.y + .02);
-        pts = adoucir([pt(A.clone().add(V(0, .016, 0)), .022, .034), pt(A, .025, .035), pt(A.clone().lerp(C, .55), .0225, .029), pt(C, .0185, .0215), pt(C.clone().lerp(W, .5), .0155, .0165), pt(W, .0138, .0142), pt(P.clone().add(V(0, .004, 0)), .0172, .0145), pt(bout, .0165, .0122)], [0, 0, .3, .3, .2, .15, .1]);
+        pts = adoucir([pt(A.clone().add(V(0, .016, 0)), .022, .034), pt(A, .025, .035), pt(A.clone().lerp(C, .55), .0225, .029), pt(C, .0185, .0215), pt(C.clone().lerp(W, .5), .0155, .0165), pt(W, .0138, .0142), pt(P.clone().add(V(0, .004, 0)), .0172, .0145), pt(bout, .0165, .0122)], [0, 0, .4, .45, .35, .2, .1]);
       } else {
-        const T0 = P.clone().addScaledVector(ax, mix(-.026 - .3 * loin - .012 * leve, -.07, q.plat)); T0.y += mix(.064, .013, q.plat);
+        const T0 = P.clone().addScaledVector(ax, mix(-.012 - .3 * loin - .008 * leve, -.07, q.plat)); T0.y += mix(.064, .013, q.plat);
         const G = this.plier(A, T0, CUISSE, JAMBE, ax.clone().addScaledVector(haut, mix(.05, .5, q.plat)).addScaledVector(dr, s * .2 * q.plat)); G.addScaledVector(dr, s * .01 * q.plat); const D = A.clone().lerp(G, .5);
-        pts = adoucir([pt(A.clone().addScaledVector(haut, .008).addScaledVector(ax, -.006), .03 * g, .05 * g), pt(A.clone().addScaledVector(haut, -.012), .034 * g, .053 * g), pt(D, .032 * g, .045 * g), pt(G, .0235, .0295), pt(G.clone().lerp(T0, .5), .0165, .019), pt(T0, .0128, .0142), pt(T0.clone().lerp(P, .55), .0122, .0128), pt(P.clone().add(V(0, .005, 0)), .0168, .0142), pt(bout, .0165, .0122)], [0, 0, .25, .32, .15, .22, .1, .1]);
+        pts = adoucir([pt(A.clone().addScaledVector(haut, .008).addScaledVector(ax, -.006), .03 * g, .05 * g), pt(A.clone().addScaledVector(haut, -.012), .034 * g, .053 * g), pt(D, .032 * g, .045 * g), pt(G, .0235, .0295), pt(G.clone().lerp(T0, .5), .0165, .019), pt(T0, .0128, .0142), pt(T0.clone().lerp(P, .55), .0122, .0128), pt(P.clone().add(V(0, .005, 0)), .0168, .0142), pt(bout, .0165, .0122)], [0, 0, .35, .45, .35, .3, .1, .1]);
       }
       e.tendre(this.lots.pattes[i], pts, dr);
     });
