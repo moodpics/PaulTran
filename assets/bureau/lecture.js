@@ -26,7 +26,7 @@ export class Lecture {
     this.droite = new T.Vector3(1, 0, 0).applyQuaternion(g.quaternion); this.vers = new T.Vector3(0, 1, 0).applyQuaternion(g.quaternion); this.haut = new T.Vector3(0, 0, -1).applyQuaternion(g.quaternion);
     g.position.copy(MILIEU).addScaledVector(this.droite, -.03);
     /* Ses mains vues par ses yeux : toujours les deux mêmes. Celle qui tourne la page monte le long du bord et son pouce pousse la feuille */
-    const carte = (nom, x) => { const g0 = new T.PlaneGeometry(.2845, .512, 24, 36).rotateX(-Math.PI / 2), m = new T.Mesh(g0, new T.MeshBasicMaterial({ map: charger(`assets/bureau/img/main-${nom}.webp`), transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: T.DoubleSide })); m.position.set(x, .05, .172); m.renderOrder = 30; m.visible = false; m.raycast = () => {}; m.userData.repos = g0.attributes.position.array.slice(); g.add(m); return m; };
+    const carte = (nom, x) => { const g0 = new T.PlaneGeometry(.2845, .512, 24, 36).rotateX(-Math.PI / 2), m = new T.Mesh(g0, new T.MeshBasicMaterial({ map: charger(`assets/bureau/img/main-${nom}.webp?v=2`), transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: T.DoubleSide })); m.position.set(x, .05, .172); m.renderOrder = 30; m.visible = false; m.raycast = () => {}; m.userData.repos = g0.attributes.position.array.slice(); g.add(m); return m; };
     this.cartes = { g: carte("gauche", -.427), d: carte("droite", .427) };
     this.tete = [...LIRE]; this.elan = [0, 0]; this.but = LIRE; this.t = 0; this.fin = 7; this.quoi = "lit"; this.page = null; this.oeil = new T.Vector3();
     this.bras(); this.pencher();
