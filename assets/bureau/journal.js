@@ -5,7 +5,7 @@ import { Rouleau, blocsDe } from "./rouleau.js";
 import { CHAPITRES, RECIT } from "./contenu.js";
 import { crayon } from "./crayon.js";
 
-export const LP = .37, HP = .37 * 2000 / 1400;      // largeur et hauteur d'une page, en mètres
+export const LP = .37, HP = .37 * 2000 / 1400, LARGE = LP;      // largeur et hauteur d'une page, en mètres
 const W = 1400, H = 2000, G = 80, U = W - 2 * G;     // page en pixels, marge, largeur utile
 const ROMAIN = ["I", "II", "III", "IV", "V"];
 
@@ -35,8 +35,8 @@ function une(x, I) {
   ecrire(x, "Les mots prononcés à la cérémonie", W / 4 + G / 2, 1784, { taille: 48, style: "italic", couleur: GRIS, align: "center", largeur: 520, ligne: 1.08 });
   z.push({ r: [G, 1674, U / 2, 226], nom: "Discours d'adieu", act: "discours" });
   ecrire(x, "Livre d'or", W * 3 / 4 - G / 2, 1688, { taille: 80, graisse: 500, align: "center" });
-  ecrire(x, "Se promener le long du mur, parmi vos mots", W * 3 / 4 - G / 2, 1784, { taille: 48, style: "italic", couleur: GRIS, align: "center", largeur: 520, ligne: 1.08 });
-  z.push({ r: [W / 2, 1674, U / 2, 226], nom: "Livre d'or", act: "mur" });
+  ecrire(x, "Lire les mots, laisser le vôtre", W * 3 / 4 - G / 2, 1784, { taille: 48, style: "italic", couleur: GRIS, align: "center", largeur: 520, ligne: 1.08 });
+  z.push({ r: [W / 2, 1674, U / 2, 226], nom: "Livre d'or", act: "livre" });
   filet(x, G, 1906, U, 2);
   ecrire(x, "En mémoire de Paul Trân Van Thinh · 1929 – 2026", G, 1920, { taille: 42, couleur: GRIS }); ecrire(x, "Contact", W - G, 1920, { taille: 46, align: "right" });
   z.push({ r: [W - G - 200, 1905, 240, 90], nom: "Contact", act: "contact" });
@@ -152,13 +152,16 @@ function dessinerMarque(x, etroit, ici) {
 /* mains : le même journal, plus mince et courbé, tenu à la main (lecture.js) ; ses pages sont dessinées en petit tant qu'on ne les lit pas */
 const pli = x => .3 * x * x;
 export class Journal {
-  constructor(scene, ombre, demander, mains = false) {
-    this.demander = demander; this.mains = mains; this.fin = mains ? .4 : 1; this.groupe = new T.Group(); this.groupe.position.set(0, .7605, -2.43); scene.add(this.groupe);
+  constructor(scene, ombre, demander, mains = false, { pages = PAGES, l: LP = LARGE, x: X = 0, z = -2.43, livre = null } = {}) {
+    const HP = LP * H / W; Object.assign(this, { LP, HP, X, pages, livre, nb: pages.length - 1 });
+    this.demander = demander; this.mains = mains; this.fin = mains ? .4 : 1; this.groupe = new T.Group(); this.groupe.position.set(X, livre ? .7645 : .7605, z); scene.add(this.groupe);
     this.ouvert = 0; this.memoire = new Map(); this.feuille = null;      // ouvert = numéro de la double page (0 = la une)
-    this.maxS = NB / 2;
+    this.maxS = this.nb / 2;
     const plats = [-1, 1].map(c => { const g = new T.PlaneGeometry(LP, HP, mains ? 14 : 1, 1).rotateX(-Math.PI / 2), p = g.attributes.position; if (mains) for (let i = 0; i < p.count; i++) p.setY(i, pli(p.getX(i) + c * LP / 2)); return g; });
     const page = x => { const m = new T.Mesh(plats[x > 0 ? 1 : 0], new T.MeshBasicMaterial()); m.position.x = x; this.groupe.add(m); return m; };
     this.droite = page(LP / 2); this.gauche = page(-LP / 2);
+    /* Le livre d'or a une couverture rigide, qui dépasse un peu autour des pages */
+    if (livre) this.plats = [-1, 1].map(c => { const m = new T.Mesh(new T.BoxGeometry(LP + .005, .0035, HP + .01), crayon(new T.MeshLambertMaterial({ color: livre.cuir }))); m.position.set(c * (LP + .005) / 2, -.0017, 0); this.groupe.add(m); return m; });
     const pile = x => { const m = new T.Mesh(new T.BoxGeometry(LP - .001, 1, HP - .001), [0xc9c7c4, 0xc9c7c4, 0xe9e7e4, 0xc9c7c4, 0xaeaca9, 0xc9c7c4].map(c => new T.MeshBasicMaterial({ color: c }))); m.position.x = x; this.groupe.add(m); return m; };
     this.pileD = pile(LP / 2); this.pileG = pile(-LP / 2);
     const o = x => { const m = new T.Mesh(new T.PlaneGeometry(LP * 1.42, HP * 1.42), crayon(new T.MeshBasicMaterial({ map: ombre, transparent: true, depthWrite: false, opacity: .8 }), "ombre")); m.rotation.x = -Math.PI / 2; m.position.set(x + .006, .0006, .008); this.groupe.add(m); return m; };
@@ -179,15 +182,15 @@ export class Journal {
     mq.g.add(mq.ombre, mq.page); mq.g.visible = false; this.groupe.add(mq.g);
     { const [c, x] = toile(70, 100); papier(x, 70, 100); this.blanc = texture(c); }
     /* Tenu à la main, on voit aussi le dehors : la une et le dos */
-    if (mains) this.dehors = [[-LP / 2, 1], [LP / 2, NB]].map(([x, n], i) => { const g = plats[i].clone(), u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setX(k, 1 - u.getX(k)); g.attributes.normal.array.forEach((v, k, a) => { a[k] = -v; }); const p = this.peindre(n, .4), m = new T.Mesh(g, new T.MeshBasicMaterial({ map: p.tex, side: T.BackSide })); m.position.set(x, -.002, 0); this.groupe.add(m); return m; });
+    if (mains) this.dehors = [[-LP / 2, 1], [LP / 2, this.nb]].map(([x, n], i) => { const g = plats[i].clone(), u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setX(k, 1 - u.getX(k)); g.attributes.normal.array.forEach((v, k, a) => { a[k] = -v; }); const p = this.peindre(n, .4), m = new T.Mesh(g, new T.MeshBasicMaterial({ map: p.tex, side: T.BackSide })); m.position.set(x, -.002, 0); this.groupe.add(m); return m; });
     this.montrer(mains ? 1 : 0);
   }
   /* Tenu à la main : pages nettes pendant qu'on lit par ses yeux, petites le reste du temps */
   affiner(oui) { const f = oui ? 1 : .4; if (f === this.fin) return; this.fin = f; const vieilles = [...this.memoire.values()]; this.memoire.clear(); this.montrer(this.ouvert); for (const v of vieilles) { v.tex.dispose(); v.tex.image.width = 0; } }
   /* Où doit être le sommaire quand on regarde la double page s (cote : page vue sur téléphone) */
   marquer(s, etroit, cote) {
-    if (this.mains) return;
-    const m = this.marque, surPlace = s === 1 && (!etroit || !cote), voulu = s > 1 || (s === 1 && !surPlace), d = etroit ? MARQUE.etroit : MARQUE.large;
+    if (this.mains || this.livre) return;
+    const { LP } = this, m = this.marque, surPlace = s === 1 && (!etroit || !cote), voulu = s > 1 || (s === 1 && !surPlace), d = etroit ? MARQUE.etroit : MARQUE.large;
     m.d = d; m.butX = (etroit && cote && s < this.maxS ? 0 : -LP) + d.bord - d.l / 2;
     if (voulu) {
       const ici = chapitreDe(s), cle = `${etroit} ${ici}`;
@@ -204,7 +207,7 @@ export class Journal {
     if (avant !== m.p + m.op * 2 + m.x || m.tourne !== this.recto.visible) this.placerMarque();
   }
   placerMarque() {
-    const m = this.marque, { p, op, d } = m, e = p * p * p * (p * (6 * p - 15) + 10), mix = (a, b) => a + (b - a) * e; m.tourne = this.recto.visible;
+    const { LP, HP } = this, m = this.marque, { p, op, d } = m, e = p * p * p * (p * (6 * p - 15) + 10), mix = (a, b) => a + (b - a) * e; m.tourne = this.recto.visible;
     m.g.visible = m.page.visible = op > 0; const g = this.gauche; if (g.userData.page?.n === 2) g.material.map = op > 0 ? this.blanc : g.userData.page.tex;
     if (op > 0) {
       m.g.position.set(mix(-LP / 2, m.x), .0165 + .05 * Math.sin(Math.PI * e), mix(0, -.012)); m.g.rotation.y = .035 * e; m.g.scale.set(mix(LP, d.l), 1, mix(HP, d.h));
@@ -215,7 +218,7 @@ export class Journal {
   }
   /* Texture d'une page ; dessinée tout de suite, puis complétée quand ses images arrivent */
   page(n) {
-    if (n < 1 || n > NB) return null;
+    if (n < 1 || n > this.nb) return null;
     let p = this.memoire.get(n);
     if (p) { this.memoire.delete(n); this.memoire.set(n, p); return p; }
     p = this.peindre(n, this.fin);
@@ -225,7 +228,7 @@ export class Journal {
     return p;
   }
   peindre(n, fin) {
-    const [c, x] = toile(W * fin, H * fin), f = PAGES[n], p = { zones: [], tex: texture(c), n }; x.scale(fin, fin);
+    const [c, x] = toile(W * fin, H * fin), f = this.pages[n], p = { zones: [], tex: texture(c), n }; x.scale(fin, fin);
     const fond = I => { papier(x, W, H); if (I) p.zones = f(x, I, this) || []; const g = x.createLinearGradient(n % 2 ? 0 : W, 0, n % 2 ? 90 : W - 90, 0); g.addColorStop(0, "rgba(35,34,34,.26)"); g.addColorStop(1, "rgba(35,34,34,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H); }, fait = () => { p.tex.needsUpdate = true; this.demander(); };
     const peindre = I => { fond(I); p.rouleau = p.zones.rouleau?.attacher(x, () => fond(), fait); fait(); };
     peindre(() => null);
@@ -233,13 +236,15 @@ export class Journal {
     return p;
   }
   poser(m, n) { const p = this.page(n); m.visible = !!p; if (p) { m.material.map = p.tex; m.material.needsUpdate = true; } m.userData.page = p; if (m === this.gauche && this.marque) this.placerMarque(); }
-  epaisseurs(s) { const t = this.mains ? .0012 : .013, d = Math.max(.0004, t * (1 - s / this.maxS)), g = Math.max(.0004, t * s / this.maxS); return [g, d]; }
+  epaisseurs(s) { const t = this.mains ? .0012 : this.livre ? this.livre.epaisseur : .013, d = Math.max(.0004, t * (1 - s / this.maxS)), g = Math.max(.0004, t * s / this.maxS); return [g, d]; }
   montrer(s) {
     this.ouvert = s; this.utilisees = new Set([2 * s, 2 * s + 1]);
     this.poser(this.gauche, 2 * s); this.poser(this.droite, 2 * s + 1); this.niveaux(s);
     this.recto.visible = this.verso.visible = false; this.demander();
   }
   niveaux(s, g = this.gauche.visible, d = this.droite.visible) {
+    /* Fermé, il est centré sur sa place ; il glisse d'une demi-page quand on l'ouvre */
+    if (!this.mains) this.groupe.position.x = this.X - this.LP / 2 * (1 - Math.min(1, s)); if (this.plats) this.plats[0].visible = s > .5;
     const [eg, ed] = this.epaisseurs(s); if (this.mains) { this.dehors[0].visible = g; this.dehors[1].visible = d; }
     for (const [pile, page, omb, e, v] of [[this.pileG, this.gauche, this.ombreG, eg, g], [this.pileD, this.droite, this.ombreD, ed, d]]) { pile.visible = omb.visible = v && !this.mains; pile.scale.y = e; pile.position.y = e / 2; page.position.y = e + .0004; }
   }
@@ -260,7 +265,7 @@ export class Journal {
     pas(0); return pas;
   }
   courber(u, a, b) {
-    const th = u * Math.PI, P = this.geo.attributes.position, C = this.geo.attributes.color, N = this.N, ds = LP / N, y0 = this.epaisseurs(a)[1], y1 = this.epaisseurs(b)[0];
+    const { LP, HP } = this, th = u * Math.PI, P = this.geo.attributes.position, C = this.geo.attributes.color, N = this.N, ds = LP / N, y0 = this.epaisseurs(a)[1], y1 = this.epaisseurs(b)[0];
     let x = 0, y = y0 + (y1 - y0) * u + .0012;
     for (let i = 0; i <= N; i++) {
       const q = i / N, ph = th - Math.sin(th) * 1.05 * (q - .25) * (u < .5 ? 1 : .8);
