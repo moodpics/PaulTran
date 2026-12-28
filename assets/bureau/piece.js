@@ -12,6 +12,8 @@ export { CUISINE, PORTE, OBSTACLES_CUISINE };
 export const PIECE = { x0: -4, x1: 4, z0: -3, z1: 3.6, h: 3.1 };
 /* Le MacBook Pro : k agrandit tout, écran compris */
 export const ORDI = { x: -1.09, z: -2.6, r: .3, k: 1.34 };
+/* Le stylo, posé contre le livre d'or */
+const STYLO = { x: 1.035, z: -2.2 };
 export const BUREAU = { y: .76, x0: -1.5, x1: 1.5, z0: -2.96, z1: -1.92 };
 /* Meubles qu'on ne traverse pas : [x0, x1, z0, z1] */
 /* Ce qui arrête le visiteur ; on passe à travers le canapé et la chaise du bureau (Seb, 26/12) */
@@ -106,13 +108,13 @@ export function construirePiece(scene, charger, demander) {
     const fil = new T.CatmullRomCurve3([[-.659, .011, -2.533], [-.655, .0065, -2.575], [-.668, .0062, -2.64], [-.73, .003, -2.69], [-.8, .003, -2.668], [-.85, .004, -2.69], [-.893, .009, -2.722]].map(([x, y, z]) => new T.Vector3(x, b.y + y, z)));
     ajouter("noir", new T.TubeGeometry(fil, 60, .0021, 6), new T.Matrix4()); }
   /* Couteau suisse */
-  const cout = poser(.93, b.y + .012, -2.13, 0, .5);
+  const cout = poser(-.61, b.y + .012, -2.09, 0, .5);
   { const g = new T.CapsuleGeometry(.0125, .066, 4, 14).toNonIndexed(); g.rotateZ(Math.PI / 2); g.scale(1, .8, 1); ajouter("rouge", g, cout);
     boite("alu", .07, .006, .027, 0, 0, 0, { e: 0, parent: cout });
     boite("creme", .011, .0006, .0035, .018, .0102, 0, { e: 0, parent: cout }); boite("creme", .0035, .0006, .011, .018, .0102, 0, { e: 0, parent: cout });
     [[.036, .062, -.75], [-.034, .05, .55], [-.01, .042, 1.2]].forEach(([x, l, a]) => { const s = new T.Shape(); s.moveTo(0, -.004); s.lineTo(l * .8, -.004); s.quadraticCurveTo(l, -.002, l, .003); s.lineTo(0, .005); const q = new T.ExtrudeGeometry(s, { depth: .0012, bevelEnabled: false }); q.rotateX(-Math.PI / 2); if (x < 0) q.rotateY(Math.PI); ajouter("alu", q, cout.clone().multiply(poser(x, 0, -.008, 0, a))); }); }
   /* Stylo, crayon, tasse */
-  rond("bleu", .0042, .0042, .13, .8, b.y + .005, -2.36, { r: [Math.PI / 2, .35, 0], e: .001 }); rond("laiton", .0005, .0042, .016, .8 - Math.sin(.35) * .073, b.y + .005, -2.36 - Math.cos(.35) * .073, { r: [-Math.PI / 2, .35, 0], e: 0 });
+  rond("bleu", .0042, .0042, .13, STYLO.x, b.y + .005, STYLO.z, { r: [Math.PI / 2, .35, 0], e: .001 }); rond("laiton", .0005, .0042, .016, STYLO.x - Math.sin(.35) * .073, b.y + .005, STYLO.z - Math.cos(.35) * .073, { r: [-Math.PI / 2, .35, 0], e: 0 });
   rond("creme", .04, .034, .085, -.2, b.y + .043, -2.82, { e: .002 }); rond("noir", .035, .035, .002, -.2, b.y + .082, -2.82, { e: 0 });
   ajouter("creme", new T.TorusGeometry(.024, .005, 6, 18), poser(-.155, b.y + .043, -2.82));
   /* Lampe de bureau */

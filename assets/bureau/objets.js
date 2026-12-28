@@ -63,11 +63,11 @@ export function poserObjets(scene, B, { boite, rond, ajouter, poser }) {
   const sur = [], plat = (x, y, z, r) => poser(x, y, z, -Math.PI / 2, 0, r), y = B.y;
   const objet = (nom, x, z, l, h, haut, lv = l, hv = h, a = 0) => sur.push({ nom, c: [x, y + haut / 2, z], t: [l, haut, h], l: lv, h: hv, a, p: -1.05 });
 
-  /* Le courrier, en pile bien droite */
-  { const cx = -1.2, cz = -2.12, g = .16; let h = 0;
-    for (let i = 0; i < 15; i++) { const e = alea(.003, .0055), r = g + alea(-.05, .05); boite("creme", .22, e, .11, cx + alea(-.004, .004), y + h + e / 2, cz + alea(-.004, .004), { r: [0, r, 0], e: .0012 }); h += e; }
+  /* Le courrier, une petite pile à côté du livre d'or : on touche les enveloppes pour l'ouvrir */
+  { const cx = .775, cz = -2.52, g = .1; let h = 0;
+    for (let i = 0; i < 7; i++) { const e = alea(.003, .0055), r = g + alea(-.05, .05); boite("creme", .22, e, .11, cx + alea(-.004, .004), y + h + e / 2, cz + alea(-.004, .004), { r: [0, r, 0], e: .0012 }); h += e; }
     [[-.022, -.03, .3], [.014, -.014, .06], [0, .006, g]].forEach(([dx, dz, r], i) => { boite("creme", .22, .003, .11, cx + dx, y + h + .0015, cz + dz, { r: [0, r, 0], e: .0012 }); h += .0034; imprime(scene, .22, .11, enveloppe(i), plat(cx + dx, y + h, cz + dz, r)); });
-    objet("Le courrier", cx, cz, .27, .2, h, .32, .22, g); }
+    objet("Le courrier", cx, cz, .25, .15, h, .32, .22, g); sur.at(-1).livre = true; }
 
   /* Les journaux, en escalier pour que chaque titre se voie, posés à la main : aucun n'est tout à fait droit */
   { const cx = 1.12, r0 = -.08; let h = 0;
@@ -76,24 +76,25 @@ export function poserObjets(scene, B, { boite, rond, ajouter, poser }) {
       crayon(imprime(scene, .29, .2, gazette(t, s, g, sous, i && i + 1), plat(X, y + h, z, r)).material, "image", { net: .5, angle: -.6, ech: [1.45, 1] }); });
     objet("Les journaux", cx, -2.765, .31, .36, h, .37, .42, r0); }
 
-  /* Trois boîtes : élastiques, trombones, loupe */
-  const casier = (x, z, l, p) => { const h = .03, e = .005; boite("chene", l, e, p, x, y + e / 2, z, { e: .0015 }); for (const s of [-1, 1]) { boite("chene", l, h, e, x, y + h / 2, z + s * (p - e) / 2, { e: .0015 }); boite("chene", e, h, p - 2 * e, x + s * (l - e) / 2, y + h / 2, z, { e: .0015 }); } };
+  /* Trois boîtes : élastiques, trombones, loupe ; à gauche du bureau (tout est décalé de DX) */
+  const DX = -2.417;
+  const casier = (x0, z, l, p) => { const x = x0 + DX, h = .03, e = .005; boite("chene", l, e, p, x, y + e / 2, z, { e: .0015 }); for (const s of [-1, 1]) { boite("chene", l, h, e, x, y + h / 2, z + s * (p - e) / 2, { e: .0015 }); boite("chene", e, h, p - 2 * e, x + s * (l - e) / 2, y + h / 2, z, { e: .0015 }); } };
   casier(1.135, -2.08, .13, .11); casier(1.28, -2.08, .13, .11); casier(1.2075, -2.215, .275, .12);
-  for (let i = 0; i < 24; i++) { const g = new T.TorusGeometry(alea(.012, .021), .0011, 5, 26); g.scale(1, alea(.6, 1), 1); ajouter(["noir", "gris", "laiton"][i % 3], g, poser(1.135 + alea(-.034, .034), y + .007 + i * .0007, -2.08 + alea(-.025, .025), -Math.PI / 2 + alea(-.2, .2), 0, alea(0, 3))); }
+  for (let i = 0; i < 24; i++) { const g = new T.TorusGeometry(alea(.012, .021), .0011, 5, 26); g.scale(1, alea(.6, 1), 1); ajouter(["noir", "gris", "laiton"][i % 3], g, poser(DX + 1.135 + alea(-.034, .034), y + .007 + i * .0007, -2.08 + alea(-.025, .025), -Math.PI / 2 + alea(-.2, .2), 0, alea(0, 3))); }
   for (let i = 0; i < 26; i++) { const k = .0036, pts = [[-3, 1], [2.6, 1], [3.6, 0], [2.6, -1], [-3.6, -1], [-4.6, .25], [-3.6, 1.6], [3.2, 1.6]].map(([a, b]) => V(a * k, b * k, 0));
-    ajouter(i % 3 ? "noir" : "gris", new T.TubeGeometry(new T.CatmullRomCurve3(pts, false, "catmullrom", .3), 30, .0007, 4), poser(1.28 + alea(-.036, .036), y + .0065 + i * .0006, -2.08 + alea(-.03, .03), -Math.PI / 2 + alea(-.15, .15), 0, alea(0, 6.28))); }
-  { const m = poser(1.16, y + .013, -2.215, -Math.PI / 2, 0, -.1), f = (g, mat, n) => ajouter(mat, g, m.clone().multiply(n || new T.Matrix4()));
+    ajouter(i % 3 ? "noir" : "gris", new T.TubeGeometry(new T.CatmullRomCurve3(pts, false, "catmullrom", .3), 30, .0007, 4), poser(DX + 1.28 + alea(-.036, .036), y + .0065 + i * .0006, -2.08 + alea(-.03, .03), -Math.PI / 2 + alea(-.15, .15), 0, alea(0, 6.28))); }
+  { const m = poser(DX + 1.16, y + .013, -2.215, -Math.PI / 2, 0, -.1), f = (g, mat, n) => ajouter(mat, g, m.clone().multiply(n || new T.Matrix4()));
     f(new T.TorusGeometry(.04, .0042, 8, 40), "noir"); f(new T.CircleGeometry(.038, 36), "aluclair"); f(new T.CylinderGeometry(.0045, .0045, .018, 12), "laiton", poser(.052, 0, 0, 0, 0, Math.PI / 2)); f(new T.CylinderGeometry(.0085, .0065, .095, 14), "noir", poser(.107, 0, 0, 0, 0, Math.PI / 2)); }
-  objet("Élastiques, trombones et loupe", 1.2075, -2.15, .29, .26, .034, .33, .29);
+  objet("Élastiques, trombones et loupe", DX + 1.2075, -2.15, .29, .26, .034, .33, .29);
 
   /* L'opinel, fermé : la lame rentrée dans le manche, seul son dos dépasse de la fente */
-  { const m = poser(.925, y + .0125, -2.33, 0, 1.1);
+  { const m = poser(-.45, y + .0125, -2.07, 0, 1.1);
     const pr = [[0, 0], [.0085, .001], [.0125, .013], [.0112, .052], [.0102, .08], [.011, .1], [.0106, .105], [0, .105]].map(([a, b]) => new T.Vector2(a, b)), g = new T.LatheGeometry(pr, 22); g.rotateZ(Math.PI / 2); g.translate(.0525, 0, 0); ajouter("cuir", g, m);
     const v = new T.CylinderGeometry(.0116, .0116, .014, 22, 1); v.rotateZ(Math.PI / 2); ajouter("aluclair", v, m.clone().multiply(poser(-.044, 0, 0)));
     for (const s of [-1, 1]) boite("noir", .084, .001, .0012, .001, .0112, s * .0019, { e: 0, parent: m });
     const s = new T.Shape(); s.moveTo(-.05, 0); s.lineTo(-.05, .0125); s.lineTo(.02, .0142); s.quadraticCurveTo(.04, .0138, .044, .009); s.lineTo(.044, 0); s.closePath(); const l = new T.ExtrudeGeometry(s, { depth: .0018, bevelEnabled: false }); l.translate(0, 0, -.0009); ajouter("alu", l, m);
     boite("noir", .014, .0011, .0004, .022, .0128, .0011, { e: 0, parent: m }); }
-  objet("L'opinel et le couteau suisse", .93, -2.22, .16, .36, .03, .3, .37);
+  objet("L'opinel et le couteau suisse", -.5, -2.08, .3, .16, .03, .4, .27);
 
   /* Un carnet et ses lunettes, puis le pot à crayons */
   { boite("livre3", .15, .013, .21, -.83, y + .0065, -2.17, { r: [0, .06, 0], e: .002 }); boite("creme", .146, .009, .206, -.828, y + .0065, -2.169, { r: [0, .06, 0], e: 0 });
