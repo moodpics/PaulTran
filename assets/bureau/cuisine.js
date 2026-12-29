@@ -3,6 +3,7 @@
 import * as T from "./three.module.min.js";
 import { toile, texture, alea, ombre } from "./dessin.js";
 import { crayon } from "./crayon.js";
+import { SERRURE } from "./serrure.js";
 
 export const CUISINE = { x0: -3.3, x1: .6, z0: 3.8, z1: 7.4, h: 2.9 };
 /* La porte : x0, x1 = les bords du passage ; elle tourne autour de son bord gauche et s'ouvre vers la cuisine */
@@ -87,7 +88,8 @@ export function construireCuisine({ boite, rond, ajouter, poser, trait }) {
 /* Le battant de la porte, autour de son gond (x = 0) */
 export function construireBattant({ boite, rond, poser }) {
   const l = PORTE.x1 - PORTE.x0 - .012, h = PORTE.h - .01, x = l / 2 + .006; boite("chene", l, h, .045, x, h / 2 + .006, 0, { ech: 2 });
-  for (const s of [-1, 1]) { for (const y of [.55, 1.5]) boite("chene", .62, .78, .016, x, y, s * .028, { e: .005, ech: 2 }); rond("laiton", .028, .028, .045, l - .075, 1.02, s * .045, { r: [Math.PI / 2, 0, 0], e: .003 }); }
+  for (const s of [-1, 1]) { for (const y of [.55, 1.5]) boite("chene", .62, .78, .016, x, y, s * .028, { e: .005, ech: 2 }); rond("laiton", .028, .028, .045, l - .075, 1.02, s * .045, { r: [Math.PI / 2, 0, 0], e: .003 });
+    rond("laiton", .019, .019, .006, SERRURE.x, SERRURE.y, s * .0245, { r: [Math.PI / 2, 0, 0], e: .002 }); rond("noir", .0055, .0055, .001, SERRURE.x, SERRURE.y + .003, s * .028, { r: [Math.PI / 2, 0, 0], e: 0 }); boite("noir", .005, .014, .001, SERRURE.x, SERRURE.y - .005, s * .028, { e: 0 }); }
 }
 
 /* Ce qui bouge dans la cuisine ou se voit par ses fenêtres : le ciel, le dragon, la vapeur */

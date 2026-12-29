@@ -4,6 +4,8 @@ import * as T from "./three.module.min.js";
 export const ENCRE = "#232222", GRIS = "#565452", PAPIER = "#fbfaf8";
 let graine = 7;
 export const alea = (a = 0, b = 1) => { graine = (graine * 16807) % 2147483647; return a + (graine / 2147483647) * (b - a); };
+/* Ajouter quelque chose au décor sans changer le hasard de tout ce qui est dessiné ensuite */
+export function aPart(f) { const g = graine, r = f(); graine = g; return r; }
 export function toile(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; return [c, x]; }
 export function texture(c, repete) {
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;

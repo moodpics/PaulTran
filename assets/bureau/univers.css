@@ -97,3 +97,8 @@ body:not([data-mode=objet]) #radio { left: auto; right: 12px; bottom: auto; top:
 .lire .fil { display: block; width: 100%; text-align: left; padding: 16px 0; border: 0; border-top: 1px solid #b9b6b0; background: none; font: 400 22px/1.35 var(--serif); } .lire .fil b { font-weight: 600; } .lire .fil span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #565452; }
 @media (prefers-reduced-motion: reduce) { #ronds i { opacity: .8; } * { transition: none !important; animation: none !important; } }
 
+
+/* Quand on a la clé : un bouton mène à la porte de la cuisine */
+#cle { display: none; position: fixed; z-index: 3; right: 14px; bottom: calc(100px + var(--bas)); min-height: 52px; padding: 0 20px 0 14px; align-items: center; gap: 10px; border: 0; border-radius: 26px; background: rgba(251, 250, 248, .94); box-shadow: 0 2px 12px rgba(20, 20, 20, .35); }
+.cle:is([data-mode=libre], [data-mode=objet]) #cle { display: flex; }
+[data-mode=objet] #cle { bottom: calc(116px + var(--bas)); }

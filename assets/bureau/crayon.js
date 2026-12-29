@@ -65,7 +65,7 @@ const vec3 PAPIER = vec3(.984, .980, .973), MINE = vec3(.125, .122, .122);
    "couleur" (dehors : le crayon de couleur, qui garde les teintes de l'image).
    "portrait" (Thinh) : là où un dessin d'origine voit le volume, ses propres traits (uPortrait d'abord, puis uCorps, puis uTour pour l'arrière de la tête), toujours le même dessin au même endroit, quel que soit l'angle de vue ; ailleurs, les hachures. uVoile : de 0 à 1, il s'efface trait par trait.
    net : part de l'image gardée lisse sous les hachures, pour que les détails restent lisibles */
-export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1], net = 0, dessins = null, tour = null, vie = null, brille = false } = {}) {
+export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1], net = 0, dessins = null, tour = null, vie = null, brille = false, voiles = null } = {}) {
   const uv = `vMapUv * vec2(${ech.map(v => v.toFixed(3))})`, q = sorte === "fil" ? uv : sorte === "image" || sorte === "ombre" ? uv : "surFace()", a = (sorte === "fil" ? 0 : angle).toFixed(3), f = force.toFixed(3);
   const fin = sorte === "trait" ? `float h = seuil(tourner(surFace(), .7)); gl_FragColor = vec4(mix(PAPIER, MINE, ${f} * bords() * (.62 + .38 * smoothstep(.15, .5, h))), 1.);`
     : sorte === "couleur" ? `float h = seuil(tourner(${uv}, ${a})), t = smoothstep(.2, .8, h); gl_FragColor.rgb = mix(gl_FragColor.rgb * .9, gl_FragColor.rgb * 1.08 + .012, t);`
@@ -91,11 +91,13 @@ export function crayon(m, sorte = "face", { angle = -.85, force = 1, ech = [1, 1
       if (uTete > .5 && gl_FrontFacing) { float v = abs(dot(normalize(vFace), normalize(cameraPosition - vLieu)));
         gl_FragColor.rgb = mix(gl_FragColor.rgb, MINE, (1. - smoothstep(1., 3.5, v / max(fwidth(v), 1e-4) / uTrait)) * (1. - smoothstep(.1, .22, v)) * .5 * bords()); }` : "") + `
       if (uNuit > 0. && dedans(vLieu)) gl_FragColor.rgb *= mix(vec3(1.), ${brille ? "vec3(1., .94, .8)" : "lueur(vLieu, normalize(vFace) * (gl_FrontFacing ? 1. : -1.), seuil(tourner(surFace(), -.85)))"}, uNuit);`);
+    /* voiles : deux valeurs de 0 à 1 ; l'objet s'efface au crayon avec la plus forte */
+    if (voiles) { Object.assign(s.uniforms, { uVoileA: voiles[0], uVoileB: voiles[1] }); s.fragmentShader = s.fragmentShader.replace("void main() {", "uniform float uVoileA, uVoileB;\nvoid main() {\n{ float v = max(uVoileA, uVoileB); if (v > 0. && seuil(tourner(surFace(), .7)) < v * 1.02) discard; }"); }
     if (portrait) { /* Il bouge : la tête tourne sur le cou, chaque bras suit sa main (part.z, part.w), la poitrine se soulève */
       s.vertexShader = "attribute vec4 pu; attribute vec4 part; uniform float uTete, uSouffle; uniform mat4 uTourne; uniform vec3 uBrasD, uBrasG;\n" + deb + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
         vPu = pu; vPart = part.xy; vBras = max(part.z, part.w); vHaut = position.y; vLarge = abs(position.x - .1) * step(position.z, .32);
         float cou = uTete * smoothstep(1.47, 1.565, position.y); transformed = mix(position, (uTourne * vec4(position, 1.)).xyz, cou) + uBrasD * part.z + uBrasG * part.w;
         transformed += vec3(0., .35, 1.) * uSouffle * (1. - uTete) * smoothstep(.95, 1.2, position.y) * (1. - smoothstep(1.32, 1.46, position.y)) * smoothstep(-.35, -.1, position.z) * (1. - vBras);`).replace("mat3(modelMatrix) * normal;", "mat3(modelMatrix) * mix(normal, mat3(uTourne) * normal, uTete * smoothstep(1.47, 1.565, position.y));").replace("vLieu = (modelMatrix * vec4(position, 1.)).xyz;", "").replace("#include <project_vertex>", "vLieu = (modelMatrix * vec4(transformed, 1.)).xyz;\n#include <project_vertex>"); s.fragmentShader = "uniform sampler2D uPortrait, uCorps; uniform float uTete, uVoile, uMoi; uniform sampler2D uTour; uniform vec2 uRegard;\n" + YEUX + "" + deb + s.fragmentShader; }
   };
-  m.customProgramCacheKey = () => sorte + a + f + ech + net + brille; return m;
+  m.customProgramCacheKey = () => sorte + a + f + ech + net + brille + !!voiles; return m;
 }

@@ -128,9 +128,11 @@ export function poserNikon(scene, x, y, z, { boite, ajouter, poser }) {
 /* La béquille verte de Paul, d'après les photos de Thierry Loustau : tube vert vif, bague bleue, poignée grise, et le haut
    coudé avec son appui d'avant-bras ouvert devant. Elle est appuyée au mur de droite, entre la bibliothèque et le fauteuil.
    Le bout n'est pas visible sur les photos. */
-export function poserBequille({ rond, ajouter, poser }) {
-  const G = .74, L = 1, pied = V(3.735, .012, 1.93), haut = V(3.93, 0, 1.86), dx = haut.x - pied.x, dz = haut.z - pied.z; haut.y = pied.y + Math.sqrt(L * L - dx * dx - dz * dz);
-  const m = new T.Matrix4().compose(pied, new T.Quaternion().setFromUnitVectors(V(0, 1, 0), haut.clone().sub(pied).normalize()), V(1, 1, 1)), r = (mat, a, b, h, y, e = .002, parent = m) => rond(mat, a, b, h, 0, y, 0, { parent, e });
+/* Appuyée sur l'accoudoir droit du fauteuil de Thinh : le pied un peu écarté, le haut penché vers lui ; la poignée regarde devant */
+export function poserBequille({ rond, ajouter, poser }, { x, z, a }) {
+  const lieu = (dehors, devant, y = 0) => V(x - Math.cos(a) * dehors + Math.sin(a) * devant, y, z + Math.sin(a) * dehors + Math.cos(a) * devant);
+  const G = .74, L = 1, pied = lieu(.475, -.02, .012), haut = lieu(.24, -.12), dx = haut.x - pied.x, dz = haut.z - pied.z; haut.y = pied.y + Math.sqrt(L * L - dx * dx - dz * dz);
+  const m = new T.Matrix4().compose(pied, new T.Quaternion().setFromUnitVectors(V(0, 1, 0), haut.clone().sub(pied).normalize()).multiply(new T.Quaternion().setFromAxisAngle(V(0, 1, 0), a - Math.PI)), V(1, 1, 1)), r = (mat, a, b, h, y, e = .002, parent = m) => rond(mat, a, b, h, 0, y, 0, { parent, e });
   r("noir", .0145, .02, .05, .025); r("canne", .0115, .0115, G - .12, .045 + (G - .12) / 2, 0); r("etiquette", .0119, .0119, .026, G - .125, .0012);
   for (let i = 0; i < 6; i++) rond("noir", .0022, .0022, .001, 0, .14 + i * .03, -.0114, { parent: m, r: [Math.PI / 2, 0, 0], e: 0 });      // les trous de réglage
   r("gris", .0155, .0145, .1, G - .035); for (const y of [G - .09, G - .078]) r("gris", .0165, .0165, .005, y, .0012);
@@ -140,7 +142,7 @@ export function poserBequille({ rond, ajouter, poser }) {
   const h = m.clone().multiply(poser(0, G, 0, .27)); r("gris", .0105, .013, .2, .1, 0, h); const c = h.clone().multiply(poser(0, .205, -.034));
   for (const [R, b] of [[.0465, .043], [.0435, .04]]) ajouter("vert", new T.CylinderGeometry(R, b, .062, 30, 1, true, -2.35, 4.7), c.clone());
   for (const [R, y] of [[.045, .031], [.0415, -.031]]) { const t = new T.TorusGeometry(R, .0028, 6, 34, 4.7); t.rotateZ(Math.PI / 2 - 2.35); t.rotateX(Math.PI / 2); ajouter("noir", t, c.clone().multiply(poser(0, y, 0))); }
-  return { nom: "La béquille verte", c: [3.85, .5, 1.88], t: [.3, 1.05, .28], l: .66, h: 1.14, a: -Math.PI / 2 - .35, p: -.12 };
+  return { nom: "La béquille verte", c: lieu(.357, -.07, .5).toArray(), t: [.26, 1, .24], l: .66, h: 1.14, a: Math.atan2(-Math.cos(a), Math.sin(a)) + .2, p: -.12 };
 }
 
 /* Les médailles, au mur à gauche de la fenêtre, dans un cadre de bois. Le fond de velours porte le dessin
