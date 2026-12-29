@@ -4,8 +4,8 @@
 import * as T from "./three.module.min.js";
 import { crayon, nuit, NUIT } from "./crayon.js";
 const I = "assets/bureau/img/", V = "?v=15";
-/* Dans le coin des médailles, entre la fenêtre et le mur des mots, tourné vers la pièce et un peu vers la fenêtre (Seb, 29/12) */
-export const THINH = { x: -2.8, z: -1.46, a: 1.8, k: .67 };
+/* Sur le tapis, à son angle côté bibliothèque et photo de famille, face au mur des mots (Seb, 29/12) */
+export const THINH = { x: .74, z: .22, a: -1.52, k: .67 };
 /* La boîte qui contient ses cheveux courts (coin, étendue) ; les mèches sont dans thinh-cheveux.bin */
 const CHEVEUX = [[0.03921,0.77047,-0.24284],[0.15755,0.16939,0.12307]];
 /* Ses lunettes, relevées sur son portrait : deux cercles, le pont, puis les deux branches jusque derrière les oreilles */
