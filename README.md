@@ -3,7 +3,8 @@
 Site statique (HTML, CSS, un peu de JavaScript), sans outil de construction. Il s'héberge gratuitement sur GitHub Pages.
 
 ## Contenu
-- `index.html` : accueil (photo, dates, sa vie, les obsèques)
+- `index.html` : arrivée, choix de la version
+- `accueil.html` : accueil (photo, dates, sa vie, les obsèques)
 - `galerie.html` : photos de la famille + photos envoyées par les proches, avec visionneuse plein écran
 - `discours.html` : les discours de la cérémonie
 - `temoignages.html` : témoignages (avec photo ou PDF joint), livre d'or, formulaire
@@ -13,7 +14,7 @@ Site statique (HTML, CSS, un peu de JavaScript), sans outil de construction. Il 
 Tout ce qui est surligné en jaune ou marqué [Exemple] est à remplacer avant publication.
 
 ## Version interactive (bureau en 3D)
-En arrivant de l'extérieur, `index.html` montre la page d'origine en petit (version classique) et, dessous, son bureau en miniature (version interactive) : on choisit l'un ou l'autre. D'une page à l'autre du site, le choix n'est plus demandé ; un lien « Version interactive » reste en haut de l'accueil et en bas de chaque page.
+`index.html` est l'arrivée, en deux moitiés : à gauche la page d'accueil en petit (version classique, `accueil.html`), à droite son bureau (version interactive, `bureau.html`). Dans les autres pages, « Accueil » mène à `accueil.html`.
 - `assets/bureau/` : le code du bureau (three.js, sans outil de construction) et ses images. Photos et archives sont celles du site.
 - `messages.js` lit le Livre d'or en direct, comme `mots-souvenirs.html`.
 - Après un changement dans `assets/contenu.js`, `histoire.html` ou `discours.html` : `node assets/bureau/fabriquer-contenu.mjs`.

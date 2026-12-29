@@ -1091,11 +1091,10 @@ body.livre-europe .postit,body.livre-europe .vignette{box-shadow:0 2px 4px rgba(
 body.livre-europe .postit:not(.postit-grand){background-color:rgba(255,255,255,.9)}
 @media (max-width:700px){body.livre-europe::after{width:86vmin}}
 
-/* Accueil (Seb, 23/12) : double portrait, nom, dates et trois chapitres avec beaucoup d'air ; dessous, le ciel de nuit
-   sort du papier et passe derrière la page ; tout en bas, son bureau, où l'on entre. */
+/* Page d'accueil classique (accueil.html) : double portrait, nom, dates et trois chapitres avec beaucoup d'air. */
 main.arrivee{max-width:none;margin:0;padding:0;overflow:hidden}
-body:has(.arrivee) header.site{position:absolute;top:0;left:0;right:0;background:none;border:0;box-shadow:none}
-body:has(.arrivee) header.site .inner{max-width:none;justify-content:flex-end}
+body:has(.arrivee,.choix-version) header.site{position:absolute;top:0;left:0;right:0;background:none;border:0;box-shadow:none}
+body:has(.arrivee,.choix-version) header.site .inner{max-width:none;justify-content:flex-end}
 .arrivee-haut{padding:clamp(28px,5vh,60px) 24px 0;text-align:center}
 .arrivee-dessin{position:relative;container-type:inline-size;width:min(1420px,92vw,140vh);margin:0 auto}
 .arrivee-dessin img{display:block;width:100%;height:auto;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 56% 62% at 50% 46%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 56% 62% at 50% 46%,#000 78%,transparent 100%)}
@@ -1108,18 +1107,9 @@ body:has(.arrivee) header.site .inner{max-width:none;justify-content:flex-end}
 .arrivee-dates span{display:block}
 .arrivee-dates .lieux{font-size:max(1.45cqw,15px);color:var(--doux)}
 .arrivee .citation{max-width:none;margin:clamp(10px,2vh,24px) auto 0;font-size:1.75rem;line-height:1.35}
-.arrivee .portes{position:relative;z-index:1;max-width:1180px;margin:clamp(44px,7vh,84px) auto 0}
+.arrivee .portes{position:relative;z-index:1;max-width:1180px;margin:clamp(44px,7vh,84px) auto clamp(44px,7vh,84px)}
 .arrivee .porte-titre{font-size:2.05rem}
 .arrivee .porte-texte{font-size:1.25rem;text-wrap:balance}
-.univers{display:block;position:relative;margin-top:24px;text-decoration:none;overflow:hidden;
-  -webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.12) 9%,rgba(0,0,0,.55) 21%,#000 36%,#000 93%,transparent);mask-image:linear-gradient(transparent,rgba(0,0,0,.12) 9%,rgba(0,0,0,.55) 21%,#000 36%,#000 93%,transparent)}
-.univers img{display:block;width:100%;height:auto;max-height:max(105vh,56vw);object-fit:cover;object-position:50% 100%;will-change:transform}
-.univers-entrer{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);display:grid;gap:2px;padding:15px 46px 17px;border-radius:50px;text-align:center;white-space:nowrap;background:var(--encre);color:#fff;font-family:var(--serif);box-shadow:0 6px 30px rgba(0,0,0,.35);transition:box-shadow .3s,padding .3s}
-.univers-entrer strong{font-weight:500;font-size:1.8rem;line-height:1.2}
-.univers-entrer span{font-style:italic;font-size:1.2rem;line-height:1.25}
-.univers:hover .univers-entrer{box-shadow:0 8px 40px rgba(0,0,0,.6);padding-inline:54px}
-.univers:focus-visible{outline:none}
-.univers:focus-visible .univers-entrer{outline:3px solid var(--encre);outline-offset:4px}
 body:has(.arrivee) footer{border-top:0}
 /* Téléphone et tablette debout : le nom et les dates sous le dessin, assez grands pour être lus */
 @media (max-width:900px){
@@ -1139,14 +1129,72 @@ body:has(.arrivee) footer{border-top:0}
 @media (max-width:760px){
   .arrivee .porte{padding:22px 8px}
   .arrivee .porte-titre{font-size:1.95rem}
-  .univers{margin-top:24px}
-  .univers img{max-height:none}
-  .univers-entrer{padding:12px 32px 14px;bottom:8%}
-  .univers-entrer strong{font-size:1.5rem}
-  .univers-entrer span{font-size:1.1rem}
 }
-@media (max-width:360px){.univers-entrer{padding:11px 22px 13px}.univers-entrer span{font-size:1rem}.arrivee .porte-texte{font-size:1.12rem}}
-@media (prefers-reduced-motion:reduce){.univers-entrer{transition:none}}
+@media (max-width:360px){.arrivee .porte-texte{font-size:1.12rem}}
+/* Arrivée (index.html ; Seb, 29/12) : un seul écran en deux moitiés. À gauche la page d'accueil en petit, à droite son bureau,
+   qui sort du papier vers le milieu. Tout ce qui est dans .mini se mesure en cqw : c'est une réduction, le nom de la version se lit dessous. */
+.hors-ecran{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+main.choix-version{position:relative;max-width:none;margin:0;padding:0;height:100vh;height:100svh;min-height:300px;overflow:hidden}
+.moitie{position:absolute;top:0;bottom:0;color:var(--encre);text-decoration:none;font-family:var(--serif);text-align:center}
+.moitie-classique{left:0;width:50%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 5% 120px 2%}
+.moitie-interactive{left:50%;right:0}
+.moitie-interactive picture{position:absolute;inset:0 0 0 -15%;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.06) 7%,rgba(0,0,0,.45) 19%,rgba(0,0,0,.88) 31%,#000 39%);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.06) 7%,rgba(0,0,0,.45) 19%,rgba(0,0,0,.88) 31%,#000 39%)}
+.moitie-interactive img{display:block;width:100%;height:100%;object-fit:cover;object-position:45% 100%}
+.moitie-nom{position:absolute;align-content:center;left:50%;bottom:5.5vh;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100% - 16px);display:grid;gap:2px;padding:13px 38px 15px;border-radius:44px;background:var(--encre);color:#fff;box-shadow:0 6px 30px rgba(0,0,0,.3);transition:box-shadow .3s}
+.moitie-nom strong{font-weight:500;font-size:1.7rem;line-height:1.2;white-space:nowrap}
+.moitie-nom span{font-style:italic;font-size:1.15rem;line-height:1.25;text-wrap:balance}
+.moitie:hover .moitie-nom{box-shadow:0 0 0 3px #fff,0 8px 40px rgba(0,0,0,.6)}
+.moitie:focus-visible{outline:none}
+.moitie:focus-visible .moitie-nom{outline:3px solid var(--encre);outline-offset:4px}
+.mini{position:relative;display:block;container-type:inline-size;width:min(100%,96vh)}
+.mini img{display:block;width:100%;height:auto;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 56% 62% at 50% 46%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 56% 62% at 50% 46%,#000 78%,transparent 100%)}
+.mini-nom{position:absolute;left:36%;width:29%;top:17.5cqw;transform:translateY(-50%);white-space:nowrap;line-height:1.15}
+.mini-nom>*{display:block;font-weight:500;font-style:normal;font-size:3.9cqw}
+.mini-nom b:first-child{font-size:4.5cqw;letter-spacing:.05em}
+.mini-nom i{margin-top:1.2cqw;font-size:2.1cqw;font-weight:400}
+.mini-nom small{font-size:1.65cqw;font-weight:400;color:var(--doux)}
+.mini-citation{display:block;margin-top:1cqw;font-size:3cqw;line-height:1.3}
+.mini-portes{display:grid;grid-template-columns:repeat(3,1fr);margin-top:5cqw;font-size:3.1cqw;line-height:1.2}
+.mini-portes span{padding:1.4cqw 0}
+.mini-portes span+span{border-left:1px solid rgba(0,0,0,.18)}
+/* Moitiés étroites (téléphone, tablette debout) : la réduction prend la forme de la page sur téléphone */
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  .moitie-classique{padding:20px 0 150px 6px}
+  .mini{width:min(100%,46vh)}
+  .mini-nom{position:static;display:block;width:auto;transform:none;margin-top:2cqw}
+  .mini-nom>*,.mini-nom b:first-child{font-size:11.5cqw;letter-spacing:0}
+  .mini-nom i{margin-top:2cqw;font-size:7.2cqw}
+  .mini-nom small{font-size:5.4cqw}
+  .mini-citation{margin-top:5cqw;padding:0 4cqw;font-size:6.6cqw;text-wrap:balance}
+  .mini-portes{grid-template-columns:1fr;margin:5cqw 12cqw 0;font-size:7.6cqw}
+  .mini-portes span{padding:2.6cqw 0}
+  .mini-portes span+span{border-left:0;border-top:1px solid rgba(0,0,0,.18)}
+}
+@media (max-width:760px){
+  .moitie-nom{bottom:22px;width:calc(100% - 14px);max-width:270px;min-height:88px;padding:10px 6px 12px;border-radius:26px}
+  .moitie-nom strong{font-size:clamp(.76rem,5.2vw,1.35rem);letter-spacing:0}
+  .moitie-nom span{font-size:clamp(.8rem,4vw,1rem);line-height:1.2}
+}
+/* Téléphone couché */
+@media (max-height:480px) and (orientation:landscape){
+  .moitie-classique{padding:0 1% 76px}
+  .moitie-interactive img{object-position:45% 72%}
+  .moitie-nom{bottom:10px;min-height:0;padding:7px 22px 9px;width:max-content;max-width:calc(100% - 16px);border-radius:30px}
+  .moitie-nom strong{font-size:1.15rem}
+  .moitie-nom span{font-size:.9rem}
+}
+@media (max-width:760px) and (orientation:landscape){
+  .mini{width:min(100%,88vh)}
+  .mini-nom{position:static}
+  .mini img{width:52%;margin:0 auto}
+  .mini-nom>*,.mini-nom b:first-child{display:inline;font-size:6.4cqw}
+  .mini-nom i,.mini-nom small{display:block;margin:0;font-size:4cqw}
+  .mini-citation{margin-top:1cqw;font-size:4cqw}
+  .mini-portes{grid-template-columns:repeat(3,1fr);margin:2cqw 0 0;font-size:3.8cqw}
+  .mini-portes span{padding:0}
+  .mini-portes span+span{border-top:0;border-left:1px solid rgba(0,0,0,.18)}
+}
+@media (prefers-reduced-motion:reduce){.moitie-nom{transition:none}}
 /* Troisième discours (Hervé Jouanjean) : seul, centré, sous la planète et les deux enfants */
 body.ciel-europe #discours-herve:not(.ouverte){grid-column:1/-1;grid-row:3;justify-self:center;width:min(480px,100%);border-left:0!important}
 body.ciel-europe #discours-herve:not(.ouverte) .lien-parente{text-align:center;text-wrap:balance;line-height:1.35}
