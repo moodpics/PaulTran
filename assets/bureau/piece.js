@@ -1,10 +1,11 @@
 /* La pièce : murs, fenêtre sur les étoiles, bureau, mobilier. Unités en mètres.
    x : gauche (-) → droite (+) ; z : fenêtre (-) → fond (+) ; y : hauteur. */
 import * as T from "./three.module.min.js";
-import { lavis, bois, texture, toile, alea, ombre } from "./dessin.js";
+import { lavis, bois, texture, toile, alea, aPart, ombre } from "./dessin.js";
 import { poserObjets, poserNikon, poserCanape, poserBouddha, poserBequille, poserMedailles, poserDrapeau, CANAPE } from "./objets.js";
 import { poserThinh, THINH } from "./thinh.js";
 import { CUISINE, PORTE, OBSTACLES_CUISINE, construireCuisine, construireBattant, animerCuisine, poserRadio } from "./cuisine.js";
+import { poserCoffret, construireSerrure } from "./serrure.js";
 import { crayon } from "./crayon.js";
 import { poserLumieres, allumer } from "./lumieres.js";
 
@@ -121,7 +122,7 @@ export function construirePiece(scene, charger, demander) {
   rond("laiton", .075, .08, .02, -.6, b.y + .01, -2.8, { e: .003 }); rond("laiton", .008, .008, .4, -.6, b.y + .2, -2.8, { e: 0 });
   rond("vert", .05, .13, .12, -.6, b.y + .43, -2.8, { e: .004 });
 
-  const outils = { boite, rond, ajouter, poser }, objets = poserObjets(scene, b, outils); poserCanape(outils); objets.push(poserBequille(outils), poserMedailles(scene, outils, charger), poserDrapeau(scene, b, outils)); objets.push(poserBouddha(scene, outils, () => { scene.userData.ombrer?.(); demander(); })); objets.push(poserThinh(scene, outils, charger, () => { scene.userData.ombrer?.(); demander(); }));
+  const outils = { boite, rond, ajouter, poser }, objets = poserObjets(scene, b, outils); poserCanape(outils); objets.push(poserMedailles(scene, outils, charger), poserDrapeau(scene, b, outils)); objets.push(poserBouddha(scene, outils, () => { scene.userData.ombrer?.(); demander(); })); objets.push(poserThinh(scene, outils, charger, () => { scene.userData.ombrer?.(); demander(); }));
 
   /* Chaise, devant le bureau, un peu de biais */
   const ch = poser(0, 0, -1.42, 0, .42);
@@ -149,6 +150,7 @@ export function construirePiece(scene, charger, demander) {
     for (let k = 0; k < 3; k++) { let z = -1.47 + k; const nikon = e === 3 && k === 1, fin = z + (nikon ? .52 : alea() < .35 ? .6 : .93); if (nikon) objets.push(poserNikon(scene, bx - .07, y, .27, outils));
       while (z < fin) { const ep = alea(.022, .055), H = alea(.24, .36), pr = alea(.18, .23); if (z + ep > -1.47 + k + .94) break; const t = teintes[Math.floor(alea(0, 6))];
         boite(t, pr, H, ep, bx - .03, y + H / 2, z + ep / 2, { e: .003 }); if (alea() < .6) boite("laiton", .001, .012, ep * .7, bx - .031 - pr / 2, y + H * alea(.6, .85), z + ep / 2, { e: 0 }); z += ep + .001; } } }
+  aPart(() => poserCoffret(outils));
   /* Lampadaire */
   rond("laiton", .14, .15, .025, 1.72, .013, 3.2); rond("laiton", .011, .011, 1.5, 1.72, .76, 3.2, { e: 0 }); rond("luit", .13, .21, .25, 1.72, 1.6, 3.2);
   poserLumieres(outils);
@@ -167,11 +169,14 @@ export function construirePiece(scene, charger, demander) {
   const mat = (map, color = 0xffffff, sorte = "face", o) => crayon(new T.MeshLambertMaterial({ map, color, ...o }), sorte), deux = { side: T.DoubleSide };
   const matieres = { sol: mat(so, 0xffffff, "fil"), plafond: mat(ti, 0xffffff), mur: mat(ti, 0xffffff), chene: mat(bo, 0xf4f4f4, "fil"), noyer: mat(bo, 0xb4b4b4, "fil"), plateau: mat(pl, 0xffffff, "fil"), creme: mat(ti, 0xdcdcdc), alu: mat(ti, 0xd8d8d8), aluclair: mat(ti, 0xececec), noir: mat(ti, 0x2e2e2e), gris: mat(ti, 0x6a6a6a), laiton: mat(ti, 0xbdbdbd), rouge: mat(ti, 0x585858), bleu: mat(ti, 0x444444), vert: mat(ti, 0x777777, "face", deux),
     tissu: mat(ti, 0xa8a8a8), cuir: mat(ti, 0x868686), abat: mat(ti, 0xffffff), luit: crayon(new T.MeshLambertMaterial({ map: ti, side: T.DoubleSide }), "face", { brille: true }), tapis: mat(ti, 0x8c8c8c), tapisbord: mat(ti, 0xf0f0f0), terrecuite: mat(ti, 0xb0b0b0), feuille: mat(ti, 0x808080, "face", deux), feuille2: mat(ti, 0xb4b4b4, "face", deux),
-    livre1: mat(ti, 0x4c4c4c), livre2: mat(ti, 0x6e6e6e), livre3: mat(ti, 0xf2f2f2), livre4: mat(ti, 0x969696), livre5: mat(ti, 0xc6c6c6), livre6: mat(ti, 0x383838), canne: mat(ti, 0x74f04c, "couleur"), etiquette: mat(ti, 0x5567b8, "couleur"), bol: mat(ti, 0xf6f6f6, "face", deux), bouillon: mat(ti, 0x9a9a9a), nouille: mat(ti, 0xffffff), nouille2: mat(ti, 0xd4d4d4), encre: crayon(new T.MeshBasicMaterial(), "trait") };
+    livre1: mat(ti, 0x4c4c4c), livre2: mat(ti, 0x6e6e6e), livre3: mat(ti, 0xf2f2f2), livre4: mat(ti, 0x969696), livre5: mat(ti, 0xc6c6c6), livre6: mat(ti, 0x383838), canne: mat(ti, 0x74f04c, "couleur"), or: mat(ti, 0xf2bd3a, "couleur"), etiquette: mat(ti, 0x5567b8, "couleur"), bol: mat(ti, 0xf6f6f6, "face", deux), bouillon: mat(ti, 0x9a9a9a), nouille: mat(ti, 0xffffff), nouille2: mat(ti, 0xd4d4d4), encre: crayon(new T.MeshBasicMaterial(), "trait") };
   reunir(matieres, scene);
+  /* La béquille, contre le fauteuil : elle s'efface en même temps que Thinh */
+  { const th = objets.find(o => o.voile), voiles = [th.voile, th.vie.uMoi], v = (color, sorte = "face", o) => crayon(new T.MeshLambertMaterial({ map: ti, color, ...o }), sorte, { voiles }), g = new T.Group(); scene.add(g); objets.push({ ...poserBequille(outils, THINH), efface: th.voile });
+    reunir({ canne: v(0x74f04c, "couleur"), etiquette: v(0x5567b8, "couleur"), noir: v(0x2e2e2e), gris: v(0x6a6a6a), vert: v(0x777777, "face", deux), encre: crayon(new T.MeshBasicMaterial(), "trait", { voiles }) }, g); }
   /* Le battant de la porte, puis la cuisine secrète, chacun dans son groupe */
   const battant = new T.Group(), cuisine = new T.Group(); battant.position.set(PORTE.x0, 0, PORTE.z + .02); cuisine.visible = false; scene.add(battant, cuisine);
-  construireBattant(outils); reunir(matieres, battant, false); objets.push(construireCuisine({ ...outils, trait })); reunir(matieres, cuisine, false);
+  aPart(() => construireBattant(outils)); reunir(matieres, battant, false); const serrure = aPart(() => construireSerrure(scene, outils, battant, g => reunir(matieres, g, false), demander)); objets.push(serrure.objet); objets.push(construireCuisine({ ...outils, trait })); reunir(matieres, cuisine, false);
 
   /* Lumière : le soleil entre par la fenêtre, comme dans le dessin */
   scene.add(new T.HemisphereLight(0xffffff, 0xc4c4c4, 2.5));
@@ -205,7 +210,9 @@ export function construirePiece(scene, charger, demander) {
   const vie = animerCuisine(cuisine, { charger, basic, astre: (nom, az, el, dist, taille, parent) => astre(nom, az, el, dist, taille, 1, parent), pret: demander });
 
   /* La porte : v va de 0 (fermée) à 1 (ouverte) */
-  const porte = { v: 0, but: 0, approcher: vie.charger, ouvrir(o) { porte.but = o ? 1 : 0; if (o) vie.charger(); demander(); },
-    vivre(dt, net) { if (porte.v === porte.but) return; porte.v = net ? porte.but : porte.but > porte.v ? Math.min(1, porte.v + dt / 1.3) : Math.max(0, porte.v - dt / 1.3); battant.rotation.y = -1.62 * porte.v * porte.v * (3 - 2 * porte.v); cuisine.visible = porte.v > 0; demander(); } };
-  return { objets, matieres, lumieres: allumer(scene, demander), planetes, porte, animer(t, cam) { for (const m of planetes) m.position.y = m.userData.y + Math.sin(t * .35 + m.userData.p) * m.userData.a; if (cuisine.visible) vie.animer(t, cam); }, ombre: ombre() };
+  const porte = { v: 0, but: 0, refus: 0, approcher: vie.charger, ouvrir(o) { if (o && serrure.verrou) return; porte.but = o ? 1 : 0; if (o) vie.charger(); demander(); },
+    /* Fermée à clé, elle remue un peu quand on essaie de l'ouvrir */
+    secouer() { porte.refus = 1; demander(); },
+    vivre(dt, net) { if (porte.refus) { porte.refus = net ? 0 : Math.max(0, porte.refus - dt / .7); battant.rotation.y = -.012 * porte.refus * Math.abs(Math.sin(porte.refus * 14)); demander(); } if (porte.v === porte.but) return; porte.v = net ? porte.but : porte.but > porte.v ? Math.min(1, porte.v + dt / 1.3) : Math.max(0, porte.v - dt / 1.3); battant.rotation.y = -1.62 * porte.v * porte.v * (3 - 2 * porte.v); cuisine.visible = porte.v > 0; demander(); } };
+  return { objets, matieres, lumieres: allumer(scene, demander), planetes, porte, serrure, animer(t, cam) { for (const m of planetes) m.position.y = m.userData.y + Math.sin(t * .35 + m.userData.p) * m.userData.a; if (cuisine.visible) vie.animer(t, cam); }, ombre: ombre() };
 }
