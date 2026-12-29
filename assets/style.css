@@ -1147,3 +1147,6 @@ body:has(.arrivee) footer{border-top:0}
 }
 @media (max-width:360px){.univers-entrer{padding:11px 22px 13px}.univers-entrer span{font-size:1rem}.arrivee .porte-texte{font-size:1.12rem}}
 @media (prefers-reduced-motion:reduce){.univers-entrer{transition:none}}
+/* Troisième discours (Hervé Jouanjean) : seul, centré, sous la planète et les deux enfants */
+body.ciel-europe #discours-herve:not(.ouverte){grid-column:1/-1;grid-row:3;justify-self:center;width:min(480px,100%);border-left:0!important}
+body.ciel-europe #discours-herve:not(.ouverte) .lien-parente{text-align:center;text-wrap:balance;line-height:1.35}
