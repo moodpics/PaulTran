@@ -7,7 +7,7 @@ import { THINH } from "./thinh.js";
 /* Dans le repère de son corps (celui de thinh.bin) : le milieu du journal, le sens où ses pages regardent, sa taille ; et le pivot du cou */
 const MILIEU = new T.Vector3(.046, 1.184, .28), REGARD = new T.Vector3(.193, .651, -.734).normalize(), TAILLE = .919, COU = new T.Vector3(.2, 1.5, -.33);
 /* Où il regarde : [lacet, tangage] ; [0, 0] est son portrait, menton haut : il ne bouge qu'à peine autour de lui (Seb, 25/12) */
-const LIRE = [0, .1], DEHORS = [.07, .02], ACCUEIL = [0, .01];
+const LIRE = [0, .1], DEHORS = [-.07, .02], ACCUEIL = [0, .01];
 const entre = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, hasard = (a, b) => a + Math.random() * (b - a);
 
 /* Le geste de la main qui tourne, vu de la pièce : instant, puis écart vers le dehors, vers le haut du journal, vers lui.
@@ -77,7 +77,7 @@ export class Lecture {
     const but = [b[0] + lit * .018 * Math.sin(s * .9) + .012 * Math.sin(s * .37), b[1] + lit * .012 * Math.sin(s * .23) + .008 * Math.sin(s * .51)];
     for (const i of [0, 1]) { this.elan[i] += ((but[i] - this.tete[i]) * 4 - this.elan[i] * 4) * dt; this.tete[i] += this.elan[i] * dt; }
     /* Les yeux vont plus vite que la tête : ils suivent les lignes, se lèvent vers la fenêtre, se posent sur le visiteur */
-    const ligne = s * .42 % 1, vise = lit ? [ligne < .82 ? -10 + 20 * ligne / .82 : 10 - 20 * (ligne - .82) / .18, 7] : this.quoi === "dehors" ? [13 + 3 * Math.sin(s * .7), -1] : [4 * Math.sin(s * .6) * Math.sin(s * .23), 0];
+    const ligne = s * .42 % 1, vise = lit ? [ligne < .82 ? -10 + 20 * ligne / .82 : 10 - 20 * (ligne - .82) / .18, 7] : this.quoi === "dehors" ? [-13 - 3 * Math.sin(s * .7), -1] : [4 * Math.sin(s * .6) * Math.sin(s * .23), 0];
     const oeil = uRegard.value, k = Math.min(1, dt * 11); oeil.x += (vise[0] - oeil.x) * k; oeil.y += (vise[1] - oeil.y) * k;
     uSouffle.value = .004 * Math.sin(s * 1.45); this.pencher(); if (accueil) this.demander();      // ailleurs, la pièce se redessine déjà d'elle-même, à son rythme
   }

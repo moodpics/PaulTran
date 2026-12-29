@@ -206,7 +206,7 @@ function vueJournal(s = journal.ouvert) {
   const c = X + (double || une ? 0 : fin ? -LP / 2 : cote ? LP / 2 : -LP / 2);
   /* Le sommaire détaché dépasse à gauche : on lui fait de la place */
   const place = journal === livre ? 0 : s > 1 || (s === 1 && etroit && cote) ? debordMarque(etroit) + .008 : 0;
-  return { type: "journal", c: [c - place / 2, y, z], l: (double ? LP * 2 : LP) + place, h: HP, a: 0, p: -84 * rad, marges: une ? [70, 40] : [68, 92], zoom: 1, ox: 0, oy: 0 };
+  return { type: "journal", c: [c - place / 2, y, z], l: (double ? LP * 2 : LP) + place, h: HP, a: 0, p: -84 * rad, marges: une ? [70, 90] : [68, 92], zoom: 1, ox: 0, oy: 0 };
 }
 const vueFeuille = () => ({ type: "feuille", c: [FEUILLE.x, BUREAU.y, FEUILLE.z], l: FEUILLE.l * 1.12, h: FEUILLE.h * 1.04, a: FEUILLE.r, p: -84 * rad, marges: [70, 36], zoom: 1, ox: 0, oy: 0 });
 const vueMur = z => ({ type: "mur", c: [PIECE.x0, 1.66, z], l: etroit ? 1.25 : 3, h: 2.1, a: Math.PI / 2, p: 0, marges: etroit ? [40, 170] : [20, 20], zoom: 1, ox: 0, oy: 0 });
@@ -227,35 +227,45 @@ const devantBureau = () => etroit ? { x: .36, y: 2.15, z: -1.5, a: 0, p: -1.08 }
 function allerBureau() { if (dansCuisine()) return sortirCuisine(allerBureau); if (!poste) eteindre(); vue = null; changer("libre"); const loin = Math.hypot(pose.x - .2, pose.z + 1.5); voler(devantBureau(), 1100 + 350 * loin, inviter); }
 
 /* ---------- La visite d'arrivée ----------
-   Elle part face à Thinh, le mur des mots derrière lui, avance vers lui, puis passe derrière ses yeux et ouvre le journal qu'il lit.
-   Un geste suffit pour l'interrompre et marcher. */
-const VISITE = [[0, -.35, 1.42, -.98, 1.56, -.1], [1.4, -.39, 1.42, -.985, 1.555, -.105], [3.4, -.84, 1.47, -1.09, 1.48, -.16], [5, -1.16, 1.5, -1.16, 1.42, -.2]], DUREE = 5;
+   Elle part de la porte de la cuisine, fermée dans notre dos, traverse doucement la pièce, passe devant Thinh et s'arrête au bureau,
+   devant le journal. Un geste suffit pour l'interrompre et marcher. */
+const VISITE = [[0, -2.5, 1.6, 3.05, -.52, -.1], [3.2, -2.15, 1.58, 1.8, -.72, -.12], [6.2, -1.35, 1.5, .5, -1.18, -.16], [8.2, -1, 1.5, -.35, -1.12, -.18], [10.4, -.4, 1.56, -1.15, -.4, -.38]], DUREE = 12.6;
+/* Sur un téléphone tenu droit, le champ est étroit : le regard suit Thinh de plus près */
+const REGARDS = [-.72, -.92, -1.45, -1.62, -.5];
 let visite = null;
 function visiter() { visite = { t: 0 }; changer("visite"); aider("Bienvenue. Touchez l'écran pour vous arrêter et marcher vous-même", 5000); }
 function suivreVisite(dt) {
   /* Elle s'élance et se pose en douceur */
-  const v = visite, u = v.t; v.t += dt * Math.max(.25, Math.min(1, (u + .3) / 1.6, (DUREE - u) / 1.1)); if (v.t >= DUREE - .02) return ouvrirSonJournal();
-  const [x, y, z, a, p] = chemin(VISITE, v.t); placer({ x, y, z, a, p });
+  const v = visite, u = v.t; v.t += dt * Math.max(.12, Math.min(1, (u + .3) / 1.6, (DUREE - u) / 1.4)); if (v.t >= DUREE - .02) { visite = null; placer(devantBureau()); changer("libre"); return inviter(); }
+  const b = devantBureau(), [x, y, z, a, p] = chemin([...VISITE.map((q, i) => etroit ? [...q.slice(0, 4), REGARDS[i], q[5]] : q), [DUREE, b.x, b.y, b.z, b.a, b.p]], v.t); placer({ x, y, z, a, p });
 }
-function ouvrirSonJournal() { visite = null; appelJournal = true; prendreSaPlace(); }
+/* Le bouton du bas : pendant la visite, il mène droit au journal ; devant la une, il l'ouvre */
+function ouvrirLeJournal() { if (mode === "une") return tournerVers(1, etroit ? 0 : 1); visite = null; if (!occupe()) allerJournal(); }
 /* On prend la main au milieu de la visite : on reste où l'on est */
 function finirVisite() { if (!visite) return; visite = null; changer("libre"); if (!libre(pose.x, pose.z)) degager(); conseiller(); }
 
 /* Au bureau, des ronds battent sur ce qui se touche, jusqu'à ce que le visiteur ait touché quelque chose */
-let appris = false, ronds = [], appelJournal = false;
+let appris = false, ronds = [], appelJournal = true, journalVu = false;
 function inviter() {
   if (appris) return conseiller();
-  battre([[0, BUREAU.y, -2.43], [FEUILLE.x, BUREAU.y, FEUILLE.z], [LIVRE.x, BUREAU.y, LIVRE.z], [TEL.x, BUREAU.y, TEL.z], [ORDI.x, BUREAU.y + .2, ORDI.z - .05], ...piece.objets.filter(o => !o.cuisine && o.c[2] < -1.8).map(o => o.c)]); aider("Touchez un objet pour vous en approcher", 12000);
+  battre([[FEUILLE.x, BUREAU.y, FEUILLE.z], [LIVRE.x, BUREAU.y, LIVRE.z], [TEL.x, BUREAU.y, TEL.z], [ORDI.x, BUREAU.y + .2, ORDI.z - .05], ...piece.objets.filter(o => !o.cuisine && o.c[2] < -1.8).map(o => o.c)]); aider(journalVu ? "Touchez un objet pour vous en approcher" : "Touchez le journal pour l'ouvrir, ou un objet pour vous en approcher", 12000);
 }
-/* La même chose sur les titres du journal, quand la visite y entre */
+/* La même chose sur les titres du journal, la première fois qu'on arrive au sommaire */
 function inviterAuJournal() { appelJournal = false; battre([journal.gauche, journal.droite].flatMap(m => m.visible && m.userData.page?.zones || []).filter(z => z.act === "chapitre").map(z => { const [x, y, l, h] = z.r; return place({ ...z, r: [x + l * .85, y, l * .06, h] }).c; }));      // au bout de la ligne, pour ne pas couvrir le titre
-  aider("Touchez un titre pour l'ouvrir, ou les flèches pour tourner la page", 12000); }
+  aider("Touchez un titre pour l'ouvrir, ou les flèches pour tourner la page", 5000); }
 function battre(points) {
   cacherRonds(); cam.updateMatrixWorld();
   for (const c of points) { const p = new T.Vector3(...c), q = p.clone().project(cam); if (q.z > 1 || Math.abs(q.x) > .9 || Math.abs(q.y) > .8 || ronds.some(r => Math.hypot((r.q.x - q.x) * W, (r.q.y - q.y) * H) < 130)) continue; const b = document.createElement("i"); b.style.animationDelay = `${ronds.length * .28}s`; $("ronds").append(b); ronds.push({ b, p, q }); }
   demander();
 }
 function cacherRonds() { ronds = []; $("ronds").replaceChildren(); }
+/* Tant qu'on n'a pas ouvert le journal posé sur le bureau, son contour bat et son étiquette invite à le toucher */
+const contour = $("contour"), coins = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+function montrerJournal() {
+  const oui = mode === "libre" && !journalVu && !dansCuisine() && Math.hypot(pose.x - surBureau.X, pose.z + 2.43) < 2.6; contour.classList.toggle("vu", oui); if (!oui) return;
+  const pts = coins.map(([i, j]) => { tmp.set(surBureau.X + i * (surBureau.LP / 2 + .008), surBureau.yPage, surBureau.groupe.position.z + j * (surBureau.HP / 2 + .008)).project(cam); return tmp.z < 1 ? `${((tmp.x + 1) / 2 * W).toFixed(1)},${((1 - tmp.y) / 2 * H).toFixed(1)}` : null; });
+  if (pts.includes(null)) contour.classList.remove("vu"); else for (const c of contour.children) c.setAttribute("points", pts.join(" "));
+}
 const placerRonds = () => { for (const { b, p } of ronds) { tmp.copy(p).project(cam); b.style.visibility = tmp.z < 1 ? "" : "hidden"; b.style.left = `${(tmp.x + 1) / 2 * W}px`; b.style.top = `${(1 - tmp.y) / 2 * H}px`; } };
 /* Se mettre à la place de Thinh : on passe derrière ses yeux, le journal entre ses mains ; puis on lui rend sa place */
 function prendreSaPlace() {
@@ -269,7 +279,10 @@ function arc({ de, a }) { if (Math.abs(a.a - de.a) < 1.6) return null; const m =
 const eteindreSiSeul = () => { if (!poste) eteindre(); };
 /* Les deux interrupteurs font la même chose */
 function basculer() { aider(piece.lumieres.basculer() ? "Lumière éteinte : le bureau est en mode nuit" : "Lumière allumée"); if (mode === "libre") majBoutons(); }
-function allerJournal() { quitterSaPlace(); quitterLivre(); vue = vueJournal(); changer(journal.ouvert ? "journal" : "une"); voler(cadrer(vue)); }
+function allerJournal() {
+  quitterSaPlace(); quitterLivre(); journalVu = true; vue = vueJournal(); changer(journal.ouvert ? "journal" : "une"); const but = cadrer(vue);
+  voler(but, 1700 + 380 * Math.max(0, Math.hypot(pose.x - but.x, pose.z - but.z) - 1.5));
+}
 /* Le livre d'or s'ouvre pendant qu'on se penche sur lui, à son sommaire ou à la page n ; il se referme quand on s'en va */
 let fermeture = null;
 function allerLivre(n = 2) {
@@ -344,7 +357,7 @@ function aider(t, duree = 6000) { $("aide").textContent = t; $("aide").classList
 function tournerVers(s, c = 1) {
   if (occupe()) return; cacherRonds(); if (relie()) s = Math.max(1, Math.min(journal.maxS - 1, s)); if (s === journal.ouvert) { if (cote !== c) { cote = c; vue = vueJournal(); voler(cadrer(vue), 450, prevoir); majBoutons(); } return; }
   const pas = journal.tourner(s); if (!pas) return; cote = c; vue = vueJournal(s);
-  changer(s ? "journal" : "une"); voler(cadrer(vue), lecture.moi ? 2700 : 1050, prevoir, u => { pas(u); if (u >= 1) majBoutons(); }); majBoutons(s);
+  changer(s ? "journal" : "une"); voler(cadrer(vue), lecture.moi ? 2700 : 1050, () => { prevoir(); if (appelJournal && s === 1 && journal === surBureau) inviterAuJournal(); }, u => { pas(u); if (u >= 1) majBoutons(); }); majBoutons(s);
 }
 let attentePages; const prevoir = () => { clearTimeout(attentePages); attentePages = setTimeout(() => { if (mode === "journal" && journal.ouvert < journal.maxS && !vol) journal.prevoir(journal.ouvert + 1); }, 350); };
 const allerPage = n => tournerVers(Math.floor(n / 2), n % 2);
@@ -470,7 +483,7 @@ function faire(z, pt) {
   else if (z.act === "archive") { const a = CHAPITRES[z.i].archives[z.k]; if (a.pages) ouvrirDoc(a.pages.map(src => ({ src, titre: a.titre, note: [a.source, a.date].filter(Boolean).join(", ") })), 0, { ...place(z), haut: true }); else if (a.texte) ouvrirDoc([recitDoc()], 0, papierEntier(z)); else lire(`<h2>${esc(a.titre)}</h2><p>${esc(a.source)}</p><a class="grandlien" href="${esc(a.lien)}" target="_blank" rel="noopener">Ouvrir le site</a>`); }
   else if (z.act === "lireDiscours") ouvrirDoc(DISCOURS.map(d => ({ texte: d.html, entete: titreDe(d.html), sous: `${d.nom}, ${d.lien}` })), z.i, papierEntier(z)); else if (z.act === "mot") lireMot(z.i); else if (z.act === "lumiere") basculer(); else if (z.act === "place") prendreSaPlace(); else if (z.act === "digicode") allerObjet(serrure.objet); else if (z.act === "cuisine") allerCuisine(); else if (z.act === "lettre") taperLettre(z.n); else if (z.act === "cle") prendreCle();
 }
-for (const j of [surBureau, livre, lecture.journal]) for (const m of [j.gauche, j.droite]) { const lu = () => journal === j && (mode === "journal" || mode === "une"); cibles.push({ mesh: m, mains: j.mains, act: uv => lu() ? toucherZone(m.userData.page.zones, uv, 1400, 2000) : j.mains ? prendreSaPlace() : j.livre ? allerLivre() : allerJournal(), rouleau: () => mode === "journal" && lu() && m.userData.page?.rouleau ? [m.userData.page.rouleau, 2000 / j.HP / (j.mains ? lecture.echelle : 1)] : null }); }
+for (const j of [surBureau, livre, lecture.journal]) for (const m of [j.gauche, j.droite]) { const lu = () => journal === j && (mode === "journal" || mode === "une"); cibles.push({ mesh: m, mains: j.mains, act: uv => lu() ? toucherZone(m.userData.page.zones, uv, 1400, 2000) || mode === "une" && tournerVers(1, etroit ? 0 : 1) : j.mains ? prendreSaPlace() : j.livre ? allerLivre() : allerJournal(), rouleau: () => mode === "journal" && lu() && m.userData.page?.rouleau ? [m.userData.page.rouleau, 2000 / j.HP / (j.mains ? lecture.echelle : 1)] : null }); }
 for (const m of lecture.journal.dehors) cibles.push({ mesh: m, mains: true, act: prendreSaPlace });
 cibles.push({ mesh: surBureau.marque.page, act: uv => mode === "journal" && !relie() ? toucherZone(journal.marque.zones, uv, journal.marque.d.W, journal.marque.d.H) : allerJournal() });
 const titreDe = html => new DOMParser().parseFromString(html, "text/html").querySelector("h3")?.textContent || "";
@@ -607,7 +620,7 @@ const motEcrit = m => ({ de: m, texte: `<p>${esc(m.texte).replace(/\n+/g, "<br>"
 function ouvrirPhotos(d) { const { avant } = doc, parent = doc, { mot } = d, { c, l, h, a, p } = d.c ? d : doc.cadre; doc = { parent, liste: d.photos.map(src => ({ ...photoDe(d.de || mot.m)(src), mot })), ou: { c: d.c ? [c[0] + .03, c[1], c[2]] : [c[0], c[1] + .01, c[2]], l, h, a, p }, i: 0, avant, vu: -1 }; montrer(0); }
 $("fermer").onclick = fermer; $("contenu").addEventListener("click", e => { if (e.target === $("contenu")) fermer(); });
 $("refermer").onclick = fermerDoc;
-$("accueil").onclick = revenir; $("passer").onclick = ouvrirSonJournal;
+$("accueil").onclick = revenir; $("passer").onclick = ouvrirLeJournal;
 $("lireavec").onclick = prendreSaPlace; $("cle").onclick = () => { if (!occupe()) allerCuisine(); };
 $("prec").onclick = () => feuilleter(-1); $("suiv").onclick = () => feuilleter(1);
 
@@ -617,6 +630,7 @@ const REPERES = [["Le journal", [0, .98, -2.43], allerJournal, [0, BUREAU.y, -2.
 const tmp = new T.Vector3();
 const etiquetteSous = (x, y) => mode !== "libre" || $("reperes").classList.contains("loin") ? null : REPERES.find(({ b }) => { const r = b.getBoundingClientRect(); return x > r.left && x < r.right && y > r.top && y < r.bottom; });
 function reperes() {
+  { const { b } = REPERES[0]; b.classList.toggle("appel", !journalVu); b.dataset.nom = journalVu ? "Le journal" : "Ouvrir le journal"; }
   const places = [], penche = pose.p < -.4 && pose.z < -.9;      // penché sur le bureau, l'étiquette passe sous l'objet
   $("reperes").classList.toggle("loin", pose.z > PORTE.z - .3); if (pose.z > PORTE.z - .3) return;
   for (const { b, p: p0, devant } of REPERES) {
@@ -647,13 +661,13 @@ function boucle(t) {
   }
   if (!doux.matches && t - dernier > 32 && (vol || visite || lecture.moi || ["libre", "objet", "mur"].includes(mode))) { piece.animer(t / 1000, pose); if (!dansCuisine() || piece.porte.v) chat.vivre((t - dernier) / 1000, pose); sale = true; }
   if (!sale || document.hidden) return; sale = false; dernier = t;
-  rendu.render(scene, cam); if (mode === "libre") reperes(); if (ronds.length) placerRonds();
+  rendu.render(scene, cam); if (mode === "libre") reperes(); montrerJournal(); if (ronds.length) placerRonds();
 }
 addEventListener("resize", taille); addEventListener("pageshow", taille); new ResizeObserver(() => { const avant = mesure; taille(); if (mesure !== avant) rendu.render(scene, cam); }).observe(rendu.domElement); document.addEventListener("visibilitychange", demander);
 canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); location.reload(); });
 taille();
 /* La visite attend Thinh et les images, quelques secondes au plus ; sans animations, on arrive directement au bureau */
 if (doux.matches) { placer(devantBureau()); changer("libre"); setTimeout(inviter); }
-else { for (let i = 0; i < 40 && !(thinh.pret() && !imagesAttendues); i++) await new Promise(ok => setTimeout(ok, 150)); const [, x, y, z, a, p] = VISITE[0]; placer({ x, y, z, a, p }); visiter(); }
+else { for (let i = 0; i < 40 && !(thinh.pret() && !imagesAttendues); i++) await new Promise(ok => setTimeout(ok, 150)); const [, x, y, z, a, p] = VISITE[0]; placer({ x, y, z, a: etroit ? REGARDS[0] : a, p }); visiter(); }
 rendu.render(scene, cam); $("attente").classList.add("parti"); requestAnimationFrame(t => { avantT = dernier = t; boucle(t); });
 setTimeout(() => { if (!vue) journal.prevoir(1); }, 3000);
