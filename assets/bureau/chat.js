@@ -84,10 +84,10 @@ function construireTete(matiere, contour, noir) {
 
 /* Où il aime se tenir. sol : d'où il saute, quand c'est en hauteur ; a : vers où il se tourne ; quoi : ce qu'il y fait */
 const LIEUX = [
-  { x: -2.45, z: -.9, a: 1, quoi: ["assis", "couche"] },                                      // près de la plante ; c'est là qu'on le trouve en arrivant
+  { x: -1.95, z: -.35, a: 1.2, quoi: ["assis", "couche"] },                                    // à côté de Thinh ; c'est là qu'on le trouve en arrivant
   { x: -.1, z: .55, a: 2.7, quoi: ["couche", "dort", "assis"] },
   { x: .75, z: 1.1, a: -2.4, quoi: ["dort", "couche"] },
-  { x: -.78, z: -.42, a: -1.1, quoi: ["assis", "couche"] },                                    // aux pieds de Thinh, il le regarde
+  { x: -1.55, z: -1.2, a: -1.4, quoi: ["assis", "couche"] },                                    // aux pieds de Thinh, il le regarde
   { x: 2.35, z: .2, a: -1.7, quoi: ["assis", "couche"] },
   { x: -3.1, z: .9, a: 1.2, quoi: ["assis"] },
   { x: 1.1, z: -1.2, a: .5, quoi: ["assis", "couche"] },
