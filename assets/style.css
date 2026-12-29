@@ -1136,16 +1136,21 @@ body:has(.arrivee) footer{border-top:0}
 .hors-ecran{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 main.choix-version{position:relative;max-width:none;margin:0;padding:0;height:100vh;height:100svh;min-height:300px;overflow:hidden}
 .moitie{position:absolute;top:0;bottom:0;color:var(--encre);text-decoration:none;font-family:var(--serif);text-align:center}
-.moitie-classique{left:0;width:50%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 5% 120px 2%}
+.moitie-classique{left:0;width:50%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:60px 5% 20px 2%}
 .moitie-interactive{left:50%;right:0}
 .moitie-interactive picture{position:absolute;inset:0 0 0 -15%;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.06) 7%,rgba(0,0,0,.45) 19%,rgba(0,0,0,.88) 31%,#000 39%);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.06) 7%,rgba(0,0,0,.45) 19%,rgba(0,0,0,.88) 31%,#000 39%)}
 .moitie-interactive img{display:block;width:100%;height:100%;object-fit:cover;object-position:45% 100%}
-.moitie-nom{position:absolute;align-content:center;left:50%;bottom:5.5vh;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100% - 16px);display:grid;gap:2px;padding:13px 38px 15px;border-radius:44px;background:var(--encre);color:#fff;box-shadow:0 6px 30px rgba(0,0,0,.3);transition:box-shadow .3s}
-.moitie-nom strong{font-weight:500;font-size:1.7rem;line-height:1.2;white-space:nowrap}
-.moitie-nom span{font-style:italic;font-size:1.15rem;line-height:1.25;text-wrap:balance}
-.moitie:hover .moitie-nom{box-shadow:0 0 0 3px #fff,0 8px 40px rgba(0,0,0,.6)}
+/* Les deux onglets, en haut et discrets (Seb, 29/12) */
+.moitie-nom{position:absolute;left:50%;top:clamp(12px,3.2vh,30px);transform:translateX(-50%);padding:5px 22px 7px;border:1px solid rgba(0,0,0,.28);border-radius:30px;font-size:1.2rem;line-height:1.25;white-space:nowrap;transition:background .3s,border-color .3s}
+.moitie-interactive .moitie-nom{color:#fff;border-color:rgba(255,255,255,.55)}
+.moitie-classique:hover .moitie-nom{background:rgba(255,255,255,.7);border-color:var(--encre)}
+.moitie-interactive:hover .moitie-nom{background:rgba(255,255,255,.16);border-color:#fff}
 .moitie:focus-visible{outline:none}
-.moitie:focus-visible .moitie-nom{outline:3px solid var(--encre);outline-offset:4px}
+.moitie:focus-visible .moitie-nom{outline:3px solid currentColor;outline-offset:4px}
+/* Le bouton de langue descend en bas à droite, pour laisser le haut aux onglets */
+body:has(.choix-version) header.site{inset:0;z-index:3;height:auto;pointer-events:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body:has(.choix-version) header.site .inner{position:static}
+body:has(.choix-version) header.site .choix-langue{position:absolute;pointer-events:auto;top:auto;right:14px;bottom:14px}
 .mini{position:relative;display:block;container-type:inline-size;width:min(100%,96vh)}
 .mini img{display:block;width:100%;height:auto;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 56% 62% at 50% 46%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 56% 62% at 50% 46%,#000 78%,transparent 100%)}
 .mini-nom{position:absolute;left:36%;width:29%;top:17.5cqw;transform:translateY(-50%);white-space:nowrap;line-height:1.15}
@@ -1159,7 +1164,7 @@ main.choix-version{position:relative;max-width:none;margin:0;padding:0;height:10
 .mini-portes span+span{border-left:1px solid rgba(0,0,0,.18)}
 /* Moitiés étroites (téléphone, tablette debout) : la réduction prend la forme de la page sur téléphone */
 @media (max-width:760px),(max-aspect-ratio:1/1){
-  .moitie-classique{padding:20px 0 150px 6px}
+  .moitie-classique{padding:60px 0 16px 6px}
   .mini{width:min(100%,46vh)}
   .mini-nom{position:static;display:block;width:auto;transform:none;margin-top:2cqw}
   .mini-nom>*,.mini-nom b:first-child{font-size:11.5cqw;letter-spacing:0}
@@ -1171,17 +1176,12 @@ main.choix-version{position:relative;max-width:none;margin:0;padding:0;height:10
   .mini-portes span+span{border-left:0;border-top:1px solid rgba(0,0,0,.18)}
 }
 @media (max-width:760px){
-  .moitie-nom{bottom:22px;width:calc(100% - 14px);max-width:270px;min-height:88px;padding:10px 6px 12px;border-radius:26px}
-  .moitie-nom strong{font-size:clamp(.76rem,5.2vw,1.35rem);letter-spacing:0}
-  .moitie-nom span{font-size:clamp(.8rem,4vw,1rem);line-height:1.2}
+  .moitie-nom{padding:4px 14px 6px;font-size:clamp(.8rem,4.6vw,1.1rem)}
 }
 /* Téléphone couché */
 @media (max-height:480px) and (orientation:landscape){
-  .moitie-classique{padding:0 1% 76px}
+  .moitie-classique{padding:50px 1% 8px}
   .moitie-interactive img{object-position:45% 72%}
-  .moitie-nom{bottom:10px;min-height:0;padding:7px 22px 9px;width:max-content;max-width:calc(100% - 16px);border-radius:30px}
-  .moitie-nom strong{font-size:1.15rem}
-  .moitie-nom span{font-size:.9rem}
 }
 @media (max-width:760px) and (orientation:landscape){
   .mini{width:min(100%,88vh)}
