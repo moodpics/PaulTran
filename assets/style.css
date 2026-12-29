@@ -1140,7 +1140,7 @@ nav.versions .version:hover{text-decoration:none;box-shadow:0 0 0 2px var(--encr
 }
 @media (max-width:600px){
   .version-nom{padding:8px 6px 10px}
-  .version-nom strong{font-size:clamp(.76rem,5.4vw,1.3rem)}
+  .version-nom strong{font-size:clamp(.76rem,5.2vw,1.3rem);letter-spacing:0;white-space:nowrap}
   .version-nom span{font-size:clamp(.9rem,4vw,1rem);line-height:1.2}
 }
 @media (max-width:760px){
