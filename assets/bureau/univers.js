@@ -248,7 +248,7 @@ function finirVisite() { if (!visite) return; visite = null; changer("libre"); i
 let appris = false, ronds = [], appelJournal = true, journalVu = false;
 function inviter() {
   if (appris) return conseiller();
-  battre([[FEUILLE.x, BUREAU.y, FEUILLE.z], [LIVRE.x, BUREAU.y, LIVRE.z], [TEL.x, BUREAU.y, TEL.z], [ORDI.x, BUREAU.y + .2, ORDI.z - .05], ...piece.objets.filter(o => !o.cuisine && o.c[2] < -1.8).map(o => o.c)]); aider(journalVu ? "Touchez un objet pour vous en approcher" : "Touchez le journal pour l'ouvrir, ou un objet pour vous en approcher", 12000);
+  battre([[FEUILLE.x, BUREAU.y, FEUILLE.z], [LIVRE.x, BUREAU.y, LIVRE.z], [TEL.x, BUREAU.y, TEL.z], [ORDI.x, BUREAU.y + .2, ORDI.z - .05], ...piece.objets.filter(o => !o.cuisine && o.c[2] < -1.8).map(o => o.c)]); if (journalVu || !etroit) aider(journalVu ? "Touchez un objet pour vous en approcher" : "Touchez le journal pour l'ouvrir, ou un objet pour vous en approcher", 12000);
 }
 /* La même chose sur les titres du journal, la première fois qu'on arrive au sommaire */
 function inviterAuJournal() { appelJournal = false; battre([journal.gauche, journal.droite].flatMap(m => m.visible && m.userData.page?.zones || []).filter(z => z.act === "chapitre").map(z => { const [x, y, l, h] = z.r; return place({ ...z, r: [x + l * .85, y, l * .06, h] }).c; }));      // au bout de la ligne, pour ne pas couvrir le titre
