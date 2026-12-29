@@ -1091,62 +1091,80 @@ body.livre-europe .postit,body.livre-europe .vignette{box-shadow:0 2px 4px rgba(
 body.livre-europe .postit:not(.postit-grand){background-color:rgba(255,255,255,.9)}
 @media (max-width:700px){body.livre-europe::after{width:86vmin}}
 
-/* Accueil (Seb, 23/12) : double portrait, nom, dates et trois chapitres avec beaucoup d'air ; dessous, le ciel de nuit
-   sort du papier et passe derrière la page ; tout en bas, son bureau, où l'on entre. */
+/* Accueil (Seb, 29/12) : tout tient dans le premier écran, avec les deux versions du site côte à côte.
+   Dessous, les trois chapitres, où mène « Version classique ». */
+html:has(.arrivee){scroll-behavior:smooth}
 main.arrivee{max-width:none;margin:0;padding:0;overflow:hidden}
 body:has(.arrivee) header.site{position:absolute;top:0;left:0;right:0;background:none;border:0;box-shadow:none}
 body:has(.arrivee) header.site .inner{max-width:none;justify-content:flex-end}
-.arrivee-haut{padding:clamp(28px,5vh,60px) 24px 0;text-align:center}
-.arrivee-dessin{position:relative;container-type:inline-size;width:min(1420px,92vw,140vh);margin:0 auto}
+body:has(.arrivee) footer{border-top:0}
+.arrivee-haut{box-sizing:border-box;min-height:100vh;min-height:100svh;padding:2.5vh 24px 3.5vh;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.arrivee-dessin{position:relative;container-type:inline-size;width:min(1200px,88vw,104vh);margin:0 auto}
 .arrivee-dessin img{display:block;width:100%;height:auto;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 56% 62% at 50% 46%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 56% 62% at 50% 46%,#000 78%,transparent 100%)}
 .arrivee-nom{position:absolute;left:36%;width:29%;top:45%;transform:translateY(-50%)}
 .arrivee h1{margin:0;font-weight:500;line-height:1.12;font-size:3.9cqw;white-space:nowrap}
 .arrivee h1::after{display:none}
 .arrivee h1 span{display:block}
 .arrivee h1 .prenom{font-size:1.15em;letter-spacing:.05em}
-.arrivee-dates{margin:1.5cqw 0 0;font-family:var(--serif);font-size:2cqw;line-height:1.35;white-space:nowrap}
+.arrivee-dates{margin:1.5cqw 0 0;font-family:var(--serif);font-size:max(2cqw,16px);line-height:1.35;white-space:nowrap}
 .arrivee-dates span{display:block}
-.arrivee-dates .lieux{font-size:max(1.45cqw,15px);color:var(--doux)}
-.arrivee .citation{max-width:none;margin:clamp(10px,2vh,24px) auto 0;font-size:1.75rem;line-height:1.35}
-.arrivee .portes{position:relative;z-index:1;max-width:1180px;margin:clamp(44px,7vh,84px) auto 0}
+.arrivee-dates .lieux{font-size:max(1.45cqw,14px);color:var(--doux)}
+.arrivee .citation{max-width:none;margin:0 auto;font-size:clamp(1.2rem,3.2vh,1.6rem);line-height:1.3}
+html.en .arrivee .citation-trad{font-size:1.1rem;margin-top:2px}
+.versions{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2.4vw,32px);width:min(980px,100%,112vh);margin:clamp(14px,3vh,34px) auto 0}
+nav.versions .version{display:flex;flex-direction:column;margin:0;padding:0;font-size:1rem;overflow:hidden;border-radius:10px;background:rgba(255,255,255,.72);color:var(--encre);text-decoration:none;font-family:var(--serif);box-shadow:0 0 0 1px rgba(0,0,0,.16),0 4px 18px rgba(0,0,0,.1);transition:box-shadow .3s}
+.version img{display:block;width:100%;height:clamp(110px,27vh,330px);object-fit:cover;object-position:50% 12%}
+.version:last-child img{object-position:50% 45%}
+.version-nom{flex:1;display:flex;flex-direction:column;gap:2px;padding:10px 14px 13px}
+.version-nom strong{font-weight:500;font-size:1.65rem;line-height:1.15}
+.version-nom span{font-style:italic;font-size:1.15rem;line-height:1.25;color:var(--doux);text-wrap:balance}
+nav.versions .version:hover{text-decoration:none;box-shadow:0 0 0 2px var(--encre),0 8px 28px rgba(0,0,0,.2)}
+.version:focus-visible{outline:3px solid var(--encre);outline-offset:4px}
+.arrivee .portes{max-width:1180px;margin:0 auto;padding-top:clamp(28px,6vh,60px);padding-bottom:clamp(28px,6vh,60px)}
+.arrivee .portes:focus{outline:none}
 .arrivee .porte-titre{font-size:2.05rem}
 .arrivee .porte-texte{font-size:1.25rem;text-wrap:balance}
-.univers{display:block;position:relative;margin-top:24px;text-decoration:none;overflow:hidden;
-  -webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.12) 9%,rgba(0,0,0,.55) 21%,#000 36%,#000 93%,transparent);mask-image:linear-gradient(transparent,rgba(0,0,0,.12) 9%,rgba(0,0,0,.55) 21%,#000 36%,#000 93%,transparent)}
-.univers img{display:block;width:100%;height:auto;max-height:max(105vh,56vw);object-fit:cover;object-position:50% 100%;will-change:transform}
-.univers-entrer{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);display:grid;gap:2px;padding:15px 46px 17px;border-radius:50px;text-align:center;white-space:nowrap;background:var(--encre);color:#fff;font-family:var(--serif);box-shadow:0 6px 30px rgba(0,0,0,.35);transition:box-shadow .3s,padding .3s}
-.univers-entrer strong{font-weight:500;font-size:1.8rem;line-height:1.2}
-.univers-entrer span{font-style:italic;font-size:1.2rem;line-height:1.25}
-.univers:hover .univers-entrer{box-shadow:0 8px 40px rgba(0,0,0,.6);padding-inline:54px}
-.univers:focus-visible{outline:none}
-.univers:focus-visible .univers-entrer{outline:3px solid var(--encre);outline-offset:4px}
-body:has(.arrivee) footer{border-top:0}
-/* Téléphone et tablette debout : le nom et les dates sous le dessin, assez grands pour être lus */
-@media (max-width:900px){
-  .arrivee-haut{padding:52px 0 0}
-  .arrivee-dessin{width:min(100%,680px)}
-  .arrivee-dessin img{-webkit-mask-image:radial-gradient(ellipse 75% 72% at 50% 48%,#000 82%,transparent 100%);mask-image:radial-gradient(ellipse 75% 72% at 50% 48%,#000 82%,transparent 100%)}
-  .arrivee-nom{position:static;width:auto;transform:none;margin-top:14px}
-  .arrivee h1{font-size:clamp(2.3rem,9.4vw,4rem)}
-  .arrivee-dates{margin-top:12px;font-size:clamp(1.4rem,4vw,2rem)}
-  .arrivee-dates .lieux{font-size:clamp(1.12rem,3vw,1.5rem)}
-  .arrivee .citation{font-size:clamp(1.4rem,3.4vw,1.75rem);padding:0 32px;margin-top:30px;text-wrap:balance}
-  .arrivee .portes{margin-top:46px}
+/* Téléphone et tablette debout : le nom et les dates sous le dessin */
+@media (max-width:900px) and (orientation:portrait){
+  .arrivee-haut{padding:34px 14px 18px}
+  .arrivee-dessin{width:100%}
+  .arrivee-dessin img{width:min(66vw,42vh);margin:0 auto;-webkit-mask-image:radial-gradient(ellipse 75% 72% at 50% 48%,#000 82%,transparent 100%);mask-image:radial-gradient(ellipse 75% 72% at 50% 48%,#000 82%,transparent 100%)}
+  .arrivee-nom{position:static;width:auto;transform:none;margin-top:2px}
+  .arrivee h1{font-size:clamp(1.55rem,8vw,3.2rem)}
+  .arrivee h1 span,.arrivee h1 .prenom{display:inline;font-size:1em;letter-spacing:0}
+  .arrivee-dates{margin-top:3px;font-size:clamp(1.05rem,3.4vw,1.6rem)}
+  .arrivee-dates .lieux{font-size:clamp(.88rem,2.7vw,1.3rem)}
+  .arrivee .citation{margin-top:10px;font-size:clamp(1.02rem,3.2vw,1.6rem);text-wrap:balance}
+  .versions{width:min(100%,720px);margin-top:16px}
+  .version img{height:clamp(90px,19vh,260px)}
 }
-@media (min-width:681px) and (max-width:900px){
-  .arrivee-dessin img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
+@media (max-width:600px){
+  .version-nom{padding:8px 6px 10px}
+  .version-nom strong{font-size:clamp(.76rem,5.4vw,1.3rem)}
+  .version-nom span{font-size:clamp(.9rem,4vw,1rem);line-height:1.2}
 }
 @media (max-width:760px){
   .arrivee .porte{padding:22px 8px}
   .arrivee .porte-titre{font-size:1.95rem}
-  .univers{margin-top:24px}
-  .univers img{max-height:none}
-  .univers-entrer{padding:12px 32px 14px;bottom:8%}
-  .univers-entrer strong{font-size:1.5rem}
-  .univers-entrer span{font-size:1.1rem}
 }
-@media (max-width:360px){.univers-entrer{padding:11px 22px 13px}.univers-entrer span{font-size:1rem}.arrivee .porte-texte{font-size:1.12rem}}
-@media (prefers-reduced-motion:reduce){.univers-entrer{transition:none}}
+/* Téléphone couché : les portraits à gauche, les deux versions à droite */
+@media (max-height:480px) and (orientation:landscape){
+  .arrivee-haut{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto 1fr;column-gap:20px;padding:10px 16px}
+  .arrivee-dessin{grid-area:2/1;width:100%}
+  .arrivee-dessin img{width:min(100%,62vh);margin:0 auto}
+  .arrivee-nom{position:static;width:auto;transform:none}
+  .arrivee h1{font-size:1.5rem}
+  .arrivee h1 span,.arrivee h1 .prenom{display:inline;font-size:1em;letter-spacing:0}
+  .arrivee-dates{margin-top:2px}
+  .arrivee .citation{grid-area:3/1;font-size:1rem;margin-top:6px}
+  html.en .arrivee .citation-trad{grid-area:4/1;font-size:.95rem}
+  .versions{grid-area:1/2/5/3;align-self:center;width:100%;margin:34px 0 0}
+  .version img{height:min(110px,30vh)}
+  .version-nom{padding:8px 6px 10px}
+  .version-nom strong{font-size:1.15rem}
+  .version-nom span{font-size:.95rem}
+}
+@media (prefers-reduced-motion:reduce){html:has(.arrivee){scroll-behavior:auto}.version{transition:none}}
 /* Troisième discours (Hervé Jouanjean) : seul, centré, sous la planète et les deux enfants */
 body.ciel-europe #discours-herve:not(.ouverte){grid-column:1/-1;grid-row:3;justify-self:center;width:min(480px,100%);border-left:0!important}
 body.ciel-europe #discours-herve:not(.ouverte) .lien-parente{text-align:center;text-wrap:balance;line-height:1.35}
