@@ -20,7 +20,7 @@ const chapitres = CHAPITRES.map(c => ({
 const hist = fs.readFileSync(repo + "/histoire.html", "utf8"), disc = fs.readFileSync(repo + "/discours.html", "utf8");
 const entre = (s, a, b) => { const i = s.indexOf(a); const j = s.indexOf(">", i) + 1; return s.slice(j, s.indexOf(b, j)); };
 const recit = sansAnglais(entre(hist, '<article class="discours feuille archive-texte"', "</article>"));
-const discours = ["sebastien", "aurelie", "herve"].map(id => { const h = sansAnglais(entre(disc, `<article class="discours feuille" tabindex="0" role="button" aria-expanded="false" id="discours-${id}"`, "</article>")); return { id, nom: h.match(/class="nom">([^<]+)/)[1], lien: h.match(/class="lien-parente">([^<]+)/)[1], html: h }; });
+const discours = ["sebastien", "aurelie", "herve", "francoise", "joseph", "laurent"].map(id => { const h = sansAnglais(entre(disc, `<article class="discours feuille" tabindex="0" role="button" aria-expanded="false" id="discours-${id}"`, "</article>")); return { id, nom: h.match(/class="nom">([^<]+)/)[1], lien: h.match(/class="lien-parente">([^<]+)/)[1], html: h }; });
 const ecrire = (n, v) => `export const ${n} = ${JSON.stringify(v, null, 1)};\n`;
 fs.writeFileSync(path.join(ici, "contenu.js"), "/* Fabriqué par fabriquer-contenu.mjs à partir du site : ne pas modifier à la main. */\n" + ecrire("CHAPITRES", chapitres) + ecrire("RECIT", recit) + ecrire("DISCOURS", discours));
 console.log(chapitres.map(c => [c.titre, c.photos.length, c.archives.length]), recit.length, discours.map(d => [d.nom, d.lien, d.html.length]));

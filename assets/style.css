@@ -1195,6 +1195,10 @@ main.choix-version{position:relative;max-width:none;margin:0;padding:0;height:10
   .mini-portes span+span{border-top:0;border-left:1px solid rgba(0,0,0,.18)}
 }
 @media (prefers-reduced-motion:reduce){.moitie-nom{transition:none}}
-/* Troisième discours (Hervé Jouanjean) : seul, centré, sous la planète et les deux enfants */
-body.ciel-europe #discours-herve:not(.ouverte){grid-column:1/-1;grid-row:3;justify-self:center;width:min(480px,100%);border-left:0!important}
-body.ciel-europe #discours-herve:not(.ouverte) .lien-parente{text-align:center;text-wrap:balance;line-height:1.35}
+/* Discours des proches collaborateurs : l'un sous l'autre, centrés, sous la planète et les deux enfants */
+body.ciel-europe .feuilles article:is(#discours-herve,#discours-francoise,#discours-joseph,#discours-laurent):not(.ouverte){grid-column:1/-1;justify-self:center;width:min(480px,100%);border-left:0!important}
+body.ciel-europe #discours-herve{grid-row:3}
+body.ciel-europe #discours-francoise{grid-row:4}
+body.ciel-europe #discours-joseph{grid-row:5}
+body.ciel-europe #discours-laurent{grid-row:6}
+body.ciel-europe .feuilles article:is(#discours-herve,#discours-francoise,#discours-joseph,#discours-laurent):not(.ouverte) .lien-parente{text-align:center;text-wrap:balance;line-height:1.35}
