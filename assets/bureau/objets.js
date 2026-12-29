@@ -59,6 +59,20 @@ function gazette(titre, style, graisse, sous, n) {
   return c;
 }
 
+/* Le manche de l'opinel, vu de dessus (20 points par millimètre) : hêtre clair, marque et main couronnée au fer */
+function manche() {
+  const L = 2320, H = 520, [c, x] = toile(L, H); x.fillStyle = "#d3d0cc"; x.fillRect(0, 0, L, H);
+  for (let i = 0; i < 80; i++) { const Y = alea(0, H), X = alea(-200, L * .8); trace(x, X, Y, X + alea(300, 1300), Y + alea(-8, 8), alea(2.5, 6), { f: .5, tremble: 3, passes: 1 }); }
+  hachures(x, 0, H * .7, L, H * .3, 13, { e: 4, f: .5, pente: .5, dense: (u, v) => v });
+  x.save(); x.translate(470, 262); x.strokeStyle = x.fillStyle = "#1f1e1e"; x.lineCap = x.lineJoin = "round";
+  /* La main : trois doigts levés, deux repliés ; la couronne au-dessus */
+  x.lineWidth = 17; for (const [a, b, d, e] of [[-24, 40, -26, -28], [-3, 40, -3, -38], [18, 40, 20, -28], [-30, 62, -56, 26]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(d, e); x.stroke(); }
+  x.beginPath(); x.moveTo(-34, 38); x.lineTo(40, 38); x.lineTo(34, 88); x.lineTo(22, 112); x.lineTo(-20, 112); x.lineTo(-30, 86); x.fill();
+  x.beginPath(); x.moveTo(-38, -58); x.lineTo(-48, -104); x.lineTo(-22, -80); x.lineTo(0, -116); x.lineTo(22, -80); x.lineTo(48, -104); x.lineTo(38, -58); x.fill(); x.restore();
+  x.fillStyle = "#1f1e1e"; x.textAlign = "left"; x.textBaseline = "middle"; x.font = '700 190px "Nunito Sans", Arial, sans-serif'; x.fillText("OPINEL", 590, 268, 780); x.font = '600 120px "Nunito Sans", Arial, sans-serif'; x.fillText("N°8", 1440, 272, 260);
+  return c;
+}
+
 export function poserObjets(scene, B, { boite, rond, ajouter, poser }) {
   const sur = [], plat = (x, y, z, r) => poser(x, y, z, -Math.PI / 2, 0, r), y = B.y;
   const objet = (nom, x, z, l, h, haut, lv = l, hv = h, a = 0) => sur.push({ nom, c: [x, y + haut / 2, z], t: [l, haut, h], l: lv, h: hv, a, p: -1.05 });
@@ -87,14 +101,27 @@ export function poserObjets(scene, B, { boite, rond, ajouter, poser }) {
     f(new T.TorusGeometry(.04, .0042, 8, 40), "noir"); f(new T.CircleGeometry(.038, 36), "aluclair"); f(new T.CylinderGeometry(.0045, .0045, .018, 12), "laiton", poser(.052, 0, 0, 0, 0, Math.PI / 2)); f(new T.CylinderGeometry(.0085, .0065, .095, 14), "noir", poser(.107, 0, 0, 0, 0, Math.PI / 2)); }
   objet("Élastiques, trombones et loupe", DX + 1.2075, -2.15, .29, .26, .034, .33, .29);
 
-  /* L'opinel, fermé : la lame rentrée dans le manche, seul son dos dépasse de la fente */
-  { const m = poser(-.45, y + .0125, -2.07, 0, 1.1);
-    const pr = [[0, 0], [.0085, .001], [.0125, .013], [.0112, .052], [.0102, .08], [.011, .1], [.0106, .105], [0, .105]].map(([a, b]) => new T.Vector2(a, b)), g = new T.LatheGeometry(pr, 22); g.rotateZ(Math.PI / 2); g.translate(.0525, 0, 0); ajouter("cuir", g, m);
-    const v = new T.CylinderGeometry(.0116, .0116, .014, 22, 1); v.rotateZ(Math.PI / 2); ajouter("aluclair", v, m.clone().multiply(poser(-.044, 0, 0)));
-    for (const s of [-1, 1]) boite("noir", .084, .001, .0012, .001, .0112, s * .0019, { e: 0, parent: m });
-    const s = new T.Shape(); s.moveTo(-.05, 0); s.lineTo(-.05, .0125); s.lineTo(.02, .0142); s.quadraticCurveTo(.04, .0138, .044, .009); s.lineTo(.044, 0); s.closePath(); const l = new T.ExtrudeGeometry(s, { depth: .0018, bevelEnabled: false }); l.translate(0, 0, -.0009); ajouter("alu", l, m);
-    boite("noir", .014, .0011, .0004, .022, .0128, .0011, { e: 0, parent: m }); }
-  objet("L'opinel et le couteau suisse", -.5, -2.08, .3, .16, .03, .4, .27);
+  /* L'opinel, fermé, couché sur le flanc et tourné vers le visiteur : manche clair renflé qui se resserre avant le talon,
+     virole fendue, et le dos de la lame qui dépasse sur toute la longueur, avec son coup d'ongle. Cotes d'un n° 8, en millimètres. */
+  { const k = .001, m = poser(-.432, y + .0118, -2.075, .52, .16), X0 = -55;
+    const R = new T.CatmullRomCurve3([[0, 9.7], [14, 9.9], [30, 11], [48, 11.6], [66, 10.9], [84, 9.3], [94, 9.2], [103, 10.7], [108, 11.4]].map(([a, b]) => V(a, b, 0))).getPoints(60).map(q => [q.x, q.y]);
+    const profil = [[0, 0], ...R, [109.4, 10.6], [110, 9], [110.2, 0]], biais = (a, z) => a + z * .13 * Math.max(0, (a - 84) / 26);
+    /* Le manche : le dessin du bois et la marque sont projetés du côté que l'on voit */
+    const g = new T.LatheGeometry(profil.map(([a, b]) => new T.Vector2(b, a)), 40).toNonIndexed(); g.rotateZ(-Math.PI / 2); const q = g.attributes.position, u = g.attributes.uv;
+    for (let i = 0; i < q.count; i++) { const a = q.getX(i), z = q.getZ(i); u.setXY(i, (a + 3) / 116, .5 - z / 26); q.setXYZ(i, (biais(a, z) + X0) * k, q.getY(i) * k, z * k); }
+    const bois = new T.Mesh(g, crayon(new T.MeshLambertMaterial({ map: texture(manche()), emissive: 0x181818 }), "image", { net: .5, angle: 0, ech: [1.2, .27] })); bois.applyMatrix4(m); bois.castShadow = true; scene.add(bois);
+    const encre = (pts, e = .55) => ajouter("encre", new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(([a, z, h = 0]) => V((a + X0) * k, h * k, z * k)), false, "catmullrom", .2), pts.length * 3, e * k, 5), m);
+    const bord = s => R.filter(([a]) => a > 13).map(([a, b]) => [biais(a, s * b), s * (b + .25)]); encre([...bord(-1), [biais(109.9, -10.9), -10.9], [biais(110.9, -8.6), -8.6], [biais(111, 0), 0], [biais(110.9, 8.6), 8.6], [biais(109.9, 10.9), 10.9], ...bord(1).reverse()], .65);
+    encre(Array.from({ length: 33 }, (_, i) => { const t = i * Math.PI / 16, z = 10.9 * Math.cos(t); return [biais(109.6, z), z, 10.9 * Math.sin(t)]; }), .5);
+    /* La lame : on n'en voit que le dos, qui file vers le talon */
+    const dos = [[9, -14.6], [20, -16], [40, -16.4], [60, -15.6], [76, -13.9], [88, -12.4], [94, -11.8]], s = new T.Shape(); s.moveTo((8 + X0) * k, 0); s.lineTo((8 + X0) * k, 12 * k); s.splineThru(dos.map(([a, z]) => new T.Vector2((a + X0) * k, -z * k))); s.lineTo((94 + X0) * k, 0); s.closePath();
+    const l = new T.ExtrudeGeometry(s, { depth: 1.7 * k, bevelEnabled: false }); l.translate(0, 0, -.85 * k); l.rotateX(-Math.PI / 2); ajouter("alu", l, m);
+    encre([[8, -10, .9], [8.2, -13.6, .9], ...dos.map(([a, z]) => [a, z, .9]), [95.5, -9.6, .9]], .5); encre([[56, -14.1, 1], [62, -13.7, 1], [68, -13.1, 1]], .55);
+    /* La virole, ouverte pour laisser passer la lame, et le rivet */
+    const f = .2, tour = (r, a, h, mat) => { const c = new T.CylinderGeometry(r * k, r * k, h * k, 40, 1, mat !== "gris", Math.PI / 2 + f, 2 * Math.PI - 2 * f); c.rotateX(Math.PI / 2); c.rotateY(Math.PI / 2); c.translate((a + X0) * k, 0, 0); ajouter(mat, c, m); };
+    tour(10.5, 7, 14, "alu"); for (const a of [.2, 11.4, 14]) { const c = new T.TorusGeometry(10.5 * k, .32 * k, 5, 40); c.rotateY(Math.PI / 2); c.translate((a + X0) * k, 0, 0); ajouter("encre", c, m); }
+    encre([[0, 10.5], [14, 10.5]]); encre([[0, -10.5], [14, -10.5]]); { const c = new T.TorusGeometry(1.7 * k, .3 * k, 5, 20); c.rotateX(Math.PI / 2); c.translate((6.4 + X0) * k, 10.5 * k, 0); ajouter("encre", c, m); } }
+  objet("L'opinel et le couteau suisse", -.515, -2.08, .3, .16, .03, .35, .235);
 
   /* Un carnet et ses lunettes, puis le pot à crayons */
   { boite("livre3", .15, .013, .21, -.83, y + .0065, -2.17, { r: [0, .06, 0], e: .002 }); boite("creme", .146, .009, .206, -.828, y + .0065, -2.169, { r: [0, .06, 0], e: 0 });
