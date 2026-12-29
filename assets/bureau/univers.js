@@ -52,11 +52,15 @@ const zonesFeuille = []; let feuilleDiscours;
 {
   const g = new T.Group(); g.position.set(FEUILLE.x, BUREAU.y + .0008, FEUILLE.z); g.rotation.set(-Math.PI / 2, 0, FEUILLE.r); scene.add(g);
   const [c, x] = toile(920, 1300); papier(x, 920, 1300);
-  let y = ecrire(x, "Église protestante unie de Pentemont-Luxembourg, Paris 7e", 460, 80, { taille: 44, style: "italic", couleur: GRIS, align: "center", largeur: 760 });
-  y = ecrire(x, "Discours d'adieu\ndu 18.12.2026", 460, y + 34, { taille: 100, graisse: 500, align: "center", ligne: 1.08 }); filet(x, 370, y + 34, 180, 3); y += 100;
-  const pas = Math.min(270, 630 / DISCOURS.length); y -= DISCOURS.length > 2 ? 14 : 0;   // les noms se resserrent quand il y en a plus de deux
-  DISCOURS.forEach((d, i) => { const Y = y + i * pas, long = d.lien.length > 24; const b = ecrire(x, d.nom, 460, Y, { taille: 80, graisse: 500, align: "center", largeur: 840 }); x.font = police(80, "", 500); const w = x.measureText(d.nom).width; filet(x, 460 - w / 2, b + 2, w, 3); ecrire(x, d.lien, 460, b + 14, { taille: long ? 46 : 60, style: "italic", couleur: GRIS, align: "center", largeur: 760 }); zonesFeuille.push({ r: [0, Y - 30, 920, pas - 10], nom: `Discours ${/^[HAEIOUÉ]/.test(d.nom) ? "d'" : "de "}${d.nom}, ${d.lien}`, act: "lireDiscours", i }); });
-  ecrire(x, "Touchez un nom pour lire le discours", 460, 1190, { taille: 48, couleur: GRIS, align: "center", largeur: 840 });
+  const serre = DISCOURS.length > 3, tn = serre ? 60 : 80, ecart = serre ? 24 : 46;   // au-delà de trois noms, tout se resserre ; chaque nom suit le précédent
+  let y = ecrire(x, "Église protestante unie de Pentemont-Luxembourg, Paris 7e", 460, serre ? 56 : 80, { taille: serre ? 34 : 44, style: "italic", couleur: GRIS, align: "center", largeur: serre ? 860 : 760 });
+  y = ecrire(x, `Discours d'adieu${serre ? " " : "\n"}du 18.12.2026`, 460, y + (serre ? 16 : 34), { taille: serre ? 64 : 100, graisse: 500, align: "center", ligne: 1.08 }); filet(x, 370, y + (serre ? 18 : 34), 180, 3); y += serre ? 52 : 100;
+  DISCOURS.forEach((d, i) => {
+    const Y = y, long = d.lien.length > 24, b = ecrire(x, d.nom, 460, Y, { taille: tn, graisse: 500, align: "center", largeur: 860 }); x.font = police(tn, "", 500); const w = x.measureText(d.nom).width; filet(x, 460 - w / 2, b + 2, w, serre ? 2 : 3);
+    y = ecrire(x, d.lien, 460, b + (serre ? 8 : 14), { taille: serre ? 38 : long ? 46 : 60, style: "italic", couleur: GRIS, align: "center", largeur: serre ? 700 : 760 }) + ecart;
+    zonesFeuille.push({ r: [0, Y - ecart / 2, 920, y - Y], nom: `Discours ${/^[HAEIOUÉ]/.test(d.nom) ? "d'" : "de "}${d.nom}, ${d.lien}`, act: "lireDiscours", i });
+  });
+  ecrire(x, "Touchez un nom pour lire le discours", 460, serre ? 1226 : 1190, { taille: serre ? 38 : 48, couleur: GRIS, align: "center", largeur: 840 });
   const dessous = plan(FEUILLE.l, FEUILLE.h, null, { color: 0xe4e2df }); dessous.rotation.z = .07; dessous.position.set(.008, -.005, .0004);
   const o = ombreSous(FEUILLE.l, FEUILLE.h); o.position.set(.004, -.004, .0001); o.renderOrder = -1;
   const f = plan(FEUILLE.l, FEUILLE.h, texture(c)); f.position.z = .0012; g.add(o, dessous, f); feuilleDiscours = f;
