@@ -160,8 +160,8 @@ export function construirePiece(scene, charger, demander) {
   rond("terrecuite", .2, .15, .34, -3.35, .17, -2.55); rond("noir", .185, .185, .01, -3.35, .338, -2.55, { e: 0 });
   for (let i = 0; i < 17; i++) { const s = new T.Shape(), l = alea(.45, .85), w = alea(.05, .085); s.moveTo(0, 0); s.quadraticCurveTo(w, l * .45, 0, l); s.quadraticCurveTo(-w, l * .45, 0, 0);
     const g = new T.ShapeGeometry(s, 8), p = g.attributes.position, pen = alea(.15, .9); for (let k = 0; k < p.count; k++) { const v = p.getY(k); p.setZ(k, pen * v * v * .9); p.setY(k, v * (1 - pen * .35 * v)); } g.computeVertexNormals(); ajouter(i % 3 ? "feuille" : "feuille2", g, poser(-3.35, .33, -2.55, 0, i * 2.4)); }
-  /* L'encadrement de la porte, au fond à gauche */
-  for (const x of [PORTE.x0 - .03, PORTE.x1 + .03]) boite("noyer", .06, PORTE.h + .06, .24, x, (PORTE.h + .06) / 2, PORTE.z); boite("noyer", PORTE.x1 - PORTE.x0 + .12, .06, .24, (PORTE.x0 + PORTE.x1) / 2, PORTE.h + .03, PORTE.z);
+  /* L'encadrement de la porte, au fond à gauche. Il dépasse un peu du mur dans l'ouverture : exactement au même plan, bois et mur clignotaient */
+  for (const s of [-1, 1]) boite("noyer", .064, PORTE.h + .06, .24, (s < 0 ? PORTE.x0 : PORTE.x1) + s * .028, (PORTE.h + .06) / 2, PORTE.z); boite("noyer", PORTE.x1 - PORTE.x0 + .124, .0645, .246, (PORTE.x0 + PORTE.x1) / 2, PORTE.h + .02975, PORTE.z);
   objets.push({ ...poserRadio(outils, .3, b.y, -2.8, -.06), nom: "La radio", radio: "bureau" });
 
   /* Matières : des gris seulement, que le crayon transforme en hachures */

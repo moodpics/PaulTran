@@ -3,9 +3,10 @@
 import * as T from "./three.module.min.js";
 import { nuit } from "./crayon.js";
 import { toile, texture } from "./dessin.js";
+import { THINH } from "./thinh.js";
 
 /* Le plafonnier pend au-dessus de Thinh : la nuit, son faisceau resserré n'éclaire que lui */
-const PLAFONNIER = { x: -1.52, z: .38, y: 2.2 }, APPLIQUES = [[-1.72, 1.86], [1.32, 1.86]], POINTS = [-1.5, .3, 2.1].flatMap(z => (z === .3 ? [-3.2, -2.1, 1.7, 2.9] : [-3.2, -1.6, 0, 1.6, 3.2]).map(x => [x, z]));
+const PLAFONNIER = { x: THINH.x + .17 * Math.sin(THINH.a), z: THINH.z + .17 * Math.cos(THINH.a), y: 2.2 }, APPLIQUES = [[-1.72, 1.86], [1.32, 1.86]], POINTS = [-1.5, .3, 2.1].flatMap(z => (z === .3 ? [-3.2, -2.1, 1.7, 2.9] : [-3.2, -1.6, 0, 1.6, 3.2]).map(x => [x, z]));
 /* Près de la porte, et à gauche de la fenêtre : place, puis sens où il regarde */
 export const INTERRUPTEURS = [[-1.93, 1.14, 3.594, Math.PI], [-2.83, 1.14, -2.994, 0]];
 

@@ -72,7 +72,7 @@ body:not([data-mode=objet]) #radio { left: auto; right: 12px; bottom: auto; top:
 #lireavec { display: none; position: fixed; z-index: 3; left: 50%; bottom: calc(76px + var(--bas)); transform: translateX(-50%); min-height: 54px; padding: 0 30px; border: 0; border-radius: 27px; background: var(--encre); color: #fff; font-size: 19px; box-shadow: 0 2px 12px rgba(20, 20, 20, .35); }
 .autour #lireavec { display: block; }
 
-#reperes.loin button { visibility: hidden; }
+#reperes button { transition: opacity .35s, visibility .35s; } #reperes.loin button { opacity: 0; visibility: hidden; }
 
 [data-mode=visite] #aide { bottom: calc(88px + var(--bas)); }
 
