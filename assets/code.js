@@ -17,9 +17,9 @@
 #porte form{width:auto;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 #porte .porte-nom{white-space:nowrap;font-size:clamp(28px,9vw,56px);line-height:1.15;margin:0}
 #porte .porte-dates{font-size:clamp(21px,5.4vw,28px);line-height:1.3;color:#3d3d3d;margin:.3em 0 1.5em}
-#porte input{display:block;width:260px;max-width:100%;box-sizing:border-box;margin:0 auto;padding:10px 12px;border:1px solid #6f6f6f;border-radius:30px;background:#fff;color:#111;font:inherit;font-size:22px;text-align:center}
+#porte input{display:block;width:260px;max-width:100%;box-sizing:border-box;margin:0 auto;padding:10px 12px;border:1px solid #cfccc3;border-radius:30px;background:#fff;box-shadow:0 2px 14px rgba(60,55,40,.09);transition:border-color .3s,box-shadow .3s;color:#111;font:inherit;font-size:22px;text-align:center}
 #porte input::placeholder{color:#5c5c5c;opacity:1}
-#porte input:focus{outline:none;border-color:#111;box-shadow:0 0 0 1px #111}
+#porte input:focus{outline:none;border-color:#c4c0b5;box-shadow:0 1px 20px rgba(80,74,55,.2)}
 #porte .porte-erreur{min-height:1.4em;margin:12px 0 0;font-size:19px;line-height:1.4;color:#a4161a}`;
   document.head.appendChild(st);
   async function empreinte(t){
