@@ -10,7 +10,7 @@ import { CHAPITRES, RECIT, DISCOURS } from "./contenu.js";
 import { MESSAGES } from "./messages.js";
 import { PAGES_LIVRE, RELIURE, pageMot, nomDe, dateFr, photosDe, rencontre } from "./livre.js";
 import { crayon, ecran } from "./crayon.js";
-import { Lecture, chemin } from "./lecture.js";
+import { Lecture } from "./lecture.js";
 import { Chat } from "./chat.js";
 import { INTERRUPTEURS } from "./lumieres.js";
 
@@ -225,21 +225,20 @@ function revoir() { const { zoom, ox, oy } = vue; if (vue.type === "journal") vu
 
 function allerUne() { if (journal.ouvert && (mode === "journal")) return tournerVers(0); cote = 1; journal.montrer(0); vue = vueJournal(0); changer("une"); voler(cadrer(vue)); }
 /* Debout devant le bureau, penché sur le journal : c'est là que mène la visite, et là que ramène « Le bureau » */
-const devantBureau = () => etroit ? { x: .36, y: 2.15, z: -1.5, a: 0, p: -1.08 } : { x: W / H > 1.55 ? .2 : .32, y: HAUT, z: -1.55, a: 0, p: -.68 };
-function allerBureau() { if (dansCuisine()) return sortirCuisine(allerBureau); if (!poste) eteindre(); vue = null; changer("libre"); const loin = Math.hypot(pose.x - .2, pose.z + 1.5); voler(devantBureau(), 1100 + 350 * loin, inviter); }
+const devantBureau = () => etroit ? { x: 0, y: 2.6, z: -1.5, a: 0, p: -1.1 } : { x: 0, y: HAUT, z: -1.55, a: 0, p: -.68 };
+function allerBureau() { if (dansCuisine()) return sortirCuisine(allerBureau); if (!poste) eteindre(); vue = null; changer("libre"); const loin = Math.hypot(pose.x, pose.z + 1.5); voler(devantBureau(), 1100 + 350 * loin, inviter); }
 
 /* ---------- La visite d'arrivée ----------
-   Elle part de la porte de la cuisine, fermée dans notre dos, traverse doucement la pièce, passe devant Thinh et s'arrête au bureau,
-   devant le journal. Un geste suffit pour l'interrompre et marcher. */
-const VISITE = [[0, -2.5, 1.6, 3.05, -.52, -.1], [3.2, -2.15, 1.58, 1.8, -.72, -.12], [6.2, -1.35, 1.5, .5, -1.18, -.16], [8.2, -1, 1.5, -.35, -1.12, -.18], [10.4, -.4, 1.56, -1.15, -.4, -.38]], DUREE = 12.6;
-/* Sur un téléphone tenu droit, le champ est étroit : le regard suit Thinh de plus près */
-const REGARDS = [-.72, -.92, -1.45, -1.62, -.5];
+   Le dos au mur, sous le triptyque, elle avance tout droit vers le bureau, dans l'axe du journal : regard de face, hauteur constante, sans
+   virage ni balancement ; elle passe devant Thinh et ne baisse les yeux qu'à la fin. Un geste suffit pour l'interrompre et marcher. */
+const VISITE = [[0, 0, 1.5, 3.42, 0, -.05], [8.6, 0, 1.5, -.55, 0, -.05]], DUREE = 11.6;
 let visite = null;
 function visiter() { visite = { t: 0 }; changer("visite"); aider("Bienvenue. Touchez l'écran pour vous arrêter et marcher vous-même", 5000); }
 function suivreVisite(dt) {
   /* Elle s'élance et se pose en douceur */
   const v = visite, u = v.t; v.t += dt * Math.max(.12, Math.min(1, (u + .3) / 1.6, (DUREE - u) / 1.4)); if (v.t >= DUREE - .02) { visite = null; placer(devantBureau()); changer("libre"); return inviter(); }
-  const b = devantBureau(), [x, y, z, a, p] = chemin([...VISITE.map((q, i) => etroit ? [...q.slice(0, 4), REGARDS[i], q[5]] : q), [DUREE, b.x, b.y, b.z, b.a, b.p]], v.t); placer({ x, y, z, a, p });
+  const b = devantBureau(), [, , y0, z0, , p0] = VISITE[0], [t1, , , z1] = VISITE[1], fin = Math.max(0, (v.t - t1) / (DUREE - t1)), e = fin * fin * (3 - 2 * fin);
+  placer({ x: 0, y: y0 + (b.y - y0) * e, z: fin ? z1 + (b.z - z1) * fin : z0 + (z1 - z0) * v.t / t1, a: 0, p: p0 + (b.p - p0) * e });
 }
 /* Le bouton du bas : pendant la visite, il mène droit au journal ; devant la une, il l'ouvre */
 function ouvrirLeJournal() { if (mode === "une") return tournerVers(1, etroit ? 0 : 1); visite = null; if (!occupe()) allerJournal(); }
@@ -706,6 +705,6 @@ canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); location.
 taille();
 /* La visite attend Thinh et les images, quelques secondes au plus ; sans animations, on arrive directement au bureau */
 if (doux.matches) { placer(devantBureau()); changer("libre"); setTimeout(inviter); }
-else { for (let i = 0; i < 40 && !(thinh.pret() && !imagesAttendues); i++) await new Promise(ok => setTimeout(ok, 150)); const [, x, y, z, a, p] = VISITE[0]; placer({ x, y, z, a: etroit ? REGARDS[0] : a, p }); visiter(); }
+else { for (let i = 0; i < 40 && !(thinh.pret() && !imagesAttendues); i++) await new Promise(ok => setTimeout(ok, 150)); const [, x, y, z, a, p] = VISITE[0]; placer({ x, y, z, a, p }); visiter(); }
 rendu.render(scene, cam); $("attente").classList.add("parti"); requestAnimationFrame(t => { avantT = dernier = t; boucle(t); });
 setTimeout(() => { if (!vue) journal.prevoir(1); }, 3000);
