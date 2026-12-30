@@ -10,6 +10,7 @@ Site statique (HTML, CSS, un peu de JavaScript), sans outil de construction. Il 
 - `temoignages.html` : témoignages (avec photo ou PDF joint), livre d'or, formulaire
 - `assets/contenu.js` : **le seul fichier à modifier au quotidien** (photos, témoignages, livre d'or, réglages)
 - `assets/site.js`, `assets/style.css` : logique et style
+- `assets/envoi.js` : envoi d'un mot (fichiers, publication, copie par e-mail), commun au Livre d'or classique et au bureau 3D (`assets/bureau/plume.js`)
 
 Tout ce qui est surligné en jaune ou marqué [Exemple] est à remplacer avant publication.
 

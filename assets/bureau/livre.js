@@ -43,7 +43,7 @@ function bouton(x, texte, y) {
   ecrire(x, texte, W / 2, y + 36, { taille: 84, graisse: 500, couleur: "#fbfaf8", align: "center" }); return { r: [X, y, l, 168], nom: texte, act: "ecrire" };
 }
 /* Les noms, par ordre alphabétique ; on touche un nom pour aller à sa page */
-const parNom = MESSAGES.map((m, i) => ({ m, i })).sort((a, b) => (a.m.nom || a.m.prenom || "").localeCompare(b.m.nom || b.m.prenom || "", "fr") || (a.m.prenom || "").localeCompare(b.m.prenom || "", "fr"));
+let parNom = []; const classer = () => MESSAGES.map((m, i) => ({ m, i })).sort((a, b) => (a.m.nom || a.m.prenom || "").localeCompare(b.m.nom || b.m.prenom || "", "fr") || (a.m.prenom || "").localeCompare(b.m.prenom || "", "fr"));
 const pageSommaire = k => x => {
   const part = parNom.slice(k * LIGNES, (k + 1) * LIGNES), pas = Math.min(190, (H - 350 - 90) / Math.max(part.length, 1)), t = Math.min(92, pas * .66), z = [];
   titre(x, k ? "Sommaire (suite)" : "Sommaire", MESSAGES.length ? "Touchez un nom pour lire son mot" : "Le premier mot sera peut-être le vôtre");
@@ -83,10 +83,17 @@ function pageDuMot(i) {
   f.images = ph; return f;
 }
 
-const nbSommaires = Math.max(1, Math.ceil(MESSAGES.length / LIGNES));
+let nbSommaires = 1;
 export const pageMot = i => 2 + nbSommaires + 1 + i;
-export const PAGES_LIVRE = [null, couverture, ...Array.from({ length: nbSommaires }, (_, k) => pageSommaire(k)), pageLibre("Laissez un mot,\nvous aussi", "Un souvenir, une anecdote, quelques lignes ou des photos"), ...MESSAGES.map((_, i) => pageDuMot(i)), pageLibre("Cette page est\npour vous", "Votre mot rejoindra les autres")];
-if (PAGES_LIVRE.length % 2) PAGES_LIVRE.push(() => []);      // les pages vont par deux
-PAGES_LIVRE.push(dos);
+/* La page blanche de la fin, où l'on écrit : le mot envoyé prend sa place, et une nouvelle page blanche le suit */
+export const pageAEcrire = () => pageMot(MESSAGES.length);
+export const PAGES_LIVRE = [];
+export function composerLivre() {
+  parNom = classer(); nbSommaires = Math.max(1, Math.ceil(MESSAGES.length / LIGNES));
+  PAGES_LIVRE.splice(0, Infinity, null, couverture, ...Array.from({ length: nbSommaires }, (_, k) => pageSommaire(k)), pageLibre("Laissez un mot,\nvous aussi", "Un souvenir, une anecdote, quelques lignes ou des photos"), ...MESSAGES.map((_, i) => pageDuMot(i)), pageLibre("Cette page est\npour vous", "Votre mot rejoindra les autres"));
+  if (PAGES_LIVRE.length % 2) PAGES_LIVRE.push(() => []);      // les pages vont par deux
+  PAGES_LIVRE.push(dos);
+}
+composerLivre();
 /* Le dessous du livre : ses deux plats de couverture */
 export const RELIURE = { cuir: 0x3a3836, epaisseur: .021 };

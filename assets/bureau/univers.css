@@ -86,6 +86,31 @@ body:not([data-mode=objet]) #radio { left: auto; right: 12px; bottom: auto; top:
 #ecrire { display: none; position: fixed; z-index: 3; top: calc(12px + var(--haut)); right: 12px; min-height: 48px; padding: 11px 22px; border-radius: 24px; background: var(--encre); color: #fff; font-size: 18px; text-decoration: none; box-shadow: 0 2px 12px rgba(20, 20, 20, .35); }
 .livre[data-mode=journal] #ecrire { display: block; }
 
+/* Écrire un mot : une feuille du livre, soulevée devant la pièce (plume.js) */
+body.plume :is(#ecrire, #accueil, #tourner, #aide) { visibility: hidden; }
+#plume { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; display: flex; align-items: center; justify-content: center; padding: calc(12px + var(--haut)) 12px calc(12px + var(--bas)); background: rgba(35, 34, 34, .3); }
+#feuille { position: relative; width: min(700px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; outline: none; background: var(--papier) url(../papier-texture.png); background-blend-mode: soft-light; box-shadow: inset 26px 0 26px -24px rgba(35, 34, 34, .34), 0 14px 46px rgba(20, 20, 20, .5); }
+#mot { padding: 30px clamp(22px, 7vw, 62px) 30px; font: 400 22px/1.4 var(--serif); transition: opacity .3s; } .envoi #mot { opacity: .55; }
+#mot h2 { margin: 0 130px 6px 0; font: italic 400 clamp(34px, 7vw, 46px)/1.1 var(--serif); }
+#mot :is(input, textarea) { display: block; width: 100%; margin: 0; padding: 0 2px; border: 0; border-radius: 0; background: none; color: var(--encre); font: 400 24px/42px var(--serif); -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none; }
+/* Les lignes du papier : l'écriture se pose dessus */
+#mot textarea { min-height: 170px; resize: none; overflow: hidden; background: repeating-linear-gradient(transparent 0 40px, rgba(35, 34, 34, .4) 40px 41px, transparent 41px 42px); }
+#mot input { height: 42px; border-bottom: 1.5px solid rgba(35, 34, 34, .55); } #mot ::placeholder { color: #6b6865; font-style: italic; opacity: 1; }
+#mot :is(input, textarea):focus { outline: none; background-color: rgba(214, 200, 160, .22); } #mot input:focus { border-bottom-color: var(--encre); box-shadow: 0 1.5px 0 var(--encre); }
+#mot label { display: block; margin-top: 16px; } #mot label span { display: block; font-size: 20px; line-height: 1.2; color: #454341; }
+#mot label.manque span { color: #a4161a; font-weight: 600; }
+#mot .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: end; }
+#mot .facultatif { margin: 26px 0 -6px; font-style: italic; color: #565452; }
+#plume-fermer { position: sticky; float: right; z-index: 1; top: 14px; margin: 14px 14px 0 0; min-height: 46px; padding: 0 18px; border: 0; border-radius: 23px; background: rgba(251, 250, 248, .96); box-shadow: 0 1px 8px rgba(20, 20, 20, .3); }
+#plume-ajouter { min-height: 48px; margin-top: 14px; padding: 0 20px; border: 1.5px dashed rgba(35, 34, 34, .6); border-radius: 24px; background: none; font-size: 17px; }
+#plume-photos { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; } #plume-photos button { position: relative; width: 92px; height: 92px; padding: 5px; border: 0; background: #fff; box-shadow: 0 1px 6px rgba(20, 20, 20, .35); }
+#plume-photos img { display: block; width: 100%; height: 100%; object-fit: cover; } #plume-photos span { display: block; height: 100%; overflow: hidden; font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; text-align: left; }
+#plume-photos i { position: absolute; right: -8px; top: -8px; width: 28px; height: 28px; border-radius: 50%; background: var(--encre); color: #fff; font: 600 14px/28px "Nunito Sans", sans-serif; }
+#plume-retour { margin: 18px 0 0; font-size: 21px; } #plume-retour:empty { display: none; } #plume-retour.erreur { color: #a4161a; }
+#plume-envoyer { display: block; min-height: 56px; margin: 22px auto 0; padding: 0 54px; border: 0; border-radius: 28px; background: var(--encre); color: #fff; font-size: 20px; }
+#mot .note { margin: 12px 0 0; text-align: center; font-size: 19px; font-style: italic; color: #565452; }
+@media (max-width: 480px) { #mot .deux { gap: 0 18px; } #mot label span { font-size: 19px; } }
+
 /* Lecture */
 #panneau { position: fixed; inset: 0; z-index: 6; background: rgba(120, 117, 112, .5); }
 #contenu { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: calc(74px + var(--haut)) 14px calc(90px + var(--bas)); }

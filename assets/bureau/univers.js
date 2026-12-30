@@ -7,8 +7,9 @@ import { CANAPE } from "./objets.js";
 import { Journal, pageChapitre, debordMarque } from "./journal.js";
 import { toile, texture, papier, ecrire, filet, police, alea, ENCRE, GRIS } from "./dessin.js";
 import { CHAPITRES, RECIT, DISCOURS } from "./contenu.js";
-import { MESSAGES } from "./messages.js";
-import { PAGES_LIVRE, RELIURE, pageMot, nomDe, dateFr, photosDe, rencontre } from "./livre.js";
+import { MESSAGES, ajouterMessage } from "./messages.js";
+import { ouvrirPlume, plumeOuverte } from "./plume.js";
+import { PAGES_LIVRE, RELIURE, composerLivre, pageAEcrire, pageMot, nomDe, dateFr, photosDe, rencontre } from "./livre.js";
 import { crayon, ecran } from "./crayon.js";
 import { Lecture, chemin } from "./lecture.js";
 import { Chat } from "./chat.js";
@@ -77,11 +78,13 @@ toucheur([PORTE.x1 - PORTE.x0, PORTE.h, .1], [(PORTE.x0 + PORTE.x1) / 2, PORTE.h
 toucheur([CANAPE.l, .8, CANAPE.p], [CANAPE.x, .42, CANAPE.z], 0, asseoir);
 for (const [x, y, z, a] of INTERRUPTEURS) toucheur([.34, .34, .1], [x, y, z], a, basculer);
 /* Le téléphone et l'écran de l'ordinateur */
+let telephone;      // relit les messages quand il y en a un nouveau
 {
   /* Tous les messages défilent dans l'écran du téléphone */
   const [c, x] = toile(700, 1400), tex = texture(c), fond = () => { x.fillStyle = "#f6f5f3"; x.fillRect(0, 0, 700, 1400); }; fond();
   ecrire(x, "Messages", 350, 50, { taille: 84, graisse: 500, align: "center" }); filet(x, 40, 178, 620, 3);
-  const fil = new Rouleau([44, 196, 700 - 44 - 20, 1170]).composer(x, MESSAGES.flatMap(m => [{ t: nomDe(m), taille: 56, graisse: 600, apres: 4 }, { t: dateFr(m.date), taille: 42, style: "italic", couleur: GRIS, apres: 10 }, { t: (m.texte || "").replace(/\n+/g, "\n"), taille: 50, apres: 70 }])).attacher(x, fond, () => { tex.needsUpdate = true; demander(); });
+  const blocs = () => MESSAGES.flatMap(m => [{ t: nomDe(m), taille: 56, graisse: 600, apres: 4 }, { t: dateFr(m.date), taille: 42, style: "italic", couleur: GRIS, apres: 10 }, { t: (m.texte || "").replace(/\n+/g, "\n"), taille: 50, apres: 70 }]), fil = new Rouleau([44, 196, 700 - 44 - 20, 1170]).composer(x, blocs()).attacher(x, fond, () => { tex.needsUpdate = true; demander(); });
+  telephone = () => fil.composer(x, blocs()).dessiner();
   const t = new T.Group(); t.position.set(TEL.x, BUREAU.y, TEL.z); t.rotation.y = TEL.a; scene.add(t);
   const corps = new T.Mesh(new T.BoxGeometry(.078, .009, .156), plein(0x2a2a2a)); corps.position.y = .0045; const e = plan(.07, .14, tex); e.rotation.x = -Math.PI / 2; e.position.y = .0094;
   const o = ombreSous(.078, .156); o.rotation.x = -Math.PI / 2; o.position.set(.003, .0006, .003); t.add(o, corps, e); cibles.push({ mesh: corps, act: () => ouvrirDoc([{ mesh: corps, c: [TEL.x, BUREAU.y + .0094, TEL.z], l: .078, h: .156, a: TEL.a, p: -88 * rad, rouleau: [fil, 1400 / .14], titre: "Les messages reçus", lien: ECRIRE }]) });
@@ -112,8 +115,9 @@ const cadre = (src, l, h, x, y, z, ry, titre, toileNue) => {
 /* ---------- Le mur des mots ---------- */
 /* Un PDF envoyé par un visiteur : on montre sa première page, avec un lien vers le document entier */
 const lienPdf = u => /\/upload\/pg_1,f_jpg[^/]*\//.test(u) ? { texte: "Ouvrir le document (PDF)", href: u.replace(/\/upload\/pg_1,f_jpg[^/]*\//, "/upload/").replace(/\.jpg$/i, ".pdf") } : null;
-const mots = [];          // { m, z, y, l, h }
-{
+const mots = [];          // { m, z, y, l, h, g }
+function accrocherMots() {
+  for (const { g, mesh } of mots.splice(0)) { scene.remove(g); mesh.material.map.dispose(); mesh.material.map.image.width = 0; cibles.splice(cibles.findIndex(c => c.mesh === mesh), 1); }
   const tous = MESSAGES, n = tous.length, rangs = n <= 5 ? 1 : n <= 14 ? 2 : 3, col = Math.max(4, Math.ceil(n / rangs)), large = Math.min(rangs === 1 ? .92 : rangs === 2 ? .68 : .5, 6 / col - .1), pas = Math.min(6.1 / col, large + .42);
   tous.forEach((m, k) => {
     const c = Math.floor(k / rangs), r = k % rangs, W = 900, H = 1180, fin = n > 24 ? .6 : 1, [cv, x] = toile(W * fin, H * fin), tex = texture(cv); x.scale(fin, fin); let rouleau = null; papier(x, W, H);
@@ -130,8 +134,11 @@ const mots = [];          // { m, z, y, l, h }
     g.position.set(PIECE.x0 + .004, y + (rangs === 1 ? alea(-.05, .05) : 0), z); g.rotation.set(0, Math.PI / 2, alea(-.035, .035)); scene.add(g);
     const o = ombreSous(large, h, .6); o.position.set(.012, -.02, .002); const f = plan(large, h, tex); f.position.z = .006;
     const punaise = new T.Mesh(new T.SphereGeometry(.013, 14, 10), plein([0x333333, 0x777777, 0xb0b0b0][k % 3])); punaise.position.set(0, h / 2 - .035, .013); g.add(o, f, punaise);
-    const mot = { m, mesh: f, k: H / h, y: g.position.y, z, l: large, h, rouleau }; mots.push(mot); cibles.push({ mesh: f, act: () => mode === "libre" && pose.x > -1 ? allerMur(mot.z) : lireMot(mots.indexOf(mot)), rouleau: () => mode === "mur" && rouleau ? [rouleau, H / h] : null });
+    const mot = { m, mesh: f, k: H / h, y: g.position.y, z, l: large, h, rouleau, g }; mots.push(mot); cibles.push({ mesh: f, act: () => mode === "libre" && pose.x > -1 ? allerMur(mot.z) : lireMot(mots.indexOf(mot)), rouleau: () => mode === "mur" && rouleau ? [rouleau, H / h] : null });
   });
+}
+accrocherMots();
+{
   const [ct, xt] = toile(1600, 300); ecrire(xt, "Vos mots, vos souvenirs", 800, 30, { taille: 170, style: "italic", align: "center", couleur: ENCRE, largeur: 1600 });
   const t = plan(2.5, 2.5 * 300 / 1600, texture(ct), { transparent: true, depthWrite: false }); t.position.set(PIECE.x0 + .003, 2.5, .3); t.rotation.y = Math.PI / 2; scene.add(t);
 }
@@ -289,6 +296,26 @@ function allerLivre(n = 2) {
   if (occupe()) return; quitterSaPlace(); finirFermeture(); journal = livre; const s = Math.floor(n / 2); cote = n % 2; vue = vueJournal(s); changer("journal"); const pas = livre.tourner(s);
   voler(cadrer(vue), 2100, () => { majBoutons(); prevoir(); aider(!MESSAGES.length ? "Le livre attend votre mot" : n < pageMot(0) ? "Touchez un nom, ou tournez les pages" : etroit ? "Glissez pour tourner la page" : "Les flèches tournent les pages"); }, pas && (e => pas(Math.max(0, Math.min(1, (e - .3) / .7))))); majBoutons(s);
 }
+/* Laisser un mot : le livre s'ouvre à sa page blanche, et une feuille s'en soulève pour qu'on y écrive (plume.js) */
+function ecrireUnMot() {
+  if (occupe() || plumeOuverte()) return; const n = pageAEcrire();
+  if (mode === "doc") { if (doc.volet) doc.volet.but = 0; document.body.classList.remove("seul"); $("lecture").innerHTML = ""; doc = null; }      // on vient du téléphone
+  if (journal === livre && mode === "journal") allerPage(n); else allerLivre(n);
+  const ouvrir = () => { if (journal === livre && mode === "journal") ouvrirPlume(surEcran(n % 2 ? livre.droite : livre.gauche), { envoye: recevoirMot, ferme: rangerPlume }); };
+  if (vol) { const { fin } = vol; vol.fin = () => { fin?.(); ouvrir(); }; } else ouvrir();
+}
+/* Le rectangle qu'une page du livre occupe à l'écran */
+function surEcran(m) {
+  cam.updateMatrixWorld(); m.updateWorldMatrix(true, false); const p = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => { const q = m.localToWorld(new T.Vector3(i * livre.LP / 2, 0, j * livre.HP / 2)).project(cam); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H]; }), x = p.map(q => q[0]), y = p.map(q => q[1]);
+  return { left: Math.min(...x), top: Math.min(...y), width: Math.max(...x) - Math.min(...x), height: Math.max(...y) - Math.min(...y) };
+}
+/* Le mot envoyé s'écrit aussitôt sur sa page du livre, au mur et dans le téléphone */
+let motRecu = false, aRecharger = false;
+function recevoirMot(m) {
+  ajouterMessage(m); motRecu = true; composerLivre(); const n = pageMot(MESSAGES.length - 1); cote = n % 2; livre.renouveler(Math.floor(n / 2)); vue = vueJournal(); placer(cadrer(vue)); majBoutons();
+  accrocherMots(); telephone();
+}
+function rangerPlume() { if (aRecharger) return location.reload(); if (motRecu) aider("Merci. Votre mot est dans le livre", 9000); motRecu = false; }
 function quitterLivre() { if (journal !== livre) return; journal = surBureau; const pas = livre.tourner(0); if (pas) { fermeture = { pas, t: 0 }; if (doux.matches) finirFermeture(); } }
 function finirFermeture() { fermeture?.pas(1); fermeture = null; }
 function refermerLivre(dt) { if (!fermeture) return; fermeture.t += dt / 1.1; if (fermeture.t >= 1) finirFermeture(); else fermeture.pas(fermeture.t); }
@@ -480,7 +507,7 @@ function place(z) {
 const papierEntier = z => { const m = [journal.gauche, journal.droite].find(m => m.visible && m.userData.page?.zones.some(q => meme(q, z))) || feuilleDiscours, c = m.getWorldPosition(new T.Vector3()), k = lecture.moi ? lecture.echelle : 1; c.y += k < 1 ? .02 : .002; return { c: c.toArray(), h: m === feuilleDiscours ? FEUILLE.h : journal.HP * .96 * k, l: journal.LP * k, a: vue?.a || 0, p: k < 1 ? lecture.p : -84 * rad }; };
 function faire(z, pt) {
   if (z.act === "histoire") { tournerVers(1, etroit ? 0 : 1); }
-  else if (z.act === "discours") allerFeuille(); else if (z.act === "mur") allerMur(); else if (z.act === "livre") allerLivre(); else if (z.act === "ecrire") location.href = ECRIRE.href; else if (z.act === "pageMot") allerPage(pageMot(z.i)); else if (z.act === "lireMotLivre") ouvrirDoc(MESSAGES.map(motEcrit), z.i, papierEntier(z)); else if (z.act === "photosMot") { const m = MESSAGES[z.i]; ouvrirDoc(photosDe(m).map(photoDe(m)), 0, papierEntier(z)); } else if (z.act === "accueil") tournerVers(0);
+  else if (z.act === "discours") allerFeuille(); else if (z.act === "mur") allerMur(); else if (z.act === "livre") allerLivre(); else if (z.act === "ecrire") ecrireUnMot(); else if (z.act === "pageMot") allerPage(pageMot(z.i)); else if (z.act === "lireMotLivre") ouvrirDoc(MESSAGES.map(motEcrit), z.i, papierEntier(z)); else if (z.act === "photosMot") { const m = MESSAGES[z.i]; ouvrirDoc(photosDe(m).map(photoDe(m)), 0, papierEntier(z)); } else if (z.act === "accueil") tournerVers(0);
   else if (z.act === "contact") lire(`<h2>Contact</h2><p>Pour écrire à Sébastien, passez par la page Contact du site.</p><a class="grandlien" href="contact.html">Ouvrir la page Contact</a>`);
   else if (z.act === "chapitre") allerPage(pageChapitre(z.i)); else if (z.act === "sommaire") tournerVers(1, 0); else if (z.act === "recit") { const r = journal.page(3).rouleau; ouvrirDoc([recitDoc(r)], 0, papierEntier(z)); }
   else if (z.act === "photo") ouvrirDoc(CHAPITRES[z.i].photos.map(p => ({ src: p.src, titre: p.legende, note: [p.annee, p.credit].filter(Boolean).join(", ") })), z.k, place(z));
@@ -497,7 +524,9 @@ const rayon = new T.Raycaster(), solPlan = new T.Plane(new T.Vector3(0, 1, 0), 0
 const viserEcran = (x, y) => rayon.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), cam);
 function sous(x, y) { viserEcran(x, y); const ici = dansCuisine(), tous = rayon.intersectObjects(cibles.filter(c => c.mesh.visible && !(lecture.moi && c.voile) && !((c.voile || c.efface)?.value > .3) && (ici ? c.cuisine || c.mesh.position.z === PORTE.z - .06 : !c.cuisine)).map(c => c.mesh), false).map(t => ({ ...t, cible: cibles.find(c => c.mesh === t.object) })); /* Le journal qu'il tient passe avant lui */ return tous[0]?.cible.voile && tous.find(t => t.cible.mains) || tous[0]; }
 function toucher(x, y) {
-  if (occupe()) return; if (mode === "doc") return toucherDoc(x, y); const t = sous(x, y);
+  if (occupe()) return; if (mode === "doc") return toucherDoc(x, y);
+  const plein = etiquetteSous(x, y); if (plein?.b.classList.contains("ecrire")) { appris = true; cacherRonds(); return plein.act(); }      // posée sur le livre, qu'elle cache : elle passe avant lui
+  const t = sous(x, y);
   if (t && !(mode === "libre" && t.distance > 7)) { appris = true; cacherRonds(); return t.cible.act(t.uv); }
   const e = etiquetteSous(x, y); if (e) { cacherRonds(); return e.act(); }
   /* Toucher à côté de ce qu'on regarde : on recule. Pas au mur des mots ni au digicode, où l'on vise de petites choses */
@@ -593,7 +622,7 @@ canvas.addEventListener("wheel", e => {
 /* Safari sur Mac annonce le pincement du pavé tactile par ses propres événements ; sur iPhone et iPad, les doigts sont déjà suivis plus haut */
 let ecartement = 0;
 for (const g of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(g, e => {
-  if (e.target.closest?.("#panneau")) return; e.preventDefault();
+  if (e.target.closest?.("#panneau, #plume")) return; e.preventDefault();
   if (g === "gesturestart") { ecartement = e.target === canvas && !doigts.size ? 1 : 0; if (ecartement) { finirVisite(); debuterGeste(); } }
   else if (ecartement && g === "gesturechange") { pincer(e.scale / ecartement, e.clientX, e.clientY); ecartement = e.scale; }
   else if (ecartement) { ecartement = 0; finirGeste(); }
@@ -629,6 +658,7 @@ const arreter = () => { touches.clear(); baton = { x: 0, y: 0 }; };
   const fin = e => { if (e.pointerId === id) { id = null; baton = { x: 0, y: 0 }; r.style.transform = ""; } }; m.addEventListener("pointerup", fin); m.addEventListener("pointercancel", fin); m.addEventListener("lostpointercapture", fin);
 }
 addEventListener("keydown", e => {
+  if (plumeOuverte()) return;
   if (!$("panneau").hidden) { if (e.key === "Escape") fermer(); else if (e.key === "Tab") { const f = [...$("panneau").querySelectorAll("button, a")], k = f.indexOf(document.activeElement); if (e.shiftKey ? k <= 0 : k === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0]?.focus(); } } return; }
   if (mode === "doc") { if (e.key === "Escape") fermerDoc(); else if (e.key === "ArrowRight") feuilleter(1); else if (e.key === "ArrowLeft") feuilleter(-1); else if (["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(e.key) && doc.rouleau) { e.preventDefault(); const h = doc.rouleau[0].r[3] * (e.key.startsWith("Page") ? .8 : .12); elan = { r: doc.rouleau[0], v: (e.key.endsWith("Down") ? 1 : -1) * h * .0032 }; demander(); } return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -654,13 +684,15 @@ const motEcrit = m => ({ de: m, texte: `<p>${esc(m.texte).replace(/\n+/g, "<br>"
 function ouvrirPhotos(d) { const { avant } = doc, parent = doc, { mot } = d, { c, l, h, a, p } = d.c ? d : doc.cadre; doc = { parent, liste: d.photos.map(src => ({ ...photoDe(d.de || mot.m)(src), mot })), ou: { c: d.c ? [c[0] + .03, c[1], c[2]] : [c[0], c[1] + .01, c[2]], l, h, a, p }, i: 0, avant, vu: -1 }; montrer(0); }
 $("fermer").onclick = fermer; $("contenu").addEventListener("click", e => { if (e.target === $("contenu")) fermer(); });
 $("refermer").onclick = fermerDoc;
+/* Sans ce script, ces liens mènent au formulaire du site classique */
+for (const id of ["ecrire", "lien"]) $(id).addEventListener("click", e => { if ($(id).getAttribute("href") !== ECRIRE.href) return; e.preventDefault(); ecrireUnMot(); });
 $("accueil").onclick = revenir; $("passer").onclick = ouvrirLeJournal;
 $("lireavec").onclick = prendreSaPlace; $("cle").onclick = () => { if (!occupe()) allerCuisine(); };
 $("prec").onclick = () => feuilleter(-1); $("suiv").onclick = () => feuilleter(1);
 
 /* ---------- Étiquettes qui flottent au-dessus des objets, quand on se promène ----------
-   Elles laissent passer le doigt : un objet qui se trouve derrière passe avant elles (toucher). Au clavier, ce sont des boutons. */
-const REPERES = [["Le journal", [0, .98, -2.43], allerJournal, [0, BUREAU.y, -2.43 + surBureau.HP / 2]], ["Discours d'adieu", [FEUILLE.x + .05, .9, FEUILLE.z + .1], allerFeuille, [FEUILLE.x + .01, BUREAU.y, FEUILLE.z + FEUILLE.h / 2]], ["✎ Laisser un mot", [LIVRE.x, .92, LIVRE.z], () => allerLivre(etroit ? 3 : 2), [LIVRE.x, BUREAU.y, LIVRE.z + .1]], ["Mots et souvenirs", [PIECE.x0 + .05, .78, 1.95], () => allerMur(), [PIECE.x0 + .05, .82, .3]]].map(([nom, p, act, devant]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.nom = b.textContent = nom; b.classList.toggle("ecrire", nom[0] === "✎"); b.onclick = () => { if (!occupe()) act(); }; $("reperes").append(b); return { b, act, p: new T.Vector3(...p), devant: devant && new T.Vector3(...devant) }; });
+   Elles laissent passer le doigt : un objet qui se trouve derrière passe avant elles, sauf « Laisser un mot » (toucher). Au clavier, ce sont des boutons. */
+const REPERES = [["Le journal", [0, .98, -2.43], allerJournal, [0, BUREAU.y, -2.43 + surBureau.HP / 2]], ["Discours d'adieu", [FEUILLE.x + .05, .9, FEUILLE.z + .1], allerFeuille, [FEUILLE.x + .01, BUREAU.y, FEUILLE.z + FEUILLE.h / 2]], ["✎ Laisser un mot", [LIVRE.x, .92, LIVRE.z], ecrireUnMot, [LIVRE.x, BUREAU.y, LIVRE.z + .1]], ["Mots et souvenirs", [PIECE.x0 + .05, .78, 1.95], () => allerMur(), [PIECE.x0 + .05, .82, .3]]].map(([nom, p, act, devant]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.nom = b.textContent = nom; b.classList.toggle("ecrire", nom[0] === "✎"); b.onclick = () => { if (!occupe()) act(); }; $("reperes").append(b); return { b, act, p: new T.Vector3(...p), devant: devant && new T.Vector3(...devant) }; });
 const tmp = new T.Vector3();
 const etiquetteSous = (x, y) => mode !== "libre" || $("reperes").classList.contains("loin") ? null : REPERES.find(({ b }) => { const r = b.getBoundingClientRect(); return x > r.left && x < r.right && y > r.top && y < r.bottom; });
 function reperes() {
@@ -698,7 +730,7 @@ function boucle(t) {
   rendu.render(scene, cam); if (mode === "libre") reperes(); montrerJournal(); if (ronds.length) placerRonds();
 }
 addEventListener("resize", taille); addEventListener("pageshow", taille); new ResizeObserver(() => { const avant = mesure; taille(); if (mesure !== avant) rendu.render(scene, cam); }).observe(rendu.domElement); document.addEventListener("visibilitychange", demander);
-canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); location.reload(); });
+canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); if (plumeOuverte()) aRecharger = true; else location.reload(); });
 taille();
 /* La visite attend Thinh et les images, quelques secondes au plus ; sans animations, on arrive directement au bureau */
 if (doux.matches) { placer(devantBureau()); changer("libre"); setTimeout(inviter); }

@@ -235,6 +235,8 @@ export class Journal {
     if (f.images?.length) Promise.all(f.images.map(image)).then(l => { if (!c.width) return; const t = new Map(f.images.map((s, i) => [s, l[i]])); peindre(s => t.get(s)); });
     return p;
   }
+  /* Les pages ont changé (un mot ajouté au livre d'or) : on les redessine, ouvert à la double page s */
+  renouveler(s) { this.nb = this.pages.length - 1; this.maxS = this.nb / 2; const vieilles = [...this.memoire.values()]; this.memoire.clear(); this.montrer(s); for (const v of vieilles) { v.tex.dispose(); v.tex.image.width = 0; } }
   poser(m, n) { const p = this.page(n); m.visible = !!p; if (p) { m.material.map = p.tex; m.material.needsUpdate = true; } m.userData.page = p; if (m === this.gauche && this.marque) this.placerMarque(); }
   epaisseurs(s) { const t = this.mains ? .0012 : this.livre ? this.livre.epaisseur : .013, d = Math.max(.0004, t * (1 - s / this.maxS)), g = Math.max(.0004, t * s / this.maxS); return [g, d]; }
   montrer(s) {
