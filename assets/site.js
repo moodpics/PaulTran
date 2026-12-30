@@ -92,9 +92,7 @@ function contenuPostit(m) {
     <div class="postit-texte">${paragraphes(m.texte || "")}</div>
     <div class="postit-pied"><strong>${signature(m)}</strong>${m.lien ? `<span>${echapper(m.lien)}</span>` : ""}${rencontre(m) ? `<span>${rencontre(m)}</span>` : ""}<span class="postit-date">${dateFr(m.date)}</span></div>`;
 }
-/* Messages en ligne (Firestore, API REST) */
-const FIRESTORE = () => `https://firestore.googleapis.com/v1/projects/${CONFIG.firebaseProjet}/databases/(default)/documents/messages`;
-const firebaseActif = () => !!(CONFIG.firebaseCle && CONFIG.firebaseProjet);
+/* Messages en ligne (Firestore, API REST) ; l'écriture et l'envoi des fichiers sont dans envoi.js */
 async function lireMessagesEnLigne() {
   if (!firebaseActif()) return [];
   const liste = [];
@@ -111,25 +109,6 @@ async function lireMessagesEnLigne() {
     jeton = json.nextPageToken || "";
   } while (jeton);
   return liste;
-}
-async function ecrireMessageEnLigne(m) {
-  const fields = {};
-  const toujours = ["prenom", "nom", "texte", "date"];
-  for (const [k, v] of Object.entries(m)) if (v || toujours.includes(k)) fields[k] = { stringValue: v || "" };
-  const poster = f => fetch(`${FIRESTORE()}?key=${CONFIG.firebaseCle}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: f }) });
-  let rep = await poster(fields);
-  if (rep.status === 403 && fields.image && /\s/.test(fields.image.stringValue)) {
-    // Règles Firestore qui n'acceptent qu'une adresse : on garde la première (toutes partent par e-mail)
-    fields.image = { stringValue: fields.image.stringValue.split(/\s+/)[0] };
-    rep = await poster(fields);
-  }
-  if (rep.status === 403 && fields.lien) {
-    // Règles Firestore pas encore à jour pour le champ « lien » : on l'ajoute au texte
-    const f2 = { ...fields }; delete f2.lien;
-    f2.texte = { stringValue: `(${m.lien})\n${m.texte || ""}`.trim() };
-    rep = await poster(f2);
-  }
-  if (!rep.ok) throw new Error(rep.status);
 }
 let MESSAGES_AFFICHES = [];
 async function afficherPostits() {
@@ -210,20 +189,6 @@ function rendrePostits() {
 }
 
 /* ---------- Formulaires (livre d'or, souvenirs) ---------- */
-async function envoyerFichier(fichier) {
-  const fd = new FormData();
-  fd.append("file", fichier);
-  fd.append("upload_preset", CONFIG.cloudinaryPreset);
-  fd.append("folder", "hommage-a-moderer");
-  const rep = await fetch(`https://api.cloudinary.com/v1_1/${CONFIG.cloudinaryCompte}/auto/upload`, { method: "POST", body: fd });
-  if (!rep.ok) throw new Error("fichier");
-  const r = await rep.json();
-  // Version affichable sur le site : photo allégée (HEIC converti), ou 1re page d'un PDF en image
-  const pdf = r.format === "pdf";
-  const affichage = r.secure_url.replace("/upload/", pdf ? "/upload/pg_1,f_jpg,q_auto,w_1400/" : "/upload/f_jpg,q_auto,w_1600/")
-    .replace(/\.[a-z0-9]+$/i, ".jpg");
-  return { original: r.secure_url, affichage };
-}
 /* Lien vers le PDF d'origine quand la photo affichée est la 1re page d'un PDF */
 const lienPdf = url => /\/upload\/pg_1,f_jpg[^/]*\//.test(url || "") ? url.replace(/\/upload\/pg_1,f_jpg[^/]*\//, "/upload/").replace(/\.jpg$/i, ".pdf") : "";
 
@@ -277,22 +242,10 @@ function brancherFormulaires() {
         const donnees = new FormData(form);
         donnees.delete("fichier");
         donnees.append("type", form.dataset.type);
-        const affichages = [];
-        for (let i = 0; i < fichiers.length; i++) {
-          retour.textContent = fichiers.length > 1 ? tr(`Envoi des fichiers… ${i + 1}/${fichiers.length}`, `Sending files… ${i + 1}/${fichiers.length}`) : tr("Envoi du fichier…", "Sending the file…");
-          const env = await envoyerFichier(fichiers[i]);
-          donnees.append("fichier_joint", env.original); affichages.push(env.affichage);
-        }
-        const affichageFichier = affichages.join(" ");
+        const affichages = await envoyerFichiers(fichiers, donnees, t => { retour.textContent = t; });
         retour.textContent = tr("Envoi…", "Sending…");
         if (firebaseActif()) {
-          const v = n => (donnees.get(n) || "").toString().trim();
-          await ecrireMessageEnLigne({
-            prenom: v("prenom"), nom: v("nom"), lien: v("lien"), rencontre_date: v("rencontre_date"), rencontre_lieu: v("rencontre_lieu"),
-            texte: v("message"), image: affichageFichier, date: new Date().toISOString().slice(0, 10)
-          });
-          // Copie par e-mail à la famille (sans bloquer si elle échoue)
-          if (CONFIG.adresseFormulaire) fetch(CONFIG.adresseFormulaire, { method: "POST", body: donnees, headers: { "Accept": "application/json" } }).catch(() => {});
+          await publierMot(donnees, affichages);
           form.reset(); if (apercu) { apercu.innerHTML = ""; apercu.hidden = true; }
           retour.textContent = tr("Merci. Votre message est en ligne.", "Thank you. Your message is now online.");
           await afficherPostits();

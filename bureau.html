@@ -8,30 +8,32 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="assets/bureau/univers.css?v=12">
+<link rel="stylesheet" href="assets/bureau/univers.css?v=13">
 <script src="assets/code.js?v=19"></script>
 <script src="assets/langue.js?v=1"></script>
 <script src="assets/contenu.js"></script>
+<script src="assets/envoi.js?v=1"></script>
 <!-- Augmenter ces numéros à chaque changement d'un fichier de assets/bureau/ -->
 <script type="importmap">
 { "imports": {
-  "./assets/bureau/chat.js": "./assets/bureau/chat.js?v=32",
-  "./assets/bureau/contenu.js": "./assets/bureau/contenu.js?v=32",
-  "./assets/bureau/crayon.js": "./assets/bureau/crayon.js?v=32",
-  "./assets/bureau/cuisine.js": "./assets/bureau/cuisine.js?v=32",
-  "./assets/bureau/dessin.js": "./assets/bureau/dessin.js?v=32",
-  "./assets/bureau/journal.js": "./assets/bureau/journal.js?v=32",
-  "./assets/bureau/lecture.js": "./assets/bureau/lecture.js?v=32",
-  "./assets/bureau/livre.js": "./assets/bureau/livre.js?v=32",
-  "./assets/bureau/lumieres.js": "./assets/bureau/lumieres.js?v=32",
-  "./assets/bureau/messages.js": "./assets/bureau/messages.js?v=32",
-  "./assets/bureau/musique.js": "./assets/bureau/musique.js?v=32",
-  "./assets/bureau/thinh.js": "./assets/bureau/thinh.js?v=32",
-  "./assets/bureau/objets.js": "./assets/bureau/objets.js?v=32",
-  "./assets/bureau/piece.js": "./assets/bureau/piece.js?v=32",
-  "./assets/bureau/rouleau.js": "./assets/bureau/rouleau.js?v=32",
-  "./assets/bureau/serrure.js": "./assets/bureau/serrure.js?v=32",
-  "./assets/bureau/univers.js": "./assets/bureau/univers.js?v=32",
+  "./assets/bureau/chat.js": "./assets/bureau/chat.js?v=33",
+  "./assets/bureau/contenu.js": "./assets/bureau/contenu.js?v=33",
+  "./assets/bureau/crayon.js": "./assets/bureau/crayon.js?v=33",
+  "./assets/bureau/cuisine.js": "./assets/bureau/cuisine.js?v=33",
+  "./assets/bureau/dessin.js": "./assets/bureau/dessin.js?v=33",
+  "./assets/bureau/journal.js": "./assets/bureau/journal.js?v=33",
+  "./assets/bureau/lecture.js": "./assets/bureau/lecture.js?v=33",
+  "./assets/bureau/livre.js": "./assets/bureau/livre.js?v=33",
+  "./assets/bureau/lumieres.js": "./assets/bureau/lumieres.js?v=33",
+  "./assets/bureau/messages.js": "./assets/bureau/messages.js?v=33",
+  "./assets/bureau/musique.js": "./assets/bureau/musique.js?v=33",
+  "./assets/bureau/thinh.js": "./assets/bureau/thinh.js?v=33",
+  "./assets/bureau/objets.js": "./assets/bureau/objets.js?v=33",
+  "./assets/bureau/piece.js": "./assets/bureau/piece.js?v=33",
+  "./assets/bureau/plume.js": "./assets/bureau/plume.js?v=33",
+  "./assets/bureau/rouleau.js": "./assets/bureau/rouleau.js?v=33",
+  "./assets/bureau/serrure.js": "./assets/bureau/serrure.js?v=33",
+  "./assets/bureau/univers.js": "./assets/bureau/univers.js?v=33",
   "./assets/bureau/three.module.min.js": "./assets/bureau/three.module.min.js?v=7"
 } }
 </script>
@@ -68,6 +70,33 @@
 <div id="panneau" role="dialog" aria-modal="true" aria-label="Lecture" hidden>
   <button type="button" id="fermer">✕ Fermer</button>
   <div id="contenu"></div>
+</div>
+<div id="plume" role="dialog" aria-modal="true" aria-labelledby="plume-titre" hidden>
+  <div id="feuille" tabindex="-1">
+    <button type="button" id="plume-fermer" data-en="✕ Close">✕ Fermer</button>
+    <form id="mot" novalidate>
+      <h2 id="plume-titre" data-en="Your message">Votre mot</h2>
+      <textarea name="message" rows="4" maxlength="5900" aria-labelledby="plume-titre" placeholder="Un souvenir, une anecdote, quelques mots…" data-en-placeholder="A memory, a story, a few words…"></textarea>
+      <div id="plume-photos" hidden></div>
+      <button type="button" id="plume-ajouter" data-en="＋ Add photos or a document">＋ Ajouter des photos ou un document</button>
+      <input id="plume-fichier" type="file" accept="image/*,application/pdf" multiple hidden>
+      <div class="deux">
+        <label><span data-en="Your first name">Votre prénom</span><input name="prenom" maxlength="80" autocomplete="given-name"></label>
+        <label><span data-en="Your surname">Votre nom</span><input name="nom" maxlength="80" autocomplete="family-name"></label>
+      </div>
+      <p class="facultatif" data-en="If you wish">Si vous le souhaitez</p>
+      <label><span data-en="Your connection with Paul">Votre lien avec Paul</span><input name="lien" maxlength="80" placeholder="Ami, collègue, neveu…" data-en-placeholder="Friend, colleague, nephew…"></label>
+      <div class="deux">
+        <label><span data-en="Met Thinh in…">Rencontre avec Thinh en…</span><input name="rencontre_date" maxlength="60" placeholder="1985" data-en-placeholder="1985"></label>
+        <label><span data-en="Where?">Où ?</span><input name="rencontre_lieu" maxlength="80" placeholder="Genève" data-en-placeholder="Geneva"></label>
+      </div>
+      <label><span data-en="Your e-mail, never published">Votre e-mail, jamais publié</span><input name="email" type="email" autocomplete="email"></label>
+      <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+      <p id="plume-retour" role="status"></p>
+      <button type="submit" id="plume-envoyer" data-en="Send">Envoyer</button>
+      <p class="note" data-en="Your message will appear in the guestbook straight away.">Votre mot paraîtra aussitôt dans le livre d'or.</p>
+    </form>
+  </div>
 </div>
 <div id="attente">
   <p data-en="The office is on its way…">Le bureau arrive…</p>
