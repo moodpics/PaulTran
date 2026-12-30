@@ -14,7 +14,7 @@ Site statique (HTML, CSS, un peu de JavaScript), sans outil de construction. Il 
 Tout ce qui est surligné en jaune ou marqué [Exemple] est à remplacer avant publication.
 
 ## Version interactive (bureau en 3D)
-`index.html` est l'arrivée, en deux moitiés : à gauche la page d'accueil en petit (version classique, `accueil.html`), à droite son bureau (version interactive, `bureau.html`). Dans les autres pages, « Accueil » mène à `accueil.html`.
+`index.html` est l'arrivée, en deux moitiés : à gauche les deux portraits, le nom et les dates (version classique, `accueil.html`, où se trouvent les chapitres), à droite son bureau (version interactive, `bureau.html`). Dans les autres pages, « Accueil » mène à `accueil.html`.
 - `assets/bureau/` : le code du bureau (three.js, sans outil de construction) et ses images. Photos et archives sont celles du site.
 - `messages.js` lit le Livre d'or en direct, comme `mots-souvenirs.html`.
 - Après un changement dans `assets/contenu.js`, `histoire.html` ou `discours.html` : `node assets/bureau/fabriquer-contenu.mjs`.
