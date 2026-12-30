@@ -187,7 +187,7 @@ function voler(but, duree = 1700, fin, pas) {
   vol = { de, a, t0: performance.now(), duree: duree * LENT, fin, pas, bosse, yeux }; demander();
 }
 function volSuite(t) {
-  const u = Math.max(0, Math.min(1, (t - vol.t0) / vol.duree)), e = u >= 1 ? 1 : lisse(u), { de, a, yeux } = vol, m = k => de[k] + (a[k] - de[k]) * e, q = { x: m("x"), y: m("y") + Math.sin(e * Math.PI) * vol.bosse, z: m("z"), a: m("a"), p: m("p") };
+  const u = Math.max(0, Math.min(1, (t - vol.t0) / vol.duree)), e = u >= 1 ? 1 : vol.vif ? 1 - Math.pow(1 - Math.pow(u, 1.3), 3) : lisse(u), { de, a, yeux } = vol, m = k => de[k] + (a[k] - de[k]) * e, q = { x: m("x"), y: m("y") + Math.sin(e * Math.PI) * vol.bosse, z: m("z"), a: m("a"), p: m("p") };
   if (yeux && e > 0 && e < 1) { const [A, B] = yeux, l = k => A[k] + (B[k] - A[k]) * e; q.p = Math.atan2(l("y") - q.y, Math.hypot(l("x") - q.x, l("z") - q.z)); }
   if (vol.arc) { const b = Math.sin(e * Math.PI), [X, Y, Z] = vol.arc; q.x += X * b; q.y += Y * b; q.z += Z * b; } placer(q); vol.pas?.(e); if (u >= 1) finirVol();
 }
@@ -281,7 +281,7 @@ const eteindreSiSeul = () => { if (!poste) eteindre(); };
 function basculer() { aider(piece.lumieres.basculer() ? "Lumière éteinte : le bureau est en mode nuit" : "Lumière allumée"); if (mode === "libre") majBoutons(); }
 function allerJournal() {
   quitterSaPlace(); quitterLivre(); journalVu = true; vue = vueJournal(); changer(journal.ouvert ? "journal" : "une"); const but = cadrer(vue);
-  voler(but, 1700 + 380 * Math.max(0, Math.hypot(pose.x - but.x, pose.z - but.z) - 1.5));
+  voler(but, 1700 + 380 * Math.max(0, Math.hypot(pose.x - but.x, pose.z - but.z) - 1.5), rappelerRecul);
 }
 /* Le livre d'or s'ouvre pendant qu'on se penche sur lui, à son sommaire ou à la page n ; il se referme quand on s'en va */
 let fermeture = null;
@@ -292,8 +292,8 @@ function allerLivre(n = 2) {
 function quitterLivre() { if (journal !== livre) return; journal = surBureau; const pas = livre.tourner(0); if (pas) { fermeture = { pas, t: 0 }; if (doux.matches) finirFermeture(); } }
 function finirFermeture() { fermeture?.pas(1); fermeture = null; }
 function refermerLivre(dt) { if (!fermeture) return; fermeture.t += dt / 1.1; if (fermeture.t >= 1) finirFermeture(); else fermeture.pas(fermeture.t); }
-function allerFeuille() { vue = vueFeuille(); changer("feuille"); voler(cadrer(vue), mode === "libre" ? 1700 : 1200); }
-function allerObjet(o) { vue = vueObjet(o); Object.assign(ronde, { u: 0, v: 0, main: 0, repos: .6 }); changer("objet"); voler(cadrer(vue), 1400, () => { if (o.radio) ecouter(o.radio); else aider(o.digicode ? conseilDigicode() : o.tour ? "Glissez pour tourner autour de lui" : o.nom, o.digicode ? 9000 : undefined); }); if (!o.radio && !poste) eteindre(); }
+function allerFeuille() { vue = vueFeuille(); changer("feuille"); voler(cadrer(vue), mode === "libre" ? 1700 : 1200, rappelerRecul); }
+function allerObjet(o) { vue = vueObjet(o); Object.assign(ronde, { u: 0, v: 0, main: 0, repos: .6 }); changer("objet"); voler(cadrer(vue), 1400, () => { if (o.radio) ecouter(o.radio); else aider(o.digicode ? conseilDigicode() : o.tour ? "Glissez pour tourner autour de lui" : avecRecul(o.nom), o.digicode ? 9000 : undefined); }); if (!o.radio && !poste) eteindre(); }
 /* Sortir d'un élément : on se retrouve debout, juste un peu en retrait de lui et tourné vers lui */
 function retrait({ c: [x, y, z], a }) {
   const loin = Math.max(.95, Math.hypot(pose.x - x, pose.z - z) + .4), pas = [...Array(30).keys()].map(i => loin + i * .1).concat([...Array(30).keys()].map(i => loin - i * .1).filter(d => d > .4));
@@ -353,6 +353,10 @@ function eteindre() { poste = null; $("radio").hidden = true; $("lecteur").repla
 $("eteindre").onclick = eteindre;
 const conseiller = () => aider(matchMedia("(pointer: coarse)").matches ? "Poussez le rond pour avancer, glissez ailleurs pour regarder" : "Flèches pour avancer, souris pour regarder");
 function aider(t, duree = 6000) { $("aide").textContent = t; $("aide").classList.add("vu"); clearTimeout(minuterieAide); minuterieAide = setTimeout(() => $("aide").classList.remove("vu"), duree); }
+
+/* Tant qu'on n'a pas reculé d'un geste, on le rappelle en arrivant sur un élément */
+const avecRecul = (t = "") => saitReculer ? t : [t, matchMedia("(pointer: coarse)").matches ? "Pincez l'écran pour reculer" : "Pour reculer, pincez le pavé tactile ou appuyez sur la flèche du bas"].filter(Boolean).join(". ");
+const rappelerRecul = () => { if (!saitReculer) aider(avecRecul()); };
 
 function tournerVers(s, c = 1) {
   if (occupe()) return; cacherRonds(); if (relie()) s = Math.max(1, Math.min(journal.maxS - 1, s)); if (s === journal.ouvert) { if (cote !== c) { cote = c; vue = vueJournal(); voler(cadrer(vue), 450, prevoir); majBoutons(); } return; }
@@ -496,6 +500,8 @@ function toucher(x, y) {
   if (occupe()) return; if (mode === "doc") return toucherDoc(x, y); const t = sous(x, y);
   if (t && !(mode === "libre" && t.distance > 7)) { appris = true; cacherRonds(); return t.cible.act(t.uv); }
   const e = etiquetteSous(x, y); if (e) { cacherRonds(); return e.act(); }
+  /* Toucher à côté de ce qu'on regarde : on recule. Pas au mur des mots ni au digicode, où l'on vise de petites choses */
+  if (["objet", "feuille", "une", "journal"].includes(mode) && !vue.o?.digicode) return sortirVite();
   if (mode === "libre") { const p = rayon.ray.intersectPlane(solPlan, new T.Vector3()); if (p && rayon.ray.origin.distanceTo(p) < 8 && libre(p.x, p.z) && dansCuisine(p) === dansCuisine()) assis = false, voler({ ...pose, y: HAUT, x: p.x, z: p.z }, 600 + 480 * Math.hypot(p.x - pose.x, p.z - pose.z)); }
 }
 
@@ -503,12 +509,31 @@ function toucher(x, y) {
 const doigts = new Map(); let depart = null;
 const borneVue = () => { const m = 1 - 1 / vue.zoom; vue.ox = Math.max(-vue.l / 2 * m, Math.min(vue.l / 2 * m, vue.ox)); vue.oy = Math.max(-vue.h / 2 * m, Math.min(vue.h / 2 * m, vue.oy)); };
 const parPixel = () => 2 * (vue.d0 / vue.zoom) * Math.tan(cam.fov * rad / 2) / H;
-/* Dézoomer alors que l'élément tient déjà en entier : on en sort. Un geste qui finit de dézoomer une image ne fait pas sortir. */
-const serre = { k: 1, t: 0, zoom: false };
+/* Un pincement, du premier au dernier mouvement des doigts (ou de la molette). On suit l'écartement total depuis le début :
+   le tremblement des doigts ne compte pas. Dézoomer quand l'élément tient déjà en entier l'éloigne sous les doigts, puis on
+   en sort ; si on lâche avant, il revient. Un geste qui a d'abord grossi, ou qui finit de dézoomer une image, ne fait pas
+   sortir. Un geste ne fait sortir qu'une fois. */
+const SORTIE = .86; let geste = null, finRoue;
+function debuterGeste() { const z = vue?.zoom || 1; geste = { z, haut: z, fait: false }; }
+function finirGeste() { clearTimeout(finRoue); geste = null; if (vue && !vol && vue.zoom < 1) { vue.zoom = 1; vue.ox = vue.oy = 0; glisser(cadrer(vue)); } }
+/* La molette et le pavé tactile ne disent pas quand on lâche : c'est fini quand plus rien n'arrive */
+const garderGeste = () => { clearTimeout(finRoue); finRoue = setTimeout(finirGeste, 350); };
+/* L'arrivée sur un élément se termine très doucement : on peut déjà pincer pendant ses derniers instants, sans à-coup */
+function saisir() { if (!vol) return !enAttente; if (performance.now() - vol.t0 < vol.duree * .72) return false; const { a, fin, pas } = vol; vol = null; pas?.(1); fin?.(); if (!vol) glisser(a); return !vol; }
+function pincer(f, x, y) {
+  if (!geste) debuterGeste(); if (geste.fait) return;
+  if (promene()) { if (vol) return; if (assis) { if ((geste.z *= f) < SORTIE) { geste.fait = true; seLever(); } return; } return louper(f, x, y); }
+  if (lisible() && saisir()) zoomer(f, x, y);
+}
+/* Sortir d'un geste : le mouvement part tout de suite, dans l'élan des doigts */
+let saitReculer = false;
+function sortirVite() { if (occupe()) return; saitReculer = true; reculer(); if (vol && !vol.arc) vol.vif = true; }
 function zoomer(f, x = W / 2, y = H / 2) {
-  const t = performance.now(); if (t - serre.t > 260) serre.zoom = false; if (t - serre.t > 700) serre.k = 1; serre.t = t;
-  if (vue.zoom <= 1.001 && f < 1) { if (!serre.zoom && (serre.k *= f) < .84) { serre.k = 1; reculer(); } return; }
-  serre.k = 1; serre.zoom = true; const av = parPixel(), z = Math.min(4, Math.max(1, vue.zoom * f)); vue.zoom = z; const ap = parPixel(); vue.ox += (x - W / 2) * (av - ap); vue.oy -= (y - H / 2) * (av - ap); borneVue(); glisser(cadrer(vue)); }
+  const g = geste; g.z = Math.min(4, g.z * f); g.haut = Math.max(g.haut, g.z); const sort = g.haut <= 1.15; if (!sort) g.z = Math.max(1, g.z);
+  if (g.z < SORTIE) { g.fait = true; return sortirVite(); }
+  if (cadreSite) return;      // le vrai site est posé sur l'écran : l'image ne doit pas bouger dessous
+  const av = parPixel(); vue.zoom = g.z; if (vue.zoom <= 1) vue.ox = vue.oy = 0; else { const ap = parPixel(); vue.ox += (x - W / 2) * (av - ap); vue.oy -= (y - H / 2) * (av - ap); borneVue(); } glisser(cadrer(vue));
+}
 /* Quand on se promène, pincer agit comme une longue-vue : l'image grossit autour des doigts, sans bouger les pieds */
 let loupe = 1; const promene = () => mode === "libre";
 const grossir = v => { loupe = v; cam.zoom = v; cam.updateProjectionMatrix(); demander(); };
@@ -519,16 +544,16 @@ function louper(f, x = W / 2, y = H / 2) {
   if (cible) { cible.a += da; cible.p = borne(cible.p); } placer({ ...pose, a: pose.a + da, p: borne(pose.p) });
 }
 const lisible = () => vue && (["journal", "feuille", "objet", "doc", "mur"].includes(vue.type));
-canvas.addEventListener("pointerdown", e => { const arret = !!visite; finirVisite(); canvas.setPointerCapture(e.pointerId); doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (doigts.size === 1) elan = null, depart = { x: e.clientX, y: e.clientY, t: performance.now(), bouge: false, r: rouleauSous(e.clientX, e.clientY), v: 0, arret }; else if (depart) depart.bouge = depart.deux = true; });
+canvas.addEventListener("pointerdown", e => { const arret = !!visite; finirVisite(); canvas.setPointerCapture(e.pointerId); doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (doigts.size === 1) elan = null, depart = { x: e.clientX, y: e.clientY, t: performance.now(), bouge: false, r: rouleauSous(e.clientX, e.clientY), v: 0, arret }; else if (depart) depart.bouge = depart.deux = true; if (doigts.size === 2) debuterGeste(); });
 canvas.addEventListener("pointermove", e => {
   const d = doigts.get(e.pointerId);
   if (!d) { if (e.pointerType === "mouse" && !vol && !visite) canvas.classList.toggle("sur", !!(sous(e.clientX, e.clientY) || etiquetteSous(e.clientX, e.clientY))); return; }
   const dx = e.clientX - d.x, dy = e.clientY - d.y; if (depart && Math.hypot(e.clientX - depart.x, e.clientY - depart.y) > 9) depart.bouge = true;
-  if (doigts.size === 2 && (lisible() || promene()) && !vol) { const [a, b] = [...doigts.values()], av = Math.hypot(a.x - b.x, a.y - b.y) || 1; d.x = e.clientX; d.y = e.clientY; (promene() ? louper : zoomer)((Math.hypot(a.x - b.x, a.y - b.y) || 1) / av, (a.x + b.x) / 2, (a.y + b.y) / 2); return; }
+  if (doigts.size === 2) { const [a, b] = [...doigts.values()], av = Math.hypot(a.x - b.x, a.y - b.y) || 1; d.x = e.clientX; d.y = e.clientY; pincer((Math.hypot(a.x - b.x, a.y - b.y) || 1) / av, (a.x + b.x) / 2, (a.y + b.y) / 2); return; }
   d.x = e.clientX; d.y = e.clientY; if (!depart?.bouge || doigts.size > 1) return; canvas.classList.add("tire");
   if (depart.axe == null) depart.axe = Math.abs(e.clientY - depart.y) > Math.abs(e.clientX - depart.x) ? "y" : "x";
   if (depart.r && depart.axe === "y" && !(mode === "mur" && vue.zoom > 1.02)) { const [r, k] = depart.r, pas = -dy * metreParPixel() * k, t = performance.now(); if (r.defiler(pas)) depart.lu = true; depart.v = .6 * depart.v + .4 * pas / Math.max(4, t - (depart.tp || t - 16)); depart.tp = t; return; }
-  if (mode === "libre") { if (vol) return presser(); const c = cible || pose; glisser({ ...pose, a: c.a + dx * .0042 / loupe, p: Math.max(-1.25, Math.min(1.1, c.p + dy * .0036 / loupe)) }); }
+  if (mode === "libre") { if (vol) return depart.deux ? undefined : presser(); const c = cible || pose; glisser({ ...pose, a: c.a + dx * .0042 / loupe, p: Math.max(-1.25, Math.min(1.1, c.p + dy * .0036 / loupe)) }); }
   else if (vol) return;
   else if (mode === "mur" && vue.zoom <= 1.02) { const [a, b] = bordMur(); vue = vueMur(Math.max(a, Math.min(b, vue.c[2] + dx * 2 * (pose.x - PIECE.x0) * Math.tan(cam.fov * rad / 2) / H))); glisser(cadrer(vue)); majBoutons2(); }
   else if (mode === "objet" && vue.o.tour && vue.zoom <= 1.02) { ronde.main = Math.max(-2 * vue.o.tour.bras, Math.min(2 * vue.o.tour.bras, ronde.main - dx * .006)); demander(); }
@@ -540,7 +565,8 @@ const metreParPixel = () => mode === "mur" ? 2 * (pose.x - PIECE.x0) * Math.tan(
 function rouleauSous(x, y) { if (mode === "doc" && vol) return doc.rouleau?.[0].max ? doc.rouleau : null; if (mode === "doc") { viserEcran(x, y); return doc.rouleau?.[0].max && rayon.intersectObject(doc.mesh, false)[0] ? doc.rouleau : null; } const r = vol ? null : sous(x, y)?.cible.rouleau?.(); return r && r[0].max ? r : null; }
 const majBoutons2 = () => { const [a, b] = bordMur(); $("prec").disabled = vue.c[2] > b - .1; $("suiv").disabled = vue.c[2] < a + .1; };
 function lever(e) {
-  if (!doigts.delete(e.pointerId) || doigts.size || !depart) return; canvas.classList.remove("tire"); const d = depart; depart = null; if (e.type !== "pointerup") return;
+  const deux = doigts.size === 2; if (!doigts.delete(e.pointerId)) return; if (deux) finirGeste();
+  if (doigts.size || !depart) return; canvas.classList.remove("tire"); const d = depart; depart = null; if (e.type !== "pointerup") return;
   if (!d.bouge) return d.arret ? undefined : toucher(e.clientX, e.clientY);
   if (d.lu) { if (performance.now() - d.tp < 80 && !doux.matches) { elan = { r: d.r[0], v: d.v }; demander(); } return; }
   const dx = e.clientX - d.x, dy = e.clientY - d.y;
@@ -553,18 +579,25 @@ canvas.addEventListener("pointerup", lever); canvas.addEventListener("pointercan
 let pageTournee = 0, molette = { t: 0, cumul: 0, bloque: false, texte: false };
 canvas.addEventListener("wheel", e => {
   e.preventDefault(); finirVisite(); const t = performance.now(), repos = t - molette.t > 220, dy = e.deltaY * (e.deltaMode === 1 ? 32 : 1); if (repos) molette = { t, cumul: 0, bloque: false, texte: false }; molette.t = t;
+  if (e.ctrlKey) { garderGeste(); return pincer(Math.exp(-dy * .01), e.clientX, e.clientY); }
   if (vol && !(mode === "doc" && doc.rouleau)) { molette.bloque = true; return; }
-  if (e.ctrlKey && (lisible() || promene())) return (promene() ? louper : zoomer)(Math.exp(-dy * .01), e.clientX, e.clientY);
   const r = rouleauSous(e.clientX, e.clientY);
   if (r && vue.type !== "objet" && !molette.bloque) { if (r[0].defiler(dy * metreParPixel() * r[1])) { molette.texte = true; return; } }
   if (molette.texte || molette.bloque) return;       // arrivé au bout du texte : il faut relancer la molette pour continuer
   if (mode === "mur") { const [a, b] = bordMur(); vue = vueMur(Math.max(a, Math.min(b, vue.c[2] - dy * .0016))); glisser(cadrer(vue)); majBoutons2(); }
   else if (mode === "journal" || mode === "une") {
     if (vue.zoom > 1.02) { vue.oy -= dy * parPixel(); borneVue(); return glisser(cadrer(vue)); }
-    molette.cumul += dy; if (Math.abs(molette.cumul) > 60 && t - pageTournee > 700) { pageTournee = t; const s = Math.sign(molette.cumul); molette.cumul = 0; molette.bloque = true; if (mode === "journal") feuilleter(s); else if (s > 0) tournerVers(1, etroit ? 0 : 1); }
-  } else if (lisible() && !doc?.rouleau) zoomer(Math.exp(-dy * .0016), e.clientX, e.clientY); else if (mode === "libre") elanMarche.z += Math.max(-1, Math.min(1, -dy * .01)) * .9, demander();
+    molette.cumul += dy; if (Math.abs(molette.cumul) > 60 && t - pageTournee > 700) { pageTournee = t; const s = Math.sign(molette.cumul); molette.cumul = 0; molette.bloque = true; if (mode === "journal") feuilleter(s); else if (s > 0) tournerVers(1, etroit ? 0 : 1); else sortirVite(); }
+  } else if (lisible() && !doc?.rouleau) garderGeste(), pincer(Math.exp(-dy * .0012), e.clientX, e.clientY); else if (mode === "libre") elanMarche.z += Math.max(-1, Math.min(1, -dy * .01)) * .9, demander();
 }, { passive: false });
-for (const g of ["gesturestart", "gesturechange"]) document.addEventListener(g, e => { if (!e.target.closest?.("#panneau")) e.preventDefault(); });
+/* Safari sur Mac annonce le pincement du pavé tactile par ses propres événements ; sur iPhone et iPad, les doigts sont déjà suivis plus haut */
+let ecartement = 0;
+for (const g of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(g, e => {
+  if (e.target.closest?.("#panneau")) return; e.preventDefault();
+  if (g === "gesturestart") { ecartement = e.target === canvas && !doigts.size ? 1 : 0; if (ecartement) { finirVisite(); debuterGeste(); } }
+  else if (ecartement && g === "gesturechange") { pincer(e.scale / ecartement, e.clientX, e.clientY); ecartement = e.scale; }
+  else if (ecartement) { ecartement = 0; finirGeste(); }
+});
 
 /* ---------- Marcher ---------- */
 const CORPS = .28;
@@ -600,8 +633,9 @@ addEventListener("keydown", e => {
   if (mode === "doc") { if (e.key === "Escape") fermerDoc(); else if (e.key === "ArrowRight") feuilleter(1); else if (e.key === "ArrowLeft") feuilleter(-1); else if (["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(e.key) && doc.rouleau) { e.preventDefault(); const h = doc.rouleau[0].r[3] * (e.key.startsWith("Page") ? .8 : .12); elan = { r: doc.rouleau[0], v: (e.key.endsWith("Down") ? 1 : -1) * h * .0032 }; demander(); } return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (visite && (e.key === "Escape" || TOUCHES[e.code])) finirVisite(); else if (e.key === "Escape") return revenir();
+  if (e.key === "ArrowDown" && ["objet", "feuille", "une", "mur"].includes(mode)) { e.preventDefault(); if (!e.repeat) sortirVite(); return; }
   if (mode === "objet" && vue.o.digicode) { const n = e.key === "Backspace" ? "←" : e.key.toUpperCase(); if (serrure.lettres.includes(n)) { e.preventDefault(); if (!occupe()) taperLettre(n); } return; }
-  if (mode === "libre") { const t = TOUCHES[e.code]; if (t) { e.preventDefault(); presser(); touches.add(t); demander(); } }
+  if (mode === "libre") { const t = TOUCHES[e.code]; if (t) { e.preventDefault(); if (e.repeat && vol?.vif) return; presser(); touches.add(t); demander(); } }
   else if (e.key === "ArrowRight") mode === "une" ? tournerVers(1, etroit ? 0 : 1) : (mode === "journal" || mode === "mur") && feuilleter(1); else if (e.key === "ArrowLeft" && (mode === "journal" || mode === "mur")) feuilleter(-1);
 });
 addEventListener("keyup", e => touches.delete(TOUCHES[e.code])); addEventListener("blur", arreter);
@@ -650,7 +684,7 @@ function boucle(t) {
   if (visite) suivreVisite(dt); if (vol) volSuite(t);
   if (cible && !vol) { const k = 1 - Math.exp(-dt * 6), q = { ...pose }; let reste = 0; for (const n of mode === "libre" ? ["a", "p"] : ["x", "y", "z", "a", "p"]) { q[n] += (cible[n] - q[n]) * k; reste += Math.abs(cible[n] - q[n]); } if (reste < 2e-5) cible = null; placer(q); }
   if (loupe !== 1 && (vol || !promene() || baton.x || baton.y || touches.size)) { const v = 1 + (loupe - 1) * Math.exp(-dt * 5); grossir(v < 1.003 ? 1 : v); }
-  if (mode === "objet" && vue?.o.tour && vue.zoom <= 1.02 && !vol) tournerAutour(dt);
+  if (mode === "objet" && vue?.o.tour && vue.zoom <= 1.02 && !vol && !geste && !cible) tournerAutour(dt);
   veillerPorte(); piece.porte.vivre(dt, doux.matches); serrure.vivre(dt, doux.matches, cam); fondre(dt); effacerThinh(dt); surBureau.vivre(dt, doux.matches); refermerLivre(dt); { const autour = mode === "objet" && vue?.o === thinh, passe = visite && Math.hypot(pose.x - thinh.c[0], pose.z - thinh.c[2]) < 2.1; lecture.vivre(dt, pose, (mode === "libre" || visite || autour) && !dansCuisine(), autour || passe, doux.matches); piece.lumieres.vivre(dt, ["journal", "une", "feuille", "doc", "mur"].includes(mode), lecture.moi, doux.matches); }
   if (elan) { if (Math.abs(elan.v) < .03 || !elan.r.defiler(elan.v * dt * 1000)) elan = null; else elan.v *= Math.exp(-dt * 3.2); }
   if (mode === "libre" && !vol) {
