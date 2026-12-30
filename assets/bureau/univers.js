@@ -201,7 +201,7 @@ function changer(m) { if (!["journal", "doc"].includes(m)) { quitterSaPlace(); q
 let cote = 1, motVu = -1, minuterieAide;     // cote : page regardée sur téléphone (0 gauche, 1 droite)
 function vueJournal(s = journal.ouvert) {
   const { LP, HP, X } = journal;
-  if (lecture.moi) { const k = lecture.echelle, x = etroit ? (cote ? LP / 2 : -LP / 2) : 0, c = journal.groupe.localToWorld(new T.Vector3(x, .02, etroit ? .03 : .02)); return { type: "journal", c: c.toArray(), l: (etroit ? LP * 1.14 : LP * 2.3) * k, h: HP * 1.06 * k, a: lecture.a, p: lecture.p, marges: [66, 84], zoom: 1, ox: 0, oy: 0 }; }
+  if (lecture.moi) { const k = lecture.echelle, x = etroit ? (cote ? LP / 2 : -LP / 2) : 0, place = s > 1 || (s === 1 && etroit && cote) ? debordMarque(etroit) + .008 : 0, marge = etroit ? LP * .14 : LP * .3, c = journal.groupe.localToWorld(new T.Vector3(x - Math.max(0, place - marge / 2) / 2, .02, etroit ? .03 : .02)); return { type: "journal", c: c.toArray(), l: ((etroit ? LP : LP * 2) + marge + Math.max(0, place - marge / 2)) * k, h: HP * 1.06 * k, a: lecture.a, p: lecture.p, marges: [66, 84], zoom: 1, ox: 0, oy: 0 }; }
   const y = journal.yPage, z = journal.groupe.position.z, une = s === 0, fin = s === journal.maxS, double = !etroit && !une && !fin;
   const c = X + (double || une ? 0 : fin ? -LP / 2 : cote ? LP / 2 : -LP / 2);
   /* Le sommaire détaché dépasse à gauche : on lui fait de la place */
@@ -359,9 +359,9 @@ const avecRecul = (t = "") => saitReculer ? t : [t, matchMedia("(pointer: coarse
 const rappelerRecul = () => { if (!saitReculer) aider(avecRecul()); };
 
 function tournerVers(s, c = 1) {
-  if (occupe()) return; cacherRonds(); if (relie()) s = Math.max(1, Math.min(journal.maxS - 1, s)); if (s === journal.ouvert) { if (cote !== c) { cote = c; vue = vueJournal(); voler(cadrer(vue), 450, prevoir); majBoutons(); } return; }
+  if (occupe()) return; cacherRonds(); if (relie()) s = Math.max(1, Math.min(journal.maxS - 1, s)); if (s === journal.ouvert) { if (cote !== c) { cote = c; vue = vueJournal(); const but = cadrer(vue); if (lecture.moi) lecture.oeil.copy(but); voler(but, 450, prevoir); majBoutons(); } return; }
   const pas = journal.tourner(s); if (!pas) return; cote = c; vue = vueJournal(s);
-  changer(s ? "journal" : "une"); voler(cadrer(vue), lecture.moi ? 2700 : 1050, () => { prevoir(); if (appelJournal && s === 1 && journal === surBureau) inviterAuJournal(); }, u => { pas(u); if (u >= 1) majBoutons(); }); majBoutons(s);
+  changer(s ? "journal" : "une"); const but = cadrer(vue); if (lecture.moi) lecture.oeil.copy(but); voler(but, lecture.moi ? 2700 : 1050, () => { prevoir(); if (appelJournal && s === 1 && journal === surBureau) inviterAuJournal(); }, u => { pas(u); if (u >= 1) majBoutons(); }); majBoutons(s);
 }
 let attentePages; const prevoir = () => { clearTimeout(attentePages); attentePages = setTimeout(() => { if (mode === "journal" && journal.ouvert < journal.maxS && !vol) journal.prevoir(journal.ouvert + 1); }, 350); };
 const allerPage = n => tournerVers(Math.floor(n / 2), n % 2);
@@ -380,7 +380,7 @@ function majBoutons(s = journal.ouvert) {
   if (mode === "mur") { const [a, b] = bordMur(); $("prec").disabled = vue.c[2] > b - .1; $("suiv").disabled = vue.c[2] < a + .1; $("compte").textContent = ""; }
   else { const m = relie(); $("prec").disabled = m && s === 1 && !(etroit && cote); $("suiv").disabled = m ? s === journal.maxS - 1 && !(etroit && !cote) : s === journal.maxS; $("compte").textContent = etroit || s === journal.maxS ? `Page ${s === journal.maxS ? journal.nb : 2 * s + cote}` : `Pages ${2 * s} et ${2 * s + 1}`; }
   /* Les mêmes zones, atteignables au clavier et par un lecteur d'écran */
-  const z = mode === "une" ? journal.page(1).zones : mode === "journal" ? [...[2 * s, 2 * s + 1].flatMap(n => journal.page(n)?.zones || []), ...(s > 1 && !relie() ? journal.page(2).zones : [])] : mode === "feuille" ? zonesFeuille : mode === "libre" ? [{ nom: piece.lumieres.eteint ? "Allumer la lumière" : "Éteindre la lumière", act: "lumiere" }, { nom: "Lire à la place de Thinh", act: "place" }, { nom: "S'approcher du digicode de la bibliothèque", act: "digicode" }, { nom: "Aller à la porte de la cuisine", act: "cuisine" }, { nom: "Ouvrir le livre d'or", act: "livre" }, { nom: "Laisser un mot", act: "ecrire" }] : mode === "objet" && vue?.o?.digicode ? serrure.prenable ? [{ nom: "Prendre la clé", act: "cle" }] : serrure.trappeOuverte ? [] : serrure.lettres.map(n => ({ nom: n === "←" ? "Effacer" : n, act: "lettre", n })) : mode === "mur" ? mots.map((m, i) => ({ nom: `Mot de ${nomDe(m.m)}`, act: "mot", i })) : [];
+  const z = mode === "une" ? journal.page(1).zones : mode === "journal" ? [...[2 * s, 2 * s + 1].flatMap(n => journal.page(n)?.zones || []), ...(s > 1 && journal !== livre ? journal.page(2).zones : [])] : mode === "feuille" ? zonesFeuille : mode === "libre" ? [{ nom: piece.lumieres.eteint ? "Allumer la lumière" : "Éteindre la lumière", act: "lumiere" }, { nom: "Lire à la place de Thinh", act: "place" }, { nom: "S'approcher du digicode de la bibliothèque", act: "digicode" }, { nom: "Aller à la porte de la cuisine", act: "cuisine" }, { nom: "Ouvrir le livre d'or", act: "livre" }, { nom: "Laisser un mot", act: "ecrire" }] : mode === "objet" && vue?.o?.digicode ? serrure.prenable ? [{ nom: "Prendre la clé", act: "cle" }] : serrure.trappeOuverte ? [] : serrure.lettres.map(n => ({ nom: n === "←" ? "Effacer" : n, act: "lettre", n })) : mode === "mur" ? mots.map((m, i) => ({ nom: `Mot de ${nomDe(m.m)}`, act: "mot", i })) : [];
   $("zones").replaceChildren(...z.map(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q.nom; b.onclick = () => faire(q); return b; }));
 }
 
@@ -489,7 +489,7 @@ function faire(z, pt) {
 }
 for (const j of [surBureau, livre, lecture.journal]) for (const m of [j.gauche, j.droite]) { const lu = () => journal === j && (mode === "journal" || mode === "une"); cibles.push({ mesh: m, mains: j.mains, act: uv => lu() ? toucherZone(m.userData.page.zones, uv, 1400, 2000) || mode === "une" && tournerVers(1, etroit ? 0 : 1) : j.mains ? prendreSaPlace() : j.livre ? allerLivre() : allerJournal(), rouleau: () => mode === "journal" && lu() && m.userData.page?.rouleau ? [m.userData.page.rouleau, 2000 / j.HP / (j.mains ? lecture.echelle : 1)] : null }); }
 for (const m of lecture.journal.dehors) cibles.push({ mesh: m, mains: true, act: prendreSaPlace });
-cibles.push({ mesh: surBureau.marque.page, act: uv => mode === "journal" && !relie() ? toucherZone(journal.marque.zones, uv, journal.marque.d.W, journal.marque.d.H) : allerJournal() });
+for (const j of [surBureau, lecture.journal]) cibles.push({ mesh: j.marque.page, mains: j.mains, act: uv => mode === "journal" && journal === j ? toucherZone(j.marque.zones, uv, j.marque.d.W, j.marque.d.H) : j.mains ? prendreSaPlace() : allerJournal() });
 const titreDe = html => new DOMParser().parseFromString(html, "text/html").querySelector("h3")?.textContent || "";
 /* Le récit reprend là où on l'avait laissé dans la page, et la page suit au retour */
 const recitDoc = r => ({ texte: RECIT, entete: "L'histoire d'une vie", sous: "par Paul Trân lui-même, en 2013", part: r?.part, fini: p => { if (r && p != null) { r.pos = p * r.max; r.dessiner(); } } });
@@ -685,7 +685,7 @@ function boucle(t) {
   if (cible && !vol) { const k = 1 - Math.exp(-dt * 6), q = { ...pose }; let reste = 0; for (const n of mode === "libre" ? ["a", "p"] : ["x", "y", "z", "a", "p"]) { q[n] += (cible[n] - q[n]) * k; reste += Math.abs(cible[n] - q[n]); } if (reste < 2e-5) cible = null; placer(q); }
   if (loupe !== 1 && (vol || !promene() || baton.x || baton.y || touches.size)) { const v = 1 + (loupe - 1) * Math.exp(-dt * 5); grossir(v < 1.003 ? 1 : v); }
   if (mode === "objet" && vue?.o.tour && vue.zoom <= 1.02 && !vol && !geste && !cible) tournerAutour(dt);
-  veillerPorte(); piece.porte.vivre(dt, doux.matches); serrure.vivre(dt, doux.matches, cam); fondre(dt); effacerThinh(dt); surBureau.vivre(dt, doux.matches); refermerLivre(dt); { const autour = mode === "objet" && vue?.o === thinh, passe = visite && Math.hypot(pose.x - thinh.c[0], pose.z - thinh.c[2]) < 2.1; lecture.vivre(dt, pose, (mode === "libre" || visite || autour) && !dansCuisine(), autour || passe, doux.matches); piece.lumieres.vivre(dt, ["journal", "une", "feuille", "doc", "mur"].includes(mode), lecture.moi, doux.matches); }
+  veillerPorte(); piece.porte.vivre(dt, doux.matches); serrure.vivre(dt, doux.matches, cam); fondre(dt); effacerThinh(dt); surBureau.vivre(dt, doux.matches); lecture.journal.vivre(dt, doux.matches); refermerLivre(dt); { const autour = mode === "objet" && vue?.o === thinh, passe = visite && Math.hypot(pose.x - thinh.c[0], pose.z - thinh.c[2]) < 2.1; lecture.vivre(dt, pose, (mode === "libre" || visite || autour) && !dansCuisine(), autour || passe, doux.matches); piece.lumieres.vivre(dt, ["journal", "une", "feuille", "doc", "mur"].includes(mode), lecture.moi, doux.matches); }
   if (elan) { if (Math.abs(elan.v) < .03 || !elan.r.defiler(elan.v * dt * 1000)) elan = null; else elan.v *= Math.exp(-dt * 3.2); }
   if (mode === "libre" && !vol) {
     /* La marche a de l'inertie : elle prend doucement son allure et continue un peu sur sa lancée */
