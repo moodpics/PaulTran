@@ -1192,3 +1192,18 @@ body.ciel-europe #discours-francoise{grid-row:4}
 body.ciel-europe #discours-joseph{grid-row:5}
 body.ciel-europe #discours-laurent{grid-row:6}
 body.ciel-europe .feuilles article:is(#discours-herve,#discours-francoise,#discours-joseph,#discours-laurent):not(.ouverte) .lien-parente{text-align:center;text-wrap:balance;line-height:1.35}
+/* Site classique : l'onglet qui ramène au choix de l'arrivée, index.html (Seb, 30/12) */
+header.site.leger .menu-principal{margin:0 0 0 18px;padding:3px 18px 5px;border:1px solid rgba(0,0,0,.28);border-radius:30px;font-family:var(--serif);font-size:1.1rem;line-height:1.25;color:var(--encre);text-decoration:none;white-space:nowrap;transition:background .3s,border-color .3s}
+header.site.leger .menu-principal:first-child{margin-left:0}
+header.site.leger .menu-principal:hover{background:rgba(255,255,255,.6);border-color:var(--encre)}
+header.site.leger .menu-principal:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+body:is(.ciel-europe,.livre-europe) header.site.leger .menu-principal{color:#fff;border-color:rgba(255,255,255,.55)}
+body:is(.ciel-europe,.livre-europe) header.site.leger .menu-principal:hover{background:rgba(255,255,255,.16);border-color:#fff}
+@media (max-width:700px){
+  header.site.leger .retour-accueil{font-size:.95rem;white-space:nowrap}
+  header.site.leger .menu-principal{margin-left:10px;padding:2px 12px 4px;font-size:.95rem}
+}
+@media (max-width:360px){
+  header.site.leger .retour-accueil,header.site.leger .menu-principal{font-size:.82rem}
+  header.site.leger .menu-principal{margin-left:6px;padding-inline:9px}
+}
