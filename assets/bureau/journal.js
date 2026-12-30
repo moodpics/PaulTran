@@ -133,6 +133,8 @@ export const NB = PAGES.length - 1, pageChapitre = i => DEBUT_CHAPITRE[i];
    on change de chapitre en la touchant. Sur téléphone, elle se resserre en un marque-page (chiffre et année). */
 const chapitreDe = s => 2 * s >= NB ? -1 : DEBUT_CHAPITRE.findLastIndex(n => n <= 2 * s);
 const MARQUE = { large: { k: .62, l: .62 * LP, h: .62 * HP, bord: .028, W: 980, H: 1400 }, etroit: { l: .085, h: .42, bord: .016, W: 300, H: 1482 } };
+/* Entre les mains de Thinh, il est calé en haut du bord, et la main gauche descend un peu (main) pour ne pas le cacher */
+const EN_MAINS = { large: { ...MARQUE.large, haut: .045, main: .115 }, etroit: { ...MARQUE.etroit, l: .061, h: .3, bord: .012, haut: .014, main: .125 } };
 export const debordMarque = etroit => { const m = etroit ? MARQUE.etroit : MARQUE.large; return m.l - m.bord; };
 function dessinerMarque(x, etroit, ici) {
   const { W: w, H: h } = etroit ? MARQUE.etroit : MARQUE.large; let z; x.save(); papier(x, w, h);
@@ -176,10 +178,10 @@ export class Journal {
     this.recto = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true })); this.verso = new T.Mesh(g2, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide }));
     for (const m of [this.recto, this.verso]) { m.visible = false; m.frustumCulled = false; this.groupe.add(m); }
     /* Le sommaire détaché : p = 0 posé à sa place dans le journal, 1 rangé sur le côté ; op = présence */
-    const mq = this.marque = { g: new T.Group(), p: 0, butP: 0, op: 0, butOp: 0, x: 0, butX: 0, cle: "", zones: [], surPlace: false }, bas = () => new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    const mq = this.marque = { g: new T.Group(), p: 0, butP: 0, op: 0, butOp: 0, x: 0, butX: 0, cle: "", zones: [], surPlace: false }, bas = () => new T.PlaneGeometry(1, 1, mains ? 24 : 1, 1).rotateX(-Math.PI / 2);
     mq.page = new T.Mesh(bas(), new T.MeshBasicMaterial({ transparent: true })); mq.page.visible = false; mq.page.renderOrder = 21;
     mq.ombre = new T.Mesh(bas(), new T.MeshBasicMaterial({ map: ombre, transparent: true, depthWrite: false })); mq.ombre.scale.set(1.42, 1, 1.42); mq.ombre.position.set(.02, -.0008, .014); mq.ombre.renderOrder = 20;
-    mq.g.add(mq.ombre, mq.page); mq.g.visible = false; this.groupe.add(mq.g);
+    mq.g.add(mq.ombre, mq.page); mq.g.visible = false; this.groupe.add(mq.g); if (mains) mq.page.frustumCulled = mq.ombre.frustumCulled = false;
     { const [c, x] = toile(70, 100); papier(x, 70, 100); this.blanc = texture(c); }
     /* Tenu à la main, on voit aussi le dehors : la une et le dos */
     if (mains) this.dehors = [[-LP / 2, 1], [LP / 2, this.nb]].map(([x, n], i) => { const g = plats[i].clone(), u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setX(k, 1 - u.getX(k)); g.attributes.normal.array.forEach((v, k, a) => { a[k] = -v; }); const p = this.peindre(n, .4), m = new T.Mesh(g, new T.MeshBasicMaterial({ map: p.tex, side: T.BackSide })); m.position.set(x, -.002, 0); this.groupe.add(m); return m; });
@@ -189,8 +191,8 @@ export class Journal {
   affiner(oui) { const f = oui ? 1 : .4; if (f === this.fin) return; this.fin = f; const vieilles = [...this.memoire.values()]; this.memoire.clear(); this.montrer(this.ouvert); for (const v of vieilles) { v.tex.dispose(); v.tex.image.width = 0; } }
   /* Où doit être le sommaire quand on regarde la double page s (cote : page vue sur téléphone) */
   marquer(s, etroit, cote) {
-    if (this.mains || this.livre) return;
-    const { LP } = this, m = this.marque, surPlace = s === 1 && (!etroit || !cote), voulu = s > 1 || (s === 1 && !surPlace), d = etroit ? MARQUE.etroit : MARQUE.large;
+    if (this.livre) return;
+    const { LP } = this, m = this.marque, surPlace = s === 1 && (!etroit || !cote), voulu = s > 1 || (s === 1 && !surPlace), d = (this.mains ? EN_MAINS : MARQUE)[etroit ? "etroit" : "large"];
     m.d = d; m.butX = (etroit && cote && s < this.maxS ? 0 : -LP) + d.bord - d.l / 2;
     if (voulu) {
       const ici = chapitreDe(s), cle = `${etroit} ${ici}`;
@@ -200,6 +202,8 @@ export class Journal {
     } else if (m.op) { if (surPlace) m.butP = 0; else m.butOp = 0; }
     m.surPlace = surPlace; this.placerMarque();
   }
+  /* On ne lit plus ce journal : son sommaire détaché s'efface */
+  demarquer() { this.marque.butOp = 0; this.marque.surPlace = false; }
   vivre(dt, net) {
     const m = this.marque; if (!m.op && !m.butOp) return; const vers = (v, b, k) => net ? b : v < b ? Math.min(b, v + dt * k) : Math.max(b, v - dt * k);
     const avant = m.p + m.op * 2 + m.x; m.p = vers(m.p, m.butP, .95); m.op = vers(m.op, m.butOp, 1.8); m.x = net || Math.abs(m.butX - m.x) < .0005 ? m.butX : m.x + (m.butX - m.x) * (1 - Math.exp(-dt * 5));
@@ -210,11 +214,25 @@ export class Journal {
     const { LP, HP } = this, m = this.marque, { p, op, d } = m, e = p * p * p * (p * (6 * p - 15) + 10), mix = (a, b) => a + (b - a) * e; m.tourne = this.recto.visible;
     m.g.visible = m.page.visible = op > 0; const g = this.gauche; if (g.userData.page?.n === 2) g.material.map = op > 0 ? this.blanc : g.userData.page.tex;
     if (op > 0) {
-      m.g.position.set(mix(-LP / 2, m.x), .0165 + .05 * Math.sin(Math.PI * e), mix(0, -.012)); m.g.rotation.y = .035 * e; m.g.scale.set(mix(LP, d.l), 1, mix(HP, d.h));
+      m.g.position.set(mix(-LP / 2, m.x), .0165 + .05 * Math.sin(Math.PI * e), mix(0, this.mains ? (d.h - HP) / 2 + d.haut : -.012)); m.g.rotation.y = .035 * e; m.g.scale.set(mix(LP, d.l), 1, mix(HP, d.h));
+      if (this.mains) this.galber(m);
       m.page.material.opacity = op; m.ombre.material.opacity = .85 * op * Math.min(1, e * 3);
       m.page.material.depthTest = m.ombre.material.depthTest = !m.tourne;      // la feuille qui tourne passe dessous
     }
     this.demander();
+  }
+  /* Tenu à la main, le sommaire suit la courbe des pages et la prolonge au-delà du bord ; son ombre s'arrête au papier */
+  galber({ g, page, ombre }) {
+    const { LP, HP } = this, X = g.position.x, l = g.scale.x, Z = g.position.z, h = g.scale.z, sin = Math.sin(g.rotation.y), leve = g.position.y - .0165, courbe = x => x < -LP ? pli(LP) - .6 * LP * (x + LP) : pli(x); g.position.y = 0;
+    for (const [m, haut] of [[page, .0036], [ombre, .0022]]) {
+      const P = m.geometry.attributes.position, U = m.geometry.attributes.uv, k = m.scale.x, dx = m.position.x, kz = m.scale.z, dz = m.position.z; m.position.y = 0;
+      for (let i = 0, n = P.count / 2; i < 2 * n; i++) {
+        let v = i < n ? -.5 : .5, b = h * (dz + kz * v), a = l * (dx + k * (i % n / (n - 1) - .5));      // a, b : dans le sommaire, à peine tourné
+        if (m === ombre) { b = Math.max(b, -HP / 2 - Z); v = (b / h - dz) / kz; a = Math.max(a, -LP - X - b * sin); }
+        const u = (a / l - dx) / k; P.setXYZ(i, u, courbe(X + a + b * sin) + haut + leve, v); U.setXY(i, u + .5, .5 - v);
+      }
+      P.needsUpdate = U.needsUpdate = true; m.geometry.computeBoundingSphere();
+    }
   }
   /* Texture d'une page ; dessinée tout de suite, puis complétée quand ses images arrivent */
   page(n) {

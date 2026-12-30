@@ -27,7 +27,7 @@ export class Lecture {
     g.position.copy(MILIEU).addScaledVector(this.droite, -.03);
     /* Ses mains vues par ses yeux : toujours les deux mêmes. Celle qui tourne la page monte le long du bord et son pouce pousse la feuille */
     const carte = (nom, x) => { const g0 = new T.PlaneGeometry(.2845, .512, 24, 36).rotateX(-Math.PI / 2), m = new T.Mesh(g0, new T.MeshBasicMaterial({ map: charger(`assets/bureau/img/main-${nom}.webp?v=3`), transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: T.DoubleSide })); m.position.set(x, .05, .172); m.renderOrder = 30; m.visible = false; m.raycast = () => {}; m.userData.repos = g0.attributes.position.array.slice(); g.add(m); return m; };
-    this.cartes = { g: carte("gauche", -.427), d: carte("droite", .427) };
+    this.basse = 0; this.cartes = { g: carte("gauche", -.427), d: carte("droite", .427) };
     this.tete = [...LIRE]; this.elan = [0, 0]; this.but = LIRE; this.t = 0; this.fin = 7; this.quoi = "lit"; this.page = null; this.oeil = new T.Vector3();
     this.bras(); this.pencher();
   }
@@ -44,24 +44,27 @@ export class Lecture {
   /* s : 1 pour la main droite, -1 pour la gauche. Le dessin de la main se plie autour du pouce, sans jamais être remplacé */
   pouce(m, s, t) {
     const monte = entre(0, .16, t) * (1 - entre(.5, .95, t)), pousse = entre(.12, .4, t) * (1 - entre(.42, .82, t)), leve = Math.sin(Math.PI * entre(.4, .85, t)), a = m.geometry.attributes.position, r = m.userData.repos;
-    m.position.set(s * (.427 + .006 * monte), .05 + .01 * leve, .172 - .05 * monte);
+    m.position.set(s * (.427 + .006 * monte), .05 + .01 * leve, .172 - .05 * monte + (s < 0 ? this.basse : 0));
     /* La base du pouce, dans le dessin, et sa direction jusqu'à l'ongle */
     const X = -s * .075, Z = -.115, tourne = -s * (.42 * pousse - .16 * leve), c = Math.cos(tourne), n = Math.sin(tourne);
     for (let i = 0; i < a.count; i++) { const x = r[3 * i], z = r[3 * i + 2], dedans = -s * x, k = entre(.056, .078, dedans) * (1 - entre(-.17, -.1, z)), dx = x - X, dz = z - Z; a.setXYZ(i, x + k * (dx * c - dz * n - dx), .012 * k * leve, z + k * (dx * n + dz * c - dz)); }
     a.needsUpdate = true; this.mains();
   }
   mains() { const v = entre(.45, 1, this.vie.uMoi.value); for (const c of Object.values(this.cartes)) { c.material.opacity = v; c.visible = v > .004; } }
+  /* La main gauche glisse le long du bord quand le petit sommaire se range au-dessus d'elle */
+  descendre({ d, p, op }) { const b = d ? d.main * entre(0, 1, p) * op : 0; if (b === this.basse) return; this.cartes.g.position.z += b - this.basse; this.basse = b; this.demander(); }
   pencher() {
     const [y, x] = this.tete, m = this.vie.uTourne.value; m.makeRotationFromEuler(new T.Euler(x, y, 0, "YXZ")).setPosition(0, 0, 0); const d = COU.clone().applyMatrix4(m); m.setPosition(COU.x - d.x, COU.y - d.y, COU.z - d.z);
     this.vie.tourne.matrix.copy(m); this.vie.tourne.matrixWorldNeedsUpdate = true;
   }
   /* On prend sa place : oeil = où la caméra va se poser */
   entrer(oeil) { this.page?.(1); this.page = null; this.bras(); this.moi = true; this.oeil.copy(oeil); this.journal.affiner(true); }
-  sortir() { if (!this.moi) return; this.moi = false; this.journal.affiner(false); this.t = 0; this.fin = 6; }
+  sortir() { if (!this.moi) return; this.moi = false; this.journal.demarquer(); this.journal.affiner(false); this.t = 0; this.fin = 6; }
   /* pose : la caméra ; vivant : on est dans la pièce, et il peut bouger ; accueil : on s'est approché de lui */
   vivre(dt, pose, vivant, accueil, net) {
     const { uMoi, uSouffle, uRegard } = this.vie, loin = Math.hypot(pose.x - this.oeil.x, pose.y - this.oeil.y, pose.z - this.oeil.z), f = 1 - entre(.12, .5, loin), v = this.moi ? Math.max(uMoi.value, f) : Math.min(uMoi.value, f);
     if (v !== uMoi.value) { uMoi.value = v; this.mains(); this.demander(); }
+    this.descendre(this.journal.marque);
     if (this.moi || !vivant && !this.page) return;
     if (net) { const b = accueil ? ACCUEIL : LIRE; if (this.tete[0] !== b[0] || this.tete[1] !== b[1]) { this.tete = [...b]; this.pencher(); this.demander(); } return; }
     this.t += dt; const j = this.journal;
