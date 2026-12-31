@@ -20,6 +20,7 @@ Tout ce qui est surligné en jaune ou marqué [Exemple] est à remplacer avant p
 - `messages.js` lit le Livre d'or en direct, comme `mots-souvenirs.html`.
 - Après un changement dans `assets/contenu.js`, `histoire.html` ou `discours.html` : `node assets/bureau/fabriquer-contenu.mjs`.
 - Après tout changement dans `assets/bureau/` : augmenter les `?v=` dans `bureau.html`.
+- Carnet de recettes de la cuisine : ses pages sont des photos, dans `assets/recettes/` ; la liste est dans `assets/bureau/recettes.js`.
 - Le bureau est en français seulement.
 
 ## Messages et fichiers des visiteurs

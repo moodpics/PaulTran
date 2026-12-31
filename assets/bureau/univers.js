@@ -75,6 +75,7 @@ const invisible = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false
 const toucheur = ([l, h, p], c, a, act, cuisine, voile, efface) => { const m = new T.Mesh(new T.BoxGeometry(l, h, p), invisible); m.position.set(...c); m.rotation.y = a; scene.add(m); cibles.push({ mesh: m, act, cuisine, voile, efface }); };
 for (const o of piece.objets) toucheur(o.t, o.c, o.p < -.5 ? o.a : 0, () => mode === "objet" && vue.o === o ? (o === thinh ? prendreSaPlace() : o.digicode ? toucherDigicode() : reculer()) : o.livre ? allerLivre() : allerObjet(o), o.cuisine, o.voile, o.efface);
 toucheur([PORTE.x1 - PORTE.x0, PORTE.h, .1], [(PORTE.x0 + PORTE.x1) / 2, PORTE.h / 2, PORTE.z - .06], 0, () => dansCuisine() ? sortirCuisine() : allerCuisine());
+cibles.push({ mesh: piece.carnet.zone, act: ouvrirCarnet, cuisine: true });
 toucheur([CANAPE.l, .8, CANAPE.p], [CANAPE.x, .42, CANAPE.z], 0, asseoir);
 for (const [x, y, z, a] of INTERRUPTEURS) toucheur([.34, .34, .1], [x, y, z], a, basculer);
 /* Le téléphone et l'écran de l'ordinateur */
@@ -358,15 +359,19 @@ function allerCuisine() {
   vue = null; if (mode !== "libre") changer("libre"); piece.porte.approcher(); const loin = Math.hypot(pose.x - SEUIL.x, pose.z - SEUIL.z), temps = loin < .5 ? 500 : 900 + loin * 260;
   if (serrure.aCle) return voler(DEVANT_SERRURE, temps, () => { enAttente = true; ouvrirSerrure(() => { enAttente = false; if (mode === "libre" && !vol && !dansCuisine()) allerCuisine(); }); });
   if (serrure.verrou) { prevenu = true; return voler(SEUIL, temps, refuser); }
-  voler(SEUIL, temps, () => { piece.porte.ouvrir(true); voler({ ...SEUIL, z: SEUIL.z + .05 }, 700, () => voler(entree(), 2100, () => aider("La cuisine secrète"))); });
+  voler(SEUIL, temps, () => { piece.porte.ouvrir(true); voler({ ...SEUIL, z: SEUIL.z + .05 }, 700, () => voler(entree(), 2100, inviterCuisine)); });
 }
+/* Dans la cuisine, un rond bat sur le carnet de recettes tant qu'on ne l'a pas ouvert */
+let carnetVu = false, convie = false;
+function inviterCuisine() { convie = true; majBoutons(); if (carnetVu) return aider("La cuisine secrète"); battre([piece.carnet.c]); aider("La cuisine secrète. Sur le comptoir, touchez le carnet de recettes de Thinh", 9000); }
+function ouvrirCarnet() { if (occupe()) return; carnetVu = true; ouvrirDoc(piece.carnet.documents(), piece.carnet.page); }
 /* Ressortir par la porte, puis continuer (suite) */
 function sortirCuisine(suite = () => {}) {
   vue = null; if (mode !== "libre") changer("libre"); const dehors = () => voler({ ...SEUIL, a: 0, z: 2.75 }, 1300, suite);
   if (pose.x > xPorte + .35 || pose.z > 5) voler({ ...ENTREE, a: 0, p: -.05 }, 1000, dehors); else dehors();
 }
 /* La porte s'ouvre quand on arrive devant en marchant, et se referme derrière soi */
-function veillerPorte() { const d = Math.hypot(pose.x - xPorte, pose.z - PORTE.z); if (dansCuisine() || (mode === "libre" && d < 1.35 && !vol)) { if (serrure.aCle) ouvrirSerrure(); else if (!serrure.verrou) piece.porte.ouvrir(true); else if (!prevenu) { prevenu = true; refuser(); } } else if (d > 2.1) { prevenu = false; if (piece.porte.but) piece.porte.ouvrir(false); } if (mode === "libre" && d < 3.2) piece.porte.approcher(); }
+function veillerPorte() { if (dansCuisine() !== convie && mode === "libre" && !vol) { if (convie) { convie = false; cacherRonds(); majBoutons(); } else inviterCuisine(); } const d = Math.hypot(pose.x - xPorte, pose.z - PORTE.z); if (dansCuisine() || (mode === "libre" && d < 1.35 && !vol)) { if (serrure.aCle) ouvrirSerrure(); else if (!serrure.verrou) piece.porte.ouvrir(true); else if (!prevenu) { prevenu = true; refuser(); } } else if (d > 2.1) { prevenu = false; if (piece.porte.but) piece.porte.ouvrir(false); } if (mode === "libre" && d < 3.2) piece.porte.approcher(); }
 
 /* ---------- Les radios ---------- */
 /* Le lecteur de Spotify n'est chargé que lorsqu'on touche une radio ; il continue de jouer pendant qu'on se promène */
@@ -408,7 +413,7 @@ function majBoutons(s = journal.ouvert) {
   if (mode === "mur") { const [a, b] = bordMur(); $("prec").disabled = vue.c[2] > b - .1; $("suiv").disabled = vue.c[2] < a + .1; $("compte").textContent = ""; }
   else { const m = relie(); $("prec").disabled = m && s === 1 && !(etroit && cote); $("suiv").disabled = m ? s === journal.maxS - 1 && !(etroit && !cote) : s === journal.maxS; $("compte").textContent = etroit || s === journal.maxS ? `Page ${s === journal.maxS ? journal.nb : 2 * s + cote}` : `Pages ${2 * s} et ${2 * s + 1}`; }
   /* Les mêmes zones, atteignables au clavier et par un lecteur d'écran */
-  const z = mode === "une" ? journal.page(1).zones : mode === "journal" ? [...[2 * s, 2 * s + 1].flatMap(n => journal.page(n)?.zones || []), ...(s > 1 && journal !== livre ? journal.page(2).zones : [])] : mode === "feuille" ? zonesFeuille : mode === "libre" ? [{ nom: piece.lumieres.eteint ? "Allumer la lumière" : "Éteindre la lumière", act: "lumiere" }, { nom: "Lire à la place de Thinh", act: "place" }, { nom: "S'approcher du digicode de la bibliothèque", act: "digicode" }, { nom: "Aller à la porte de la cuisine", act: "cuisine" }, { nom: "Ouvrir le livre d'or", act: "livre" }, { nom: "Laisser un mot", act: "ecrire" }] : mode === "objet" && vue?.o?.digicode ? serrure.prenable ? [{ nom: "Prendre la clé", act: "cle" }] : serrure.trappeOuverte ? [] : serrure.lettres.map(n => ({ nom: n === "←" ? "Effacer" : n, act: "lettre", n })) : mode === "mur" ? mots.map((m, i) => ({ nom: `Mot de ${nomDe(m.m)}`, act: "mot", i })) : [];
+  const z = mode === "une" ? journal.page(1).zones : mode === "journal" ? [...[2 * s, 2 * s + 1].flatMap(n => journal.page(n)?.zones || []), ...(s > 1 && journal !== livre ? journal.page(2).zones : [])] : mode === "feuille" ? zonesFeuille : mode === "libre" ? [...(dansCuisine() ? [{ nom: "Ouvrir le carnet de recettes de Thinh", act: "recettes" }] : []), { nom: piece.lumieres.eteint ? "Allumer la lumière" : "Éteindre la lumière", act: "lumiere" }, { nom: "Lire à la place de Thinh", act: "place" }, { nom: "S'approcher du digicode de la bibliothèque", act: "digicode" }, { nom: "Aller à la porte de la cuisine", act: "cuisine" }, { nom: "Ouvrir le livre d'or", act: "livre" }, { nom: "Laisser un mot", act: "ecrire" }] : mode === "objet" && vue?.o?.digicode ? serrure.prenable ? [{ nom: "Prendre la clé", act: "cle" }] : serrure.trappeOuverte ? [] : serrure.lettres.map(n => ({ nom: n === "←" ? "Effacer" : n, act: "lettre", n })) : mode === "mur" ? mots.map((m, i) => ({ nom: `Mot de ${nomDe(m.m)}`, act: "mot", i })) : [];
   $("zones").replaceChildren(...z.map(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q.nom; b.onclick = () => faire(q); return b; }));
 }
 
@@ -448,7 +453,7 @@ function fondre(dt) {
 async function montrer(i, surPlace) {
   const d = doc.liste[i], ou = doc.ou, moi = doc; let im = null;
   if (d.src) { enAttente = true; im = await Promise.race([chargerImage(d.src), new Promise(r => setTimeout(r, 8000))]); enAttente = false; if (doc !== moi) return; }
-  doc.volet && (doc.volet.but = 0); doc.volet = null; doc.i = i; if (mode !== "doc") changer("doc");
+  doc.volet && (doc.volet.but = 0); doc.volet = null; doc.i = i; d.tourner?.(); if (mode !== "doc") changer("doc");
   document.body.classList.toggle("seul", doc.liste.length < 2); $("titre").hidden = !d.titre; $("titre").innerHTML = esc(d.titre || "") + (d.note ? `<small>${esc(d.note)}</small>` : ""); $("lien").hidden = !d.lien; if (d.lien) { $("lien").textContent = d.lien.texte; $("lien").href = d.lien.href; $("lien").target = d.lien.href.startsWith("http") ? "_blank" : ""; }
   $("lecture").innerHTML = d.texte || d.dit || ""; majBoutons();
   if (d.site) ouvrirSite(d);
@@ -513,7 +518,7 @@ function faire(z, pt) {
   else if (z.act === "chapitre") allerPage(pageChapitre(z.i)); else if (z.act === "sommaire") tournerVers(1, 0); else if (z.act === "recit") { const r = journal.page(3).rouleau; ouvrirDoc([recitDoc(r)], 0, papierEntier(z)); }
   else if (z.act === "photo") ouvrirDoc(CHAPITRES[z.i].photos.map(p => ({ src: p.src, titre: p.legende, note: [p.annee, p.credit].filter(Boolean).join(", ") })), z.k, place(z));
   else if (z.act === "archive") { const a = CHAPITRES[z.i].archives[z.k]; if (a.pages) ouvrirDoc(a.pages.map(src => ({ src, titre: a.titre, note: [a.source, a.date].filter(Boolean).join(", ") })), 0, { ...place(z), haut: true }); else if (a.texte) ouvrirDoc([recitDoc()], 0, papierEntier(z)); else lire(`<h2>${esc(a.titre)}</h2><p>${esc(a.source)}</p><a class="grandlien" href="${esc(a.lien)}" target="_blank" rel="noopener">Ouvrir le site</a>`); }
-  else if (z.act === "lireDiscours") ouvrirDoc(DISCOURS.map(d => ({ texte: d.html, entete: titreDe(d.html), sous: `${d.nom}, ${d.lien}` })), z.i, papierEntier(z)); else if (z.act === "mot") lireMot(z.i); else if (z.act === "lumiere") basculer(); else if (z.act === "place") prendreSaPlace(); else if (z.act === "digicode") allerObjet(serrure.objet); else if (z.act === "cuisine") allerCuisine(); else if (z.act === "lettre") taperLettre(z.n); else if (z.act === "cle") prendreCle();
+  else if (z.act === "lireDiscours") ouvrirDoc(DISCOURS.map(d => ({ texte: d.html, entete: titreDe(d.html), sous: `${d.nom}, ${d.lien}` })), z.i, papierEntier(z)); else if (z.act === "mot") lireMot(z.i); else if (z.act === "lumiere") basculer(); else if (z.act === "place") prendreSaPlace(); else if (z.act === "digicode") allerObjet(serrure.objet); else if (z.act === "cuisine") allerCuisine(); else if (z.act === "recettes") ouvrirCarnet(); else if (z.act === "lettre") taperLettre(z.n); else if (z.act === "cle") prendreCle();
 }
 for (const j of [surBureau, livre, lecture.journal]) for (const m of [j.gauche, j.droite]) { const lu = () => journal === j && (mode === "journal" || mode === "une"); cibles.push({ mesh: m, mains: j.mains, act: uv => lu() ? toucherZone(m.userData.page.zones, uv, 1400, 2000) || mode === "une" && tournerVers(1, etroit ? 0 : 1) : j.mains ? prendreSaPlace() : j.livre ? allerLivre() : allerJournal(), rouleau: () => mode === "journal" && lu() && m.userData.page?.rouleau ? [m.userData.page.rouleau, 2000 / j.HP / (j.mains ? lecture.echelle : 1)] : null }); }
 for (const m of lecture.journal.dehors) cibles.push({ mesh: m, mains: true, act: prendreSaPlace });
@@ -720,7 +725,7 @@ function boucle(t) {
   if (cible && !vol) { const k = 1 - Math.exp(-dt * 6), q = { ...pose }; let reste = 0; for (const n of mode === "libre" ? ["a", "p"] : ["x", "y", "z", "a", "p"]) { q[n] += (cible[n] - q[n]) * k; reste += Math.abs(cible[n] - q[n]); } if (reste < 2e-5) cible = null; placer(q); }
   if (loupe !== 1 && (vol || !promene() || baton.x || baton.y || touches.size)) { const v = 1 + (loupe - 1) * Math.exp(-dt * 5); grossir(v < 1.003 ? 1 : v); }
   if (mode === "objet" && vue?.o.tour && vue.zoom <= 1.02 && !vol && !geste && !cible) tournerAutour(dt);
-  veillerPorte(); piece.porte.vivre(dt, doux.matches); serrure.vivre(dt, doux.matches, cam); fondre(dt); effacerThinh(dt); surBureau.vivre(dt, doux.matches); lecture.journal.vivre(dt, doux.matches); refermerLivre(dt); { const autour = mode === "objet" && vue?.o === thinh, passe = visite && Math.hypot(pose.x - thinh.c[0], pose.z - thinh.c[2]) < 2.1; lecture.vivre(dt, pose, (mode === "libre" || visite || autour) && !dansCuisine(), autour || passe, doux.matches); piece.lumieres.vivre(dt, ["journal", "une", "feuille", "doc", "mur"].includes(mode), lecture.moi, doux.matches); }
+  veillerPorte(); piece.porte.vivre(dt, doux.matches); serrure.vivre(dt, doux.matches, cam); piece.carnet.vivre(dt, doux.matches); fondre(dt); effacerThinh(dt); surBureau.vivre(dt, doux.matches); lecture.journal.vivre(dt, doux.matches); refermerLivre(dt); { const autour = mode === "objet" && vue?.o === thinh, passe = visite && Math.hypot(pose.x - thinh.c[0], pose.z - thinh.c[2]) < 2.1; lecture.vivre(dt, pose, (mode === "libre" || visite || autour) && !dansCuisine(), autour || passe, doux.matches); piece.lumieres.vivre(dt, ["journal", "une", "feuille", "doc", "mur"].includes(mode), lecture.moi, doux.matches); }
   if (elan) { if (Math.abs(elan.v) < .03 || !elan.r.defiler(elan.v * dt * 1000)) elan = null; else elan.v *= Math.exp(-dt * 3.2); }
   if (mode === "libre" && !vol) {
     /* La marche a de l'inertie : elle prend doucement son allure et continue un peu sur sa lancée */

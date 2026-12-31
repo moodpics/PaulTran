@@ -1,14 +1,17 @@
 /* La cuisine secrète, derrière la porte du bureau : de grandes fenêtres sur l'espace, et un dragon qui prépare un phở.
    Elle est dans son propre groupe : tant que la porte est fermée, rien n'en est dessiné. */
 import * as T from "./three.module.min.js";
-import { toile, texture, alea, ombre } from "./dessin.js";
+import { toile, texture, alea, aPart, ombre } from "./dessin.js";
 import { crayon } from "./crayon.js";
 import { SERRURE } from "./serrure.js";
+import { poserCarnet, construireCarnet } from "./carnet.js";
 
 export const CUISINE = { x0: -3.3, x1: .6, z0: 3.8, z1: 7.4, h: 2.9 };
 /* La porte : x0, x1 = les bords du passage ; elle tourne autour de son bord gauche et s'ouvre vers la cuisine */
 export const PORTE = { x0: -3.05, x1: -2.15, z: 3.7, h: 2.08 };
 const ILOT = { x0: -2.15, x1: -.15, z0: 5.3, z1: 5.95, y: .9 }, DRAGON = { x: -1.15, z: 6.5, k: .94 };
+/* Le carnet de recettes : le milieu de sa spirale, et son angle ; ouvert vers le visiteur, entre la radio et le bol */
+const CARNET = [-1.657, ILOT.y, 5.418, Math.PI + .035];
 /* Ce qu'on ne traverse pas : l'îlot et le dragon, le tabouret, le meuble de droite, la porte ouverte */
 export const OBSTACLES_CUISINE = [[ILOT.x0, ILOT.x1, ILOT.z0, CUISINE.z1], [-1.4, -1.05, 4.8, 5.15], [0, CUISINE.x1, CUISINE.z0, CUISINE.z1]];
 
@@ -68,6 +71,8 @@ export function construireCuisine({ boite, rond, ajouter, poser, trait }) {
   { const X = bx + .235, Z = bz - .1; rond("creme", .098, .06, .014, X, y + .009, Z, { e: .002 }); herbe(X - .02, y + .02, Z + .015, 34, .045, 1.5); for (let i = 0; i < 3; i++) { const g = new T.SphereGeometry(.021, 16, 8, 0, Math.PI); g.scale(1, 1, .8); ajouter("livre4", g, poser(X + .05, y + .026, Z - .045 + i * .034, -Math.PI / 2, i * .5, 0)); } for (let i = 0; i < 2; i++) { const g = new T.ConeGeometry(.006, .06, 8); g.rotateZ(Math.PI / 2); ajouter("rouge", g, poser(X - .02, y + .03, Z - .055 - i * .014, 0, .3 + i * .3, 0)); } }
   rond("creme", .036, .024, .024, bx - .13, y + .012, bz + .17, { e: .002 }); rond("noir", .03, .03, .002, bx - .13, y + .0235, bz + .17, { e: 0 });
 
+  aPart(() => poserCarnet({ boite, ajouter, poser }, poser(...CARNET.slice(0, 3), 0, CARNET[3])));
+
   /* Un tabouret l'attend, devant le bol */
   { const X = -1.22, Z = 4.98; rond("chene", .17, .17, .035, X, .63, Z, { e: .005 }); for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; boite("noyer", .032, .62, .032, X + Math.cos(a) * .125, .31, Z + Math.sin(a) * .125, { r: [Math.sin(a) * -.06, 0, Math.cos(a) * .06], e: .003 }); } for (const s of [-1, 1]) { boite("noyer", .19, .02, .02, X, .22, Z + s * .1, { e: .002 }); boite("noyer", .02, .02, .19, X + s * .1, .3, Z, { e: .002 }); } }
 
@@ -82,7 +87,7 @@ export function construireCuisine({ boite, rond, ajouter, poser, trait }) {
   rond("noir", .004, .004, .72, ix, h - .36, 5.6, { e: 0 }); rond("abat", .05, .2, .17, ix, h - .78, 5.6, { e: .005 });
   for (let i = 0; i < 9; i++) ajouter("creme", new T.SphereGeometry(.03, 10, 8), poser(x1 - .3 + (i % 2 ? .022 : -.022), 2.35 - i * .045, z1 - .05)); boite("chene", .008, .35, .008, x1 - .3, 2.5, z1 - .05, { e: 0 });
 
-  return { ...poserRadio({ boite, rond, ajouter, poser }, -1.86, y, 5.5, Math.PI - .12, 1.12), nom: "La radio de la cuisine", radio: "cuisine", cuisine: true };
+  return { ...poserRadio({ boite, rond, ajouter, poser }, -1.985, y, 5.52, Math.PI - .12, 1.12), nom: "La radio de la cuisine", radio: "cuisine", cuisine: true };
 }
 
 /* Le battant de la porte, autour de son gond (x = 0) */
@@ -104,11 +109,13 @@ export function animerCuisine(groupe, { charger, basic, astre, pret }) {
   /* La vapeur : quelques volutes au crayon */
   const [c, x] = toile(256, 512); x.lineCap = "round"; for (let k = 0; k < 7; k++) { const X = 60 + k * 23, f = alea(0, 6), a = alea(12, 24); for (let i = 0; i < 90; i++) { const u = i / 90, v = (i + 1.4) / 90, q = w => X + Math.sin(w * 7 + f) * a * (.3 + w); x.globalAlpha = Math.sin(Math.PI * u) ** 1.5 * .8; x.strokeStyle = "#5b5957"; x.lineWidth = 2.8; x.beginPath(); x.moveTo(q(u), 500 - u * 480); x.lineTo(q(v), 500 - v * 480); x.stroke(); } }
   const vapeurs = [[-.62, 1.2, 5.66, .3, .62], [-.62, 1.2, 5.66, .3, .62], [-1.22, 1, 5.52, .22, .42], [-1.22, 1, 5.52, .22, .42]].map(([X, Y, Z, l, h], i) => { const m = new T.Mesh(new T.PlaneGeometry(l, h), new T.MeshBasicMaterial({ map: vap ||= texture(c), transparent: true, depthWrite: false, side: T.DoubleSide, opacity: .7 })); m.position.set(X, Y + h / 2, Z); m.userData = { y: Y + h / 2, i: i % 2 / 2 + i * .1 }; m.renderOrder = 3; groupe.add(m); return m; });
+  const carnet = construireCarnet(groupe, CARNET, { charger, demander: pret });
   let dragon = null, demande = false;
   return {
-    /* Le dragon n'est chargé que lorsqu'on s'approche de la porte */
+    carnet,
+    /* Le dragon et les pages du carnet ne sont chargés que lorsqu'on s'approche de la porte */
     charger() {
-      if (demande) return; demande = true;
+      carnet.charger(); if (demande) return; demande = true;
       fetch("assets/bureau/img/dragon-cuisinier.bin?v=1").then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(d => {
         let o = 0; const lire = (Type, q) => { const v = new Type(d, o, q); o += Math.ceil(v.byteLength / 4) * 4; return v; }, [n, t] = lire(Uint32Array, 2), g = new T.BufferGeometry();
         g.setAttribute("position", new T.BufferAttribute(Float32Array.from(lire(Int16Array, n * 3), v => v / 15000), 3)); g.setAttribute("uv", new T.BufferAttribute(lire(Uint16Array, n * 2), 2, true)); g.setAttribute("normal", new T.BufferAttribute(lire(Int8Array, n * 4), 4, true)); g.setIndex(new T.BufferAttribute(lire(Uint16Array, t * 3), 1));

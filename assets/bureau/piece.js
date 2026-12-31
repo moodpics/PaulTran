@@ -214,5 +214,5 @@ export function construirePiece(scene, charger, demander) {
     /* Fermée à clé, elle remue un peu quand on essaie de l'ouvrir */
     secouer() { porte.refus = 1; demander(); },
     vivre(dt, net) { if (porte.refus) { porte.refus = net ? 0 : Math.max(0, porte.refus - dt / .7); battant.rotation.y = -.012 * porte.refus * Math.abs(Math.sin(porte.refus * 14)); demander(); } if (porte.v === porte.but) return; porte.v = net ? porte.but : porte.but > porte.v ? Math.min(1, porte.v + dt / 1.3) : Math.max(0, porte.v - dt / 1.3); battant.rotation.y = -1.62 * porte.v * porte.v * (3 - 2 * porte.v); cuisine.visible = porte.v > 0; demander(); } };
-  return { objets, matieres, lumieres: allumer(scene, demander), planetes, porte, serrure, animer(t, cam) { for (const m of planetes) m.position.y = m.userData.y + Math.sin(t * .35 + m.userData.p) * m.userData.a; if (cuisine.visible) vie.animer(t, cam); }, ombre: ombre() };
+  return { objets, matieres, lumieres: allumer(scene, demander), planetes, porte, serrure, carnet: vie.carnet, animer(t, cam) { for (const m of planetes) m.position.y = m.userData.y + Math.sin(t * .35 + m.userData.p) * m.userData.a; if (cuisine.visible) vie.animer(t, cam); }, ombre: ombre() };
 }
